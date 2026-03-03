@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { ArrowUp, ArrowDown } from "lucide-react";
 
 interface PageIndicatorProps {
   items: { link: string; label: string }[];
