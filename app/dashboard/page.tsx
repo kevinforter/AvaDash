@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { setNavDirection } from "@/lib/navDirection";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -15,7 +16,10 @@ export default function Dashboard() {
           variant="outline"
           size="sm"
           aria-label="Go back"
-          onClick={() => router.back()}
+          onClick={() => {
+            setNavDirection("back");
+            router.back();
+          }}
         >
           <ChevronUp /> Back
         </Button>

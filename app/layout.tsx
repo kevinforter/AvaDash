@@ -9,6 +9,7 @@ import {
 import "./globals.css";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import PageIndicator from "@/components/PageIndicator";
+import PageTransition from "@/components/PageTransition";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -93,7 +94,7 @@ export default function RootLayout({
           isFixed={true}
         />
         <PageIndicator items={menuItems} hiddenPaths={["/dashboard"]} />
-        {children}
+        <PageTransition>{children}</PageTransition>
       </body>
     </html>
   );
