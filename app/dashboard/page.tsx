@@ -1,8 +1,25 @@
-import { ChevronLeft } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { ChevronUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
+  const router = useRouter();
+
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
+    <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
+      {/* Back button – vertically centered on the left edge */}
+      <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Go back"
+          onClick={() => router.back()}
+        >
+          <ChevronUp /> Back
+        </Button>
+      </div>
       <div className="mx-auto h-full w-full max-w-7xl flex flex-col">
         {/* Bento grid: 6 cols × 5 rows
               col 1-2 → left panel (cell 1)
