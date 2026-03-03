@@ -5,6 +5,7 @@ import {
   Inter,
   Source_Serif_4,
   JetBrains_Mono,
+  Playfair_Display,
 } from "next/font/google";
 import "./globals.css";
 import StaggeredMenu from "@/components/StaggeredMenu";
@@ -34,6 +35,11 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair-display",
 });
 
 export const metadata: Metadata = {
@@ -77,7 +83,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} ${playfairDisplay.variable} antialiased`}
       >
         <StaggeredMenu
           position="right"
