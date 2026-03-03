@@ -92,7 +92,7 @@ export default function RootLayout({
           accentColor="#1B5C85"
           isFixed={true}
         />
-        <PageIndicator items={menuItems} />
+        <PageIndicator items={menuItems} hiddenPaths={["/dashboard"]} />
         {children}
       </body>
     </html>

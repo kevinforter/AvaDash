@@ -6,10 +6,16 @@ import gsap from "gsap";
 
 interface PageIndicatorProps {
   items: { link: string; label: string }[];
+  hiddenPaths?: string[];
 }
 
-export default function PageIndicator({ items }: PageIndicatorProps) {
+export default function PageIndicator({
+  items,
+  hiddenPaths = [],
+}: PageIndicatorProps) {
   const pathname = usePathname();
+
+  if (hiddenPaths.some((p) => pathname.startsWith(p))) return null;
 
   let currentIndex = items.findIndex((item) => item.link === pathname);
   if (currentIndex === -1) {
