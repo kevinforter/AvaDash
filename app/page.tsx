@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { Github } from "lucide-react";
 
 export default function Home() {
   return (
@@ -13,9 +14,14 @@ export default function Home() {
             To Fabrice and Kevin's DAVI project. Checkout our dashboard about
             the avalanche stats in Switzerland.
           </h2>
-          <div className="pt-4">
+          <div className="flex gap-2 justify-center pt-4">
             <Button variant="default">
               <Link href="/dashboard">Dashboard</Link>
+            </Button>
+            <Button variant="default" size="icon">
+              <Link href="https://github.com/kevinforter/davi">
+                <Github />
+              </Link>
             </Button>
           </div>
         </div>
