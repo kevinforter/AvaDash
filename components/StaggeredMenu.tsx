@@ -521,6 +521,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           </button>
         </header>
 
+        {/* Blur overlay — covers the page behind the open menu */}
+        <div className="sm-blur-overlay" aria-hidden="true" />
+
         <div
           className={`sm-panel-container absolute top-0 h-full z-10 max-w-[100vw] ${position === "left" ? "left-0" : "right-0"}`}
         >
@@ -666,6 +669,8 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 .sm-scope .sm-panel-item:hover { color: var(--sm-accent, #ff0000); }
 .sm-scope .sm-panel-list[data-numbering] { counter-reset: smItem; }
 .sm-scope .sm-panel-list[data-numbering] .sm-panel-item::after { counter-increment: smItem; content: counter(smItem, decimal-leading-zero); position: absolute; top: 0.1em; right: 3.2em; font-size: 18px; font-weight: 400; color: var(--sm-accent, #ff0000); letter-spacing: 0; pointer-events: none; user-select: none; opacity: var(--sm-num-opacity, 0); }
+.sm-scope .sm-blur-overlay { position: fixed; inset: 0; z-index: 5; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); background: rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+.sm-scope .staggered-menu-wrapper[data-open] .sm-blur-overlay { opacity: 1; }
 @media (max-width: 1024px) { .sm-scope .staggered-menu-panel { width: 100%; left: 0; right: 0; } .sm-scope .staggered-menu-wrapper[data-open] .sm-logo-img { filter: invert(100%); } }
 @media (max-width: 640px) { .sm-scope .staggered-menu-panel { width: 100%; left: 0; right: 0; } .sm-scope .staggered-menu-wrapper[data-open] .sm-logo-img { filter: invert(100%); } }
       `}</style>
