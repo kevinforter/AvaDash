@@ -64,8 +64,8 @@ export default function Dashboard() {
           <div className="relative col-span-2 col-start-9 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-3 pt-3 sm:px-4 sm:pt-4">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+              <div className="px-3 pt-3 sm:px-4 sm:pt-2">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Integrations
                 </p>
               </div>
@@ -80,8 +80,8 @@ export default function Dashboard() {
           <div className="relative col-span-2 col-start-11 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-3 pt-3 sm:px-4 sm:pt-4">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+              <div className="px-3 pt-3 sm:px-4 sm:pt-2">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Performance
                 </p>
               </div>
