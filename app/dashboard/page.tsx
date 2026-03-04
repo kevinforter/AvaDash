@@ -5,6 +5,7 @@ import { ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import Map from "@/components/dashboard/map";
+import BeeswarmChart from "@/components/dashboard/beeswarm";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -182,13 +183,16 @@ export default function Dashboard() {
           <div className="relative col-span-12 row-start-5">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+              <div className="px-8 pt-6 sm:px-10">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Global reach
                 </p>
-                <p className="mt-2 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
-                  Deploy and scale anywhere in the world with one click.
+                <p className="mt-1 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
+                  Unique users reached per event across regions, 2024.
                 </p>
+              </div>
+              <div className="flex-1 min-h-0 px-4 pb-2">
+                <BeeswarmChart />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
