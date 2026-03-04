@@ -39,7 +39,7 @@ const MOCK_DATA = generateMockData();
 const colour = d3
   .scaleOrdinal<string>()
   .domain(REGIONS)
-  .range(["#6366f1", "#22d3ee", "#f59e0b", "#10b981", "#f43f5e"]);
+  .range(["#355872", "#7AAACE", "#9CD5FF", "#F7F8F0", "#F43F5E"]);
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export default function BeeswarmChart() {
