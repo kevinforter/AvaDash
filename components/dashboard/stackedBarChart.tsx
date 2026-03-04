@@ -139,8 +139,8 @@ const StackedBarChart = () => {
           .attr("width", boxW)
           .attr("height", TOOLTIP_H);
 
-        tooltipKey.attr("x", tx + pad.x).attr("y", ty + pad.y + 11);
-        tooltipVal.attr("x", tx + pad.x).attr("y", ty + pad.y + 26);
+        tooltipKey.attr("x", tx + pad.x).attr("y", ty + 14);
+        tooltipVal.attr("x", tx + pad.x).attr("y", ty + 29);
 
         tooltip.transition().duration(100).style("opacity", 1);
       })
