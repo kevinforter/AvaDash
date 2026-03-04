@@ -19,6 +19,9 @@ const mockData: DataItem[] = [
 // Matte steel-blue scale — flat, no gradients
 const PALETTE = ["#2e6189", "#3d7ea6", "#5b9fbf", "#7ab8d4", "#a3cfe0"];
 
+// Darkened hover versions
+const PALETTE_HOVER = ["#1d3f59", "#265170", "#3a7a99", "#5098b4", "#7ab5cc"];
+
 const StackedBarChart = () => {
   const chartRef = useRef<HTMLDivElement>(null);
 
@@ -30,13 +33,17 @@ const StackedBarChart = () => {
     const containerWidth = chartRef.current.clientWidth || 400;
     const containerHeight = chartRef.current.clientHeight || 80;
 
-    const margin = { top: 0, right: 0, bottom: 0, left: 0 };
-    const width = containerWidth - margin.left - margin.right;
-    const height = containerHeight - margin.top - margin.bottom;
+    const width = containerWidth;
+    const height = containerHeight;
 
     const colorScale = d3
       .scaleOrdinal<string>()
       .range(PALETTE)
+      .domain(mockData.map((d) => d.key));
+
+    const hoverColorScale = d3
+      .scaleOrdinal<string>()
+      .range(PALETTE_HOVER)
       .domain(mockData.map((d) => d.key));
 
     const total = d3.sum(mockData, (d) => d.value);
@@ -48,8 +55,34 @@ const StackedBarChart = () => {
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("viewBox", `0 0 ${containerWidth} ${containerHeight}`)
+      .style("overflow", "visible");
+
+    // Tooltip group (rendered last so it appears on top)
+    const tooltip = svg
       .append("g")
-      .attr("transform", `translate(${margin.left},${margin.top})`);
+      .attr("class", "tooltip")
+      .style("pointer-events", "none")
+      .style("opacity", 0);
+
+    const tooltipRect = tooltip
+      .append("rect")
+      .attr("rx", 5)
+      .attr("ry", 5)
+      .attr("fill", "#1e293b")
+      .attr("opacity", 0.92);
+
+    const tooltipKey = tooltip
+      .append("text")
+      .attr("font-size", "11px")
+      .attr("font-weight", "600")
+      .attr("fill", "#ffffff")
+      .attr("letter-spacing", "0.02em");
+
+    const tooltipVal = tooltip
+      .append("text")
+      .attr("font-size", "10px")
+      .attr("font-weight", "400")
+      .attr("fill", "rgba(255,255,255,0.6)");
 
     let currentX = 0;
     const stackData = mockData.map((d) => {
@@ -76,24 +109,55 @@ const StackedBarChart = () => {
       .attr("height", 0)
       .attr("width", (d) => Math.max(0, x(d.x1) - x(d.x0) - gap))
       .attr("fill", (d) => colorScale(d.key))
-      .attr("opacity", 0.82)
+      .attr("opacity", 0.85)
       .attr("rx", 4)
       .attr("ry", 4)
-      .on("mouseover", function () {
+      .style("cursor", "pointer")
+      .on("mouseover", function (event, d) {
         d3.select(this)
           .transition()
           .duration(150)
-          .attr("opacity", 1)
-          .attr("y", barY - 2)
-          .attr("height", barHeight + 4);
+          .attr("fill", hoverColorScale(d.key))
+          .attr("opacity", 1);
+
+        // Position tooltip above the hovered segment
+        const segCx = x(d.x0) + (x(d.x1) - x(d.x0) - gap) / 2;
+        const tooltipY = barY - 36;
+        const pad = { x: 10, y: 6 };
+
+        tooltipKey.text(d.key);
+        tooltipVal.text(`${d.value}%`);
+
+        const keyW =
+          (tooltipKey.node() as SVGTextElement)?.getBBox().width ?? 40;
+        const valW =
+          (tooltipVal.node() as SVGTextElement)?.getBBox().width ?? 30;
+        const boxW = Math.max(keyW, valW) + pad.x * 2;
+        const boxH = 38;
+
+        let tx = segCx - boxW / 2;
+        // clamp inside svg
+        tx = Math.max(4, Math.min(containerWidth - boxW - 4, tx));
+
+        tooltipRect
+          .attr("x", tx)
+          .attr("y", tooltipY)
+          .attr("width", boxW)
+          .attr("height", boxH);
+
+        tooltipKey.attr("x", tx + pad.x).attr("y", tooltipY + pad.y + 11);
+
+        tooltipVal.attr("x", tx + pad.x).attr("y", tooltipY + pad.y + 26);
+
+        tooltip.transition().duration(100).style("opacity", 1);
       })
-      .on("mouseout", function () {
+      .on("mouseout", function (event, d) {
         d3.select(this)
           .transition()
           .duration(150)
-          .attr("opacity", 0.82)
-          .attr("y", barY)
-          .attr("height", barHeight);
+          .attr("fill", colorScale(d.key))
+          .attr("opacity", 0.85);
+        tooltip.transition().duration(100).style("opacity", 0);
       })
       .transition()
       .duration(700)
@@ -101,40 +165,6 @@ const StackedBarChart = () => {
       .ease(d3.easeCubicOut)
       .attr("y", barY)
       .attr("height", barHeight);
-
-    // Key label inside
-    g.append("text")
-      .attr("x", (d) => x(d.x0) + (x(d.x1) - x(d.x0) - gap) / 2)
-      .attr("y", barY + barHeight / 2)
-      .attr("dy", "0.35em")
-      .attr("text-anchor", "middle")
-      .text((d) => d.key)
-      .attr("font-size", "9px")
-      .attr("font-weight", "600")
-      .attr("letter-spacing", "0.06em")
-      .attr("fill", "#ffffff")
-      .attr("opacity", 0)
-      .style("pointer-events", "none")
-      .transition()
-      .duration(400)
-      .delay((d, i) => i * 80 + 500)
-      .style("opacity", (d) => (x(d.x1) - x(d.x0) - gap > 52 ? 0.9 : 0));
-
-    // Value label above
-    g.append("text")
-      .attr("x", (d) => x(d.x0) + (x(d.x1) - x(d.x0) - gap) / 2)
-      .attr("y", barY - 7)
-      .attr("text-anchor", "middle")
-      .text((d) => `${d.value}%`)
-      .attr("font-size", "9px")
-      .attr("font-weight", "500")
-      .attr("fill", "currentColor")
-      .attr("opacity", 0)
-      .style("pointer-events", "none")
-      .transition()
-      .duration(400)
-      .delay((d, i) => i * 80 + 500)
-      .style("opacity", (d) => (x(d.x1) - x(d.x0) - gap > 52 ? 0.4 : 0));
   }, []);
 
   return (
