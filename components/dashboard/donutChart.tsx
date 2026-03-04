@@ -84,12 +84,13 @@ const DonutChart = ({ percentage, color = "#5b8db8" }: DonutChartProps) => {
         };
       });
 
-    // Percentage text
+    // Percentage text — centered, no sublabel
     svg
       .append("text")
       .attr("text-anchor", "middle")
-      .attr("dy", "-0.1em")
-      .attr("font-size", `${Math.round(size * 0.18)}px`)
+      .attr("dominant-baseline", "central")
+      .attr("dy", "0em")
+      .attr("font-size", `${Math.round(size * 0.15)}px`)
       .attr("font-weight", "600")
       .attr("letter-spacing", "-0.02em")
       .attr("fill", "currentColor")
@@ -104,18 +105,6 @@ const DonutChart = ({ percentage, color = "#5b8db8" }: DonutChartProps) => {
           selection.text(`${Math.round(interpolate(t))}%`);
         };
       });
-
-    // Subtle RATE sublabel
-    svg
-      .append("text")
-      .attr("text-anchor", "middle")
-      .attr("dy", "1.2em")
-      .attr("font-size", `${Math.round(size * 0.09)}px`)
-      .attr("font-weight", "500")
-      .attr("letter-spacing", "0.04em")
-      .attr("fill", "currentColor")
-      .attr("opacity", 0.35)
-      .text("RATE");
   }, [percentage, color]);
 
   return (
