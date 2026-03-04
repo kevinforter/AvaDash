@@ -3,6 +3,7 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
+import { Button } from "@/components/ui/button";
 
 export interface StaggeredMenuItem {
   label: string;
@@ -597,6 +598,13 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                   </li>
                 )}
               </ul>
+
+              <Button
+                variant="default"
+                className="w-full py-6 text-lg font-semibold tracking-wide"
+              >
+                <Link href="/dashboard">Dashboard</Link>
+              </Button>
 
               {displaySocials && socialItems && socialItems.length > 0 && (
                 <div
