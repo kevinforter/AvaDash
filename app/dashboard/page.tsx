@@ -48,13 +48,13 @@ export default function Dashboard() {
           <div className="relative col-span-2 col-start-7 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Analytics
-                </p>
-                <p className="mt-2 text-sm/6 text-gray-600 dark:text-gray-400">
-                  Real-time insights at a glance.
-                </p>
+              <p className="shrink-0 px-3 pt-3 text-lg font-medium tracking-tight text-gray-950 dark:text-white sm:px-4 sm:pt-2">
+                Analytics
+              </p>
+              <div className="flex flex-1 items-center justify-center pb-3">
+                <span className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white">
+                  12&apos;932
+                </span>
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -101,7 +101,7 @@ export default function Dashboard() {
                 Threat Distribution
               </p>
               {/* overflow-visible lets tooltip float above the bar without clipping */}
-              <div className="flex flex-1 items-center overflow-visible w-full px-2">
+              <div className="flex flex-1 items-center overflow-visible w-full px-3">
                 <StackedBarChart />
               </div>
             </div>
