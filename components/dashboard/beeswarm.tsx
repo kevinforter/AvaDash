@@ -53,7 +53,7 @@ export default function BeeswarmChart() {
     const W = container.clientWidth;
     const H = container.clientHeight;
 
-    const MARGIN = { top: 24, right: 24, bottom: 40, left: 56 };
+    const MARGIN = { top: 24, right: 24, bottom: 30, left: 30 };
     const innerW = W - MARGIN.left - MARGIN.right;
     const innerH = H - MARGIN.top - MARGIN.bottom;
 
