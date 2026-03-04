@@ -99,35 +99,81 @@ const TreeMapChart = () => {
       .ease(d3.easeCubicOut)
       .attr("fill-opacity", 0.82);
 
-    // Category name
-    leaf
-      .append("text")
-      .attr("x", 10)
-      .attr("y", 22)
-      .attr("font-size", "11px")
-      .attr("font-weight", "600")
-      .attr("letter-spacing", "0.03em")
-      .attr("fill", "#ffffff")
-      .text((d) => d.data.name)
-      .style("opacity", (d) => {
-        const node = d as d3.HierarchyRectangularNode<DataNode>;
-        return node.x1 - node.x0 > 52 && node.y1 - node.y0 > 32 ? 1 : 0;
-      });
+    // Labels — horizontal if wide enough, rotated 90° if narrow
+    leaf.each(function (d) {
+      const node = d as d3.HierarchyRectangularNode<DataNode>;
+      const w = node.x1 - node.x0;
+      const h = node.y1 - node.y0;
 
-    // Value — muted
-    leaf
-      .append("text")
-      .attr("x", 10)
-      .attr("y", 38)
-      .attr("font-size", "10px")
-      .attr("font-weight", "400")
-      .attr("letter-spacing", "0.01em")
-      .attr("fill", "rgba(255,255,255,0.5)")
-      .text((d) => (d.value != null ? `${d.value}` : ""))
-      .style("opacity", (d) => {
-        const node = d as d3.HierarchyRectangularNode<DataNode>;
-        return node.x1 - node.x0 > 52 && node.y1 - node.y0 > 48 ? 1 : 0;
-      });
+      const MIN_W_HORIZ = 52; // min width to show text horizontally
+      const MIN_H_HORIZ = 32; // min height to show text horizontally
+      const MIN_W_ROTATED = 20; // min width to show rotated text
+      const MIN_H_ROTATED = 52; // min height to show rotated text
+
+      const canHoriz = w > MIN_W_HORIZ && h > MIN_H_HORIZ;
+      const canRotated = !canHoriz && w > MIN_W_ROTATED && h > MIN_H_ROTATED;
+
+      if (!canHoriz && !canRotated) return;
+
+      const container = d3.select(this as SVGGElement);
+
+      if (canHoriz) {
+        // Category name — horizontal
+        container
+          .append("text")
+          .attr("x", 9)
+          .attr("y", 21)
+          .attr("font-size", "11px")
+          .attr("font-weight", "600")
+          .attr("letter-spacing", "0.03em")
+          .attr("fill", "#ffffff")
+          .style("pointer-events", "none")
+          .text(d.data.name);
+
+        // Value — horizontal, muted
+        if (h > 40) {
+          container
+            .append("text")
+            .attr("x", 9)
+            .attr("y", 36)
+            .attr("font-size", "10px")
+            .attr("font-weight", "400")
+            .attr("fill", "rgba(255,255,255,0.5)")
+            .style("pointer-events", "none")
+            .text(d.value != null ? `${d.value}` : "");
+        }
+      } else {
+        // Rotated 90° clockwise — text flows top → bottom
+        const cx = w / 2;
+
+        // Category name — rightmost, with gap from right edge
+        container
+          .append("text")
+          .attr("x", 0)
+          .attr("y", 0)
+          .attr("transform", `translate(${w - 14}, 9) rotate(90)`)
+          .attr("font-size", "10px")
+          .attr("font-weight", "600")
+          .attr("letter-spacing", "0.03em")
+          .attr("fill", "#ffffff")
+          .style("pointer-events", "none")
+          .text(d.data.name);
+
+        // Value — 13px to the left of the name
+        if (w > 30) {
+          container
+            .append("text")
+            .attr("x", 0)
+            .attr("y", 0)
+            .attr("transform", `translate(${w - 14 - 13}, 9) rotate(90)`)
+            .attr("font-size", "9px")
+            .attr("font-weight", "400")
+            .attr("fill", "rgba(255,255,255,0.5)")
+            .style("pointer-events", "none")
+            .text(d.value != null ? `${d.value}` : "");
+        }
+      }
+    });
   }, []);
 
   return (
