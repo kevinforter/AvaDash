@@ -144,7 +144,7 @@ export default function Dashboard() {
           <div className="relative col-span-12 row-start-5">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-visible rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-4 sm:px-10">
+              <div className="px-2 pt-4 sm:px-4">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Timeline of accidents
                 </p>
