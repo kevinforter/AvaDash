@@ -179,19 +179,16 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 2 – Global reach (cols 1-12, row 5) */}
+          {/* Cell 2 – Timeline of accidents (cols 1-12, row 5) */}
           <div className="relative col-span-12 row-start-5">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-6 sm:px-10">
+              <div className="px-8 pt-4 sm:px-10">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Global reach
-                </p>
-                <p className="mt-1 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
-                  Unique users reached per event across regions, 2024.
+                  Timeline of accidents
                 </p>
               </div>
-              <div className="flex-1 min-h-0 px-4 pb-2">
+              <div className="flex-1 min-h-0 px-4">
                 <BeeswarmChart />
               </div>
             </div>
