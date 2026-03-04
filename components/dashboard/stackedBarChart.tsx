@@ -101,7 +101,9 @@ const StackedBarChart = () => {
       .attr("x", (d) => x(d.x0))
       .attr("y", BAR_H / 2)
       .attr("height", 0)
-      .attr("width", (d) => Math.max(0, x(d.x1) - x(d.x0) - GAP))
+      .attr("width", (d, i) =>
+        Math.max(0, x(d.x1) - x(d.x0) - (i < stackData.length - 1 ? GAP : 0)),
+      )
       .attr("fill", (d) => colorScale(d.key))
       .attr("opacity", 0.85)
       .attr("rx", 4)
