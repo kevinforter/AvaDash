@@ -1,14 +1,52 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import * as React from "react";
+import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { SlidersHorizontal } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  DEFAULT_FILTERS,
+  MapFilterPanel,
+  type MapFilters,
+} from "@/components/dashboard/mapFilterPanel";
 
 // Set your Mapbox token here or via environment variable
 mapboxgl.accessToken =
   process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "YOUR_MAPBOX_ACCESS_TOKEN";
 
-/** Robust quoted-CSV row splitter */
+// ─── CSV parsing ──────────────────────────────────────────────────────────────
+
+interface AvalancheRow {
+  id: string;
+  lat: number;
+  lng: number;
+  canton: string;
+  municipality: string;
+  activity: string;
+  dangerLevel: number;
+  date: string; // ISO yyyy-MM-dd
+}
+
 function splitCSVRow(line: string): string[] {
   const cols: string[] = [];
   let current = "";
@@ -28,40 +66,174 @@ function splitCSVRow(line: string): string[] {
   return cols;
 }
 
-function parseCSV(text: string): GeoJSON.FeatureCollection {
+function parseCSVRows(text: string): AvalancheRow[] {
   const lines = text.trim().split(/\r?\n/);
   const header = splitCSVRow(lines[0]).map((h) => h.trim());
 
-  const latIdx = header.indexOf("start.zone.coordinates.latitude");
-  const lngIdx = header.indexOf("start.zone.coordinates.longitude");
-  const idIdx = header.indexOf("avalanche.id");
+  const idx = (name: string) => header.indexOf(name);
+  const latI = idx("start.zone.coordinates.latitude");
+  const lngI = idx("start.zone.coordinates.longitude");
+  const idI = idx("avalanche.id");
+  const cantonI = idx("canton");
+  const muniI = idx("municipality");
+  const actI = idx("activity");
+  const dl1I = idx("forecasted.dangerlevel.rating1");
+  const dateI = idx("date");
 
-  const features: GeoJSON.Feature[] = [];
+  const rows: AvalancheRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {
     if (!lines[i].trim()) continue;
-    const cols = splitCSVRow(lines[i]);
+    const c = splitCSVRow(lines[i]);
+    const lat = parseFloat(c[latI] ?? "");
+    const lng = parseFloat(c[lngI] ?? "");
+    if (isNaN(lat) || isNaN(lng)) continue;
 
-    const lat = parseFloat(cols[latIdx] ?? "");
-    const lng = parseFloat(cols[lngIdx] ?? "");
-    const id = (cols[idIdx] ?? "").trim();
+    rows.push({
+      id: (c[idI] ?? "").trim(),
+      lat,
+      lng,
+      canton: (c[cantonI] ?? "").trim(),
+      municipality: (c[muniI] ?? "").trim(),
+      activity: (c[actI] ?? "").trim(),
+      dangerLevel: parseInt(c[dl1I] ?? "", 10) || 0,
+      date: (c[dateI] ?? "").trim(),
+    });
+  }
+  return rows;
+}
 
-    if (!isNaN(lat) && !isNaN(lng)) {
-      features.push({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [lng, lat] },
-        properties: { id },
-      });
+function rowsToGeoJSON(rows: AvalancheRow[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: rows.map((r) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [r.lng, r.lat] },
+      properties: {
+        id: r.id,
+        canton: r.canton,
+        municipality: r.municipality,
+        activity: r.activity,
+        dangerLevel: r.dangerLevel,
+        date: r.date,
+      },
+    })),
+  };
+}
+
+function filterRows(rows: AvalancheRow[], f: MapFilters): AvalancheRow[] {
+  return rows.filter((r) => {
+    if (f.cantons.length && !f.cantons.some((c) => r.canton.includes(c)))
+      return false;
+    if (
+      f.municipalities.length &&
+      !f.municipalities.some((m) => r.municipality.includes(m))
+    )
+      return false;
+    if (
+      f.activities.length &&
+      !f.activities.some((a) => r.activity.includes(a))
+    )
+      return false;
+    if (f.dangerLevels.length && !f.dangerLevels.includes(r.dangerLevel))
+      return false;
+    if (f.dateFrom) {
+      const d = new Date(r.date);
+      if (d < f.dateFrom) return false;
     }
+    if (f.dateTo) {
+      const d = new Date(r.date);
+      if (d > f.dateTo) return false;
+    }
+    return true;
+  });
+}
+
+// ─── Filter trigger (responsive dialog / drawer) ──────────────────────────────
+
+function FilterTrigger({
+  filters,
+  onFiltersChange,
+}: {
+  filters: MapFilters;
+  onFiltersChange: (f: MapFilters) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
+  const activeCount =
+    filters.cantons.length +
+    filters.municipalities.length +
+    filters.activities.length +
+    filters.dangerLevels.length +
+    (filters.dateFrom ? 1 : 0) +
+    (filters.dateTo ? 1 : 0);
+
+  const trigger = (
+    <Button
+      size="sm"
+      variant="secondary"
+      className="shadow-md gap-1.5 backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 border border-black/10 dark:border-white/10 hover:bg-white dark:hover:bg-gray-800"
+    >
+      <SlidersHorizontal className="size-3.5" />
+      Filter
+      {activeCount > 0 && (
+        <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+          {activeCount}
+        </span>
+      )}
+    </Button>
+  );
+
+  const content = (
+    <MapFilterPanel
+      filters={filters}
+      onChange={onFiltersChange}
+      className="px-1"
+    />
+  );
+
+  if (isDesktop) {
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Filter avalanches</DialogTitle>
+          </DialogHeader>
+          {content}
+        </DialogContent>
+      </Dialog>
+    );
   }
 
-  return { type: "FeatureCollection", features };
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent className="max-h-[90svh]">
+        <DrawerHeader className="text-left">
+          <DrawerTitle>Filter avalanches</DrawerTitle>
+        </DrawerHeader>
+        <div className="overflow-y-auto px-4">{content}</div>
+        <DrawerFooter className="pt-2">
+          <DrawerClose asChild>
+            <Button variant="outline">Close</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
 }
+
+// ─── Map component ────────────────────────────────────────────────────────────
 
 export default function Map() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
+  const allRowsRef = useRef<AvalancheRow[]>([]);
+  const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
 
+  // Initial map setup + CSV load
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
@@ -86,11 +258,11 @@ export default function Map() {
           "/avalanche_accidents_fatal_switzerland_since_1936.csv",
         );
         const text = await res.text();
-        const geojson = parseCSV(text);
+        allRowsRef.current = parseCSVRows(text);
 
         map.addSource("avalanches", {
           type: "geojson",
-          data: geojson,
+          data: rowsToGeoJSON(allRowsRef.current),
         });
 
         map.addLayer({
@@ -116,10 +288,29 @@ export default function Map() {
     };
   }, []);
 
+  // Re-apply filter whenever filters change
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !map.getSource("avalanches")) return;
+
+    const filtered = filterRows(allRowsRef.current, filters);
+    (map.getSource("avalanches") as mapboxgl.GeoJSONSource).setData(
+      rowsToGeoJSON(filtered),
+    );
+  }, [filters]);
+
   return (
-    <div
-      ref={mapContainerRef}
-      className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
-    />
+    <div className="absolute inset-0 w-full h-full">
+      {/* Map canvas */}
+      <div
+        ref={mapContainerRef}
+        className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
+      />
+
+      {/* Filter button — top-right corner, above map controls */}
+      <div className="absolute top-3 right-3 z-10">
+        <FilterTrigger filters={filters} onFiltersChange={setFilters} />
+      </div>
+    </div>
   );
 }
