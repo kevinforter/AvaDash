@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import Map from "@/components/dashboard/map";
 import BeeswarmChart from "@/components/dashboard/beeswarm";
+import BarChart from "@/components/dashboard/barChart";
+import TreeMapChart from "@/components/dashboard/treeMapChart";
+import StackedBarChart from "@/components/dashboard/stackedBarChart";
+import DonutChart from "@/components/dashboard/donutChart";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -60,13 +64,13 @@ export default function Dashboard() {
           <div className="relative col-span-2 col-start-9 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
+              <div className="px-3 pt-3 sm:px-4 sm:pt-4">
                 <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Integrations
                 </p>
-                <p className="mt-2 text-sm/6 text-gray-600 dark:text-gray-400">
-                  Connect your favorite tools.
-                </p>
+              </div>
+              <div className="flex flex-1 items-center justify-center w-full pb-4">
+                <DonutChart percentage={78.45} color="#3a7aad" />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -76,13 +80,13 @@ export default function Dashboard() {
           <div className="relative col-span-2 col-start-11 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
+              <div className="px-3 pt-3 sm:px-4 sm:pt-4">
                 <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Performance
                 </p>
-                <p className="mt-2 text-sm/6 text-gray-600 dark:text-gray-400">
-                  Lightning-fast everywhere.
-                </p>
+              </div>
+              <div className="flex flex-1 items-center justify-center w-full pb-4">
+                <DonutChart percentage={94.45} color="#4a8fb5" />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -92,60 +96,24 @@ export default function Dashboard() {
           <div className="relative col-span-6 col-start-7 row-start-2 min-h-0 overflow-hidden">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Security
-                </p>
-                <p className="mt-2 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
-                  Morbi viverra dui mi arcu sed. Tellus semper adipiscing
-                  suspendisse semper morbi.
-                </p>
-              </div>
-              <div className="@container flex flex-1 items-center lg:pb-2">
-                <img
-                  alt=""
-                  src="https://tailwindcss.com/plus-assets/img/component-images/bento-03-security.png"
-                  className="h-[min(152px,40cqw)] object-cover dark:hidden"
-                />
-                <img
-                  alt=""
-                  src="https://tailwindcss.com/plus-assets/img/component-images/dark-bento-03-security.png"
-                  className="h-[min(152px,40cqw)] object-cover not-dark:hidden"
-                />
+              <div className="flex flex-1 items-center justify-center w-full px-1 pb-0 sm:px-2">
+                <StackedBarChart />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 7 – Powerful APIs (cols 7-9, rows 3-4) – equal width with cell 8 */}
+          {/* Cell 7 – Vertical Bar Chart (cols 7-9, rows 3-4) – equal width with cell 8 */}
           <div className="relative col-span-3 col-start-7 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 pb-3 sm:px-10 sm:pt-10 sm:pb-0">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Powerful APIs
-                </p>
-                <p className="mt-2 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
-                  Sit quis amet rutrum tellus ullamcorper ultricies libero dolor
-                  eget sem sodales gravida.
+              <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+                  Quarterly Stats
                 </p>
               </div>
-              <div className="relative w-full grow overflow-hidden">
-                <div className="absolute top-10 right-0 bottom-0 left-10 overflow-hidden rounded-tl-xl bg-gray-900 shadow-2xl outline outline-white/10 dark:bg-gray-900/60 dark:shadow-none">
-                  <div className="flex bg-gray-900 outline outline-white/5">
-                    <div className="-mb-px flex text-sm/6 font-medium text-gray-400">
-                      <div className="border-r border-b border-r-white/10 border-b-white/20 bg-white/5 px-4 py-2 text-white">
-                        NotificationSetting.jsx
-                      </div>
-                      <div className="border-r border-gray-600/10 px-4 py-2">
-                        App.jsx
-                      </div>
-                    </div>
-                  </div>
-                  <div className="px-6 pt-6 pb-14">
-                    {/* Your code example */}
-                  </div>
-                </div>
+              <div className="relative w-full grow flex items-center justify-center">
+                <BarChart />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -155,25 +123,13 @@ export default function Dashboard() {
           <div className="relative col-span-3 col-start-10 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-8 pt-8 sm:px-10 sm:pt-10">
-                <p className="mt-2 text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Collaboration
-                </p>
-                <p className="mt-2 max-w-lg text-sm/6 text-gray-600 dark:text-gray-400">
-                  Work together seamlessly across your team.
+              <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+                  Department Allocation
                 </p>
               </div>
-              <div className="flex flex-1 items-center justify-center px-8 max-lg:pb-12 sm:px-10 lg:pb-2">
-                <img
-                  alt=""
-                  src="https://tailwindcss.com/plus-assets/img/component-images/bento-03-performance.png"
-                  className="w-full max-w-xs dark:hidden"
-                />
-                <img
-                  alt=""
-                  src="https://tailwindcss.com/plus-assets/img/component-images/dark-bento-03-performance.png"
-                  className="w-full not-dark:hidden max-w-xs"
-                />
+              <div className="relative w-full grow flex items-center justify-center p-2">
+                <TreeMapChart />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -182,7 +138,7 @@ export default function Dashboard() {
           {/* Cell 2 – Timeline of accidents (cols 1-12, row 5) */}
           <div className="relative col-span-12 row-start-5">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
+            <div className="relative flex h-full flex-col overflow-visible rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-8 pt-4 sm:px-10">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
                   Timeline of accidents
