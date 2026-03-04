@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import BlurText from "@/components/BlurText";
@@ -10,11 +10,15 @@ import { Github } from "lucide-react";
 const INTRO_KEY = "ava-intro-seen";
 
 export default function Home() {
-  // Skip the loader immediately if it has already played this session
-  const [loaderDone, setLoaderDone] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return sessionStorage.getItem(INTRO_KEY) === "1";
-  });
+  // Always start as false so server & client render the same initial HTML
+  const [loaderDone, setLoaderDone] = useState(false);
+
+  // After hydration, skip the loader if already seen this session
+  useEffect(() => {
+    if (sessionStorage.getItem(INTRO_KEY) === "1") {
+      setLoaderDone(true);
+    }
+  }, []);
 
   const handleDone = () => {
     sessionStorage.setItem(INTRO_KEY, "1");
