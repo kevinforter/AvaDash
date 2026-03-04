@@ -203,18 +203,25 @@ export default function BeeswarmChart() {
         tooltip.style("opacity", "0");
       });
 
-    // ── Legend ───────────────────────────────────────────────────────────────
+    // ── Legend (top-right, horizontal row) ───────────────────────────────────
+    const LEGEND_COL_W = 100;
+    const legendTotalW = REGIONS.length * LEGEND_COL_W;
     const legend = svg
       .append("g")
-      .attr("transform", `translate(${MARGIN.left},${H - 6})`);
+      .attr(
+        "transform",
+        `translate(${W - MARGIN.right - legendTotalW}, ${MARGIN.top - 20})`,
+      );
 
     REGIONS.forEach((region, i) => {
       const item = legend
         .append("g")
-        .attr("transform", `translate(${i * 110}, 0)`);
+        .attr("transform", `translate(${i * LEGEND_COL_W}, 0)`);
       item
         .append("circle")
         .attr("r", 4)
+        .attr("cx", 0)
+        .attr("cy", 0)
         .attr("fill", colour(region))
         .attr("opacity", 0.8);
       item
@@ -222,6 +229,7 @@ export default function BeeswarmChart() {
         .attr("x", 8)
         .attr("dy", "0.35em")
         .attr("font-size", 10)
+        .attr("text-anchor", "start")
         .attr("fill", "currentColor")
         .attr("opacity", 0.65)
         .text(region);
