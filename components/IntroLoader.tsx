@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionValue, useSpring } from "motion/react";
 
-export default function IntroLoader() {
+export default function IntroLoader({ onDone }: { onDone?: () => void } = {}) {
   const [visible, setVisible] = useState(true);
   const [leaving, setLeaving] = useState(false);
   const [active, setActive] = useState(false);
@@ -35,7 +35,10 @@ export default function IntroLoader() {
       }
       if (Math.round(latest) >= 100) {
         setLeaving(true);
-        setTimeout(() => setVisible(false), 700);
+        setTimeout(() => {
+          setVisible(false);
+          onDone?.();
+        }, 700);
       }
     });
     return () => unsubscribe();
