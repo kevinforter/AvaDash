@@ -30,7 +30,7 @@ importers:
         specifier: ^3.19.0
         version: 3.19.0
       motion:
-        specifier: ^12.34.5
+        specifier: ^12.23.12
         version: 12.34.5(react-dom@19.2.3(react@19.2.3))(react@19.2.3)
       next:
         specifier: 16.1.6

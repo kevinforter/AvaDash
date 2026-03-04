@@ -11,6 +11,7 @@ import "./globals.css";
 import StaggeredMenu from "@/components/StaggeredMenu";
 import PageIndicator from "@/components/PageIndicator";
 import PageTransition from "@/components/PageTransition";
+import IntroLoader from "@/components/IntroLoader";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -85,6 +86,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} ${playfairDisplay.variable} antialiased`}
       >
+        <IntroLoader />
         <StaggeredMenu
           position="right"
           items={menuItems}
