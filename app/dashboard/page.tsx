@@ -92,11 +92,16 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 6 – Security (cols 7-12, row 2) */}
-          <div className="relative col-span-6 col-start-7 row-start-2 min-h-0 overflow-hidden">
+          {/* Cell 6 – Threat Distribution (cols 7-12, row 2) */}
+          <div className="relative col-span-6 col-start-7 row-start-2 min-h-0">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
-            <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="flex flex-1 items-center justify-center w-full px-1 pb-0 sm:px-2">
+            <div className="relative flex h-full flex-col rounded-[calc(var(--radius-lg)+1px)]">
+              {/* Title row — takes its natural height, pushes chart below */}
+              <p className="shrink-0 px-3 pt-2 text-sm font-medium tracking-tight text-gray-950 dark:text-white sm:px-4 sm:pt-3">
+                Threat Distribution
+              </p>
+              {/* overflow-visible lets tooltip float above the bar without clipping */}
+              <div className="flex flex-1 items-center overflow-visible w-full px-2">
                 <StackedBarChart />
               </div>
             </div>
