@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import * as d3 from "d3";
 
 interface DataItem {
@@ -16,25 +16,22 @@ const mockData: DataItem[] = [
   { key: "Other", value: 5 },
 ];
 
-// Matte steel-blue scale — flat, no gradients
 const PALETTE = ["#2e6189", "#3d7ea6", "#5b9fbf", "#7ab8d4", "#a3cfe0"];
-
-// Darkened hover versions
 const PALETTE_HOVER = ["#1d3f59", "#265170", "#3a7a99", "#5098b4", "#7ab5cc"];
 
+const BAR_H = 22;
+const GAP = 3;
+const TOOLTIP_H = 36;
+const TOOLTIP_OFFSET = 6;
+
 const StackedBarChart = () => {
-  const chartRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!chartRef.current) return;
+  const draw = useCallback((W: number) => {
+    if (!wrapperRef.current || W <= 0) return;
 
-    d3.select(chartRef.current).selectAll("*").remove();
-
-    const containerWidth = chartRef.current.clientWidth || 400;
-    const containerHeight = chartRef.current.clientHeight || 80;
-
-    const width = containerWidth;
-    const height = containerHeight;
+    // Clear previous SVG
+    d3.select(wrapperRef.current).selectAll("svg").remove();
 
     const colorScale = d3
       .scaleOrdinal<string>()
@@ -47,17 +44,18 @@ const StackedBarChart = () => {
       .domain(mockData.map((d) => d.key));
 
     const total = d3.sum(mockData, (d) => d.value);
-    const x = d3.scaleLinear().domain([0, total]).range([0, width]);
+    const x = d3.scaleLinear().domain([0, total]).range([0, W]);
 
+    // SVG is sized to exactly the bar height; tooltip overflows above via overflow:visible
     const svg = d3
-      .select(chartRef.current)
+      .select(wrapperRef.current)
       .append("svg")
-      .attr("width", "100%")
-      .attr("height", "100%")
-      .attr("viewBox", `0 0 ${containerWidth} ${containerHeight}`)
-      .style("overflow", "visible");
+      .attr("width", W)
+      .attr("height", BAR_H)
+      .style("overflow", "visible")
+      .style("display", "block");
 
-    // Tooltip group (rendered last so it appears on top)
+    // Tooltip group
     const tooltip = svg
       .append("g")
       .attr("class", "tooltip")
@@ -82,7 +80,7 @@ const StackedBarChart = () => {
       .append("text")
       .attr("font-size", "10px")
       .attr("font-weight", "400")
-      .attr("fill", "rgba(255,255,255,0.6)");
+      .attr("fill", "rgba(255,255,255,0.7)");
 
     let currentX = 0;
     const stackData = mockData.map((d) => {
@@ -91,10 +89,6 @@ const StackedBarChart = () => {
       currentX = x1;
       return { ...d, x0, x1 };
     });
-
-    const barHeight = Math.min(height * 0.55, 28);
-    const barY = (height - barHeight) / 2;
-    const gap = 3;
 
     const g = svg
       .selectAll("g.bar-group")
@@ -105,9 +99,9 @@ const StackedBarChart = () => {
 
     g.append("rect")
       .attr("x", (d) => x(d.x0))
-      .attr("y", barY + barHeight / 2)
+      .attr("y", BAR_H / 2)
       .attr("height", 0)
-      .attr("width", (d) => Math.max(0, x(d.x1) - x(d.x0) - gap))
+      .attr("width", (d) => Math.max(0, x(d.x1) - x(d.x0) - GAP))
       .attr("fill", (d) => colorScale(d.key))
       .attr("opacity", 0.85)
       .attr("rx", 4)
@@ -120,9 +114,7 @@ const StackedBarChart = () => {
           .attr("fill", hoverColorScale(d.key))
           .attr("opacity", 1);
 
-        // Position tooltip above the hovered segment
-        const segCx = x(d.x0) + (x(d.x1) - x(d.x0) - gap) / 2;
-        const tooltipY = barY - 36;
+        const segCx = x(d.x0) + (x(d.x1) - x(d.x0) - GAP) / 2;
         const pad = { x: 10, y: 6 };
 
         tooltipKey.text(d.key);
@@ -133,21 +125,20 @@ const StackedBarChart = () => {
         const valW =
           (tooltipVal.node() as SVGTextElement)?.getBBox().width ?? 30;
         const boxW = Math.max(keyW, valW) + pad.x * 2;
-        const boxH = 38;
 
+        // Negative y → floats above the bar (overflow:visible makes it visible)
+        const ty = -(TOOLTIP_H + TOOLTIP_OFFSET);
         let tx = segCx - boxW / 2;
-        // clamp inside svg
-        tx = Math.max(4, Math.min(containerWidth - boxW - 4, tx));
+        tx = Math.max(0, Math.min(W - boxW, tx));
 
         tooltipRect
           .attr("x", tx)
-          .attr("y", tooltipY)
+          .attr("y", ty)
           .attr("width", boxW)
-          .attr("height", boxH);
+          .attr("height", TOOLTIP_H);
 
-        tooltipKey.attr("x", tx + pad.x).attr("y", tooltipY + pad.y + 11);
-
-        tooltipVal.attr("x", tx + pad.x).attr("y", tooltipY + pad.y + 26);
+        tooltipKey.attr("x", tx + pad.x).attr("y", ty + pad.y + 11);
+        tooltipVal.attr("x", tx + pad.x).attr("y", ty + pad.y + 26);
 
         tooltip.transition().duration(100).style("opacity", 1);
       })
@@ -163,14 +154,29 @@ const StackedBarChart = () => {
       .duration(700)
       .delay((d, i) => i * 80)
       .ease(d3.easeCubicOut)
-      .attr("y", barY)
-      .attr("height", barHeight);
+      .attr("y", 0)
+      .attr("height", BAR_H);
   }, []);
 
+  useEffect(() => {
+    if (!wrapperRef.current) return;
+
+    // Draw immediately with measured width
+    draw(wrapperRef.current.getBoundingClientRect().width);
+
+    // Re-draw on every resize so bars always fill the container exactly
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? 0;
+      draw(width);
+    });
+
+    ro.observe(wrapperRef.current);
+    return () => ro.disconnect();
+  }, [draw]);
+
   return (
-    <div className="flex h-[72px] w-full items-center justify-center px-1">
-      <div ref={chartRef} className="h-full w-full" />
-    </div>
+    // Wrapper fills the parent flex cell; SVG is appended inside and sized dynamically
+    <div ref={wrapperRef} className="w-full" />
   );
 };
 
