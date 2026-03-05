@@ -44,12 +44,12 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 3 – Analytics (cols 7-8, row 1) */}
+          {/* Cell 3 – Total caught people (cols 7-8, row 1) */}
           <div className="relative col-span-2 col-start-7 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <p className="shrink-0 px-3 pt-3 text-lg font-medium tracking-tight text-gray-950 dark:text-white sm:px-4 sm:pt-2">
-                Analytics
+                Total caught people
               </p>
               <div className="flex flex-1 items-center justify-center pb-3">
                 <span className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white">
@@ -60,13 +60,13 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 4 – Integrations (cols 9-10, row 1) */}
+          {/* Cell 4 – Buried % (cols 9-10, row 1) */}
           <div className="relative col-span-2 col-start-9 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-3 pt-3 sm:px-4 sm:pt-2">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Integrations
+                  Buried %
                 </p>
               </div>
               <div className="flex flex-1 items-center justify-center w-full pb-4">
@@ -76,13 +76,13 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 5 – Performance (cols 11-12, row 1) */}
+          {/* Cell 5 – Deaths % (cols 11-12, row 1) */}
           <div className="relative col-span-2 col-start-11 row-start-1">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-3 pt-3 sm:px-4 sm:pt-2">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Performance
+                  Deaths %
                 </p>
               </div>
               <div className="flex flex-1 items-center justify-center w-full pb-4">
@@ -92,13 +92,13 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 6 – Threat Distribution (cols 7-12, row 2) */}
+          {/* Cell 6 – Danger level distribution (cols 7-12, row 2) */}
           <div className="relative col-span-6 col-start-7 row-start-2 min-h-0">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col rounded-[calc(var(--radius-lg)+1px)]">
               {/* Title row — takes its natural height, pushes chart below */}
               <p className="shrink-0 px-3 pt-2 text-sm font-medium tracking-tight text-gray-950 dark:text-white sm:px-4 sm:pt-3">
-                Threat Distribution
+                Danger level distribution
               </p>
               {/* overflow-visible lets tooltip float above the bar without clipping */}
               <div className="flex flex-1 items-center overflow-visible w-full px-3">
