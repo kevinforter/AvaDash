@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { SlidersHorizontal } from "lucide-react";
+import { Flame, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -227,11 +227,14 @@ function FilterTrigger({
 
 // ─── Map component ────────────────────────────────────────────────────────────
 
+type ViewMode = "dots" | "heatmap";
+
 export default function Map() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const allRowsRef = useRef<AvalancheRow[]>([]);
   const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
+  const [viewMode, setViewMode] = useState<ViewMode>("dots");
 
   // Initial map setup + CSV load
   useEffect(() => {
@@ -277,6 +280,74 @@ export default function Map() {
             "circle-stroke-color": "#ffffff",
           },
         });
+
+        // Heatmap layer (hidden by default)
+        map.addLayer({
+          id: "avalanche-heatmap",
+          type: "heatmap",
+          source: "avalanches",
+          layout: { visibility: "none" },
+          paint: {
+            // Increase weight with danger level
+            "heatmap-weight": [
+              "interpolate",
+              ["linear"],
+              ["get", "dangerLevel"],
+              0,
+              0.2,
+              5,
+              1,
+            ],
+            // Increase intensity with zoom
+            "heatmap-intensity": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              0.6,
+              12,
+              2,
+            ],
+            // Blue → teal → yellow → red color ramp
+            "heatmap-color": [
+              "interpolate",
+              ["linear"],
+              ["heatmap-density"],
+              0,
+              "rgba(33,102,172,0)",
+              0.2,
+              "rgba(53,88,114,0.6)",
+              0.4,
+              "rgba(60,170,150,0.8)",
+              0.6,
+              "rgba(255,204,0,0.9)",
+              0.8,
+              "rgba(255,120,0,1)",
+              1,
+              "rgba(200,30,30,1)",
+            ],
+            // Radius grows with zoom
+            "heatmap-radius": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              14,
+              12,
+              28,
+            ],
+            // Fade out at high zoom so individual dots become relevant
+            "heatmap-opacity": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              10,
+              0.9,
+              13,
+              0.4,
+            ],
+          },
+        });
       } catch (err) {
         console.error("Failed to load avalanche data:", err);
       }
@@ -299,6 +370,30 @@ export default function Map() {
     );
   }, [filters]);
 
+  // Toggle between dot and heatmap layers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const toggle = () => {
+      if (!map.getLayer("avalanche-dots") || !map.getLayer("avalanche-heatmap"))
+        return;
+      if (viewMode === "heatmap") {
+        map.setLayoutProperty("avalanche-dots", "visibility", "none");
+        map.setLayoutProperty("avalanche-heatmap", "visibility", "visible");
+      } else {
+        map.setLayoutProperty("avalanche-dots", "visibility", "visible");
+        map.setLayoutProperty("avalanche-heatmap", "visibility", "none");
+      }
+    };
+
+    if (map.isStyleLoaded()) {
+      toggle();
+    } else {
+      map.once("load", toggle);
+    }
+  }, [viewMode]);
+
   return (
     <div className="absolute inset-0 w-full h-full">
       {/* Map canvas */}
@@ -307,8 +402,23 @@ export default function Map() {
         className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
       />
 
-      {/* Filter button — top-right corner, above map controls */}
-      <div className="absolute top-3 right-3 z-10">
+      {/* Controls — top-right corner, above map controls */}
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+        <Button
+          size="sm"
+          variant={viewMode === "heatmap" ? "default" : "secondary"}
+          onClick={() =>
+            setViewMode((m) => (m === "dots" ? "heatmap" : "dots"))
+          }
+          className="shadow-md gap-1.5 backdrop-blur-sm border border-black/10 dark:border-white/10"
+          title={
+            viewMode === "heatmap"
+              ? "Switch to dot view"
+              : "Switch to heatmap view"
+          }
+        >
+          <Flame className="size-3.5" />
+        </Button>
         <FilterTrigger filters={filters} onFiltersChange={setFilters} />
       </div>
     </div>
