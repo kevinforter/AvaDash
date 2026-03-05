@@ -114,7 +114,7 @@ export default function Dashboard() {
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Quarterly Stats
+                  Accidents by activity
                 </p>
               </div>
               <div className="relative w-full grow flex items-center justify-center">
