@@ -124,13 +124,13 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 8 – Collaboration (cols 10-12, rows 3-4) – equal width with cell 7 */}
+          {/* Cell 8 – Accidents by municipality (cols 10-12, rows 3-4) – equal width with cell 7 */}
           <div className="relative col-span-3 col-start-10 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
                 <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Department Allocation
+                  Accidents by municipality
                 </p>
               </div>
               <div className="relative w-full grow flex items-center justify-center p-2">
