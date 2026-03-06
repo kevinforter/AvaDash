@@ -7,8 +7,8 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 
 export default function About() {
   return (
-    <div className="flex min-h-screen w-full bg-background relative overflow-y-auto">
-      <main className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[100vh]">
+    <div className="flex h-screen w-full bg-background relative overflow-y-auto">
+      <main className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-5xl space-y-16 py-12">
           <div className="space-y-6 max-w-3xl">
             <BlurText
