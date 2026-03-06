@@ -4,7 +4,7 @@ import * as React from "react";
 import BlurText from "@/components/BlurText";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
 import Image from "next/image";
 import {
   Carousel,
@@ -43,21 +43,26 @@ export default function Research() {
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-6xl space-y-16 py-12 w-full">
           {/* Header */}
-          <div className="space-y-6 max-w-3xl mb-12">
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-16 pt-8 px-4">
             <BlurText
               text="The Process."
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-5xl font-extrabold tracking-tight sm:text-7xl"
+              className="text-6xl font-extrabold tracking-tight sm:text-8xl"
             />
-            <div className="flex flex-row justify-center items-center">
+            <div className="flex flex-row justify-center items-center pt-4">
               <BlurText
                 text="From early sketches to an interactive dashboard."
                 delay={50}
                 animateBy="words"
                 direction="bottom"
-                className="text-xl text-muted-foreground sm:text-3xl"
+                className="text-2xl text-muted-foreground sm:text-4xl text-center max-w-2xl mx-auto leading-tight"
+                segmentClassName={(segment) =>
+                  segment === "interactive" || segment === "dashboard."
+                    ? "font-playfair-display italic tracking-tight text-foreground"
+                    : ""
+                }
               />
             </div>
           </div>
@@ -119,7 +124,7 @@ export default function Research() {
                 <CarouselContent>
                   <CarouselItem>
                     <div className="relative h-[400px] md:h-[500px] w-full flex flex-col items-center justify-center">
-                      <div className="relative w-full h-full rounded-3xl overflow-hidden border border-muted/50">
+                      <div className="relative w-full h-full rounded-3xl overflow-hidden border">
                         <Image
                           src="/sketch_dashboard_4.jpg"
                           alt="Refined Sketch of the Dashboard"
@@ -131,7 +136,7 @@ export default function Research() {
                   </CarouselItem>
                   <CarouselItem>
                     <div className="relative h-[400px] md:h-[500px] w-full flex flex-col items-center justify-center">
-                      <div className="relative w-full h-full rounded-3xl overflow-hidden border border-muted/50">
+                      <div className="relative w-full h-full rounded-3xl overflow-hidden border">
                         <Image
                           src="/giphy.gif"
                           alt="Giphy animation"
