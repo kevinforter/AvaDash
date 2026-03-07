@@ -8,25 +8,25 @@ import AccidentChart from "@/components/about/AccidentChart";
 
 export default function About() {
   return (
-    <div className="flex h-screen w-full bg-background relative overflow-y-auto scroll-smooth">
-      <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-6xl space-y-16 py-12 w-full">
+    <div className="flex h-screen w-full bg-background relative overflow-hidden">
+      <main className="flex-1 flex flex-col items-center justify-center p-8 text-center h-full">
+        <div className="flex flex-col items-center max-w-6xl space-y-8 w-full max-h-full">
           {/* Header */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-8 pt-8 px-4">
+          <div className="flex flex-col items-center space-y-6 max-w-4xl px-4">
             <BlurText
               text="About the Project."
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-6xl font-extrabold tracking-tight sm:text-8xl"
+              className="text-5xl font-extrabold tracking-tight sm:text-7xl"
             />
-            <div className="flex flex-row justify-center items-center pt-4">
+            <div className="flex flex-row justify-center items-center">
               <BlurText
                 text="Visualizing avalanche data to enhance mountain safety."
                 delay={50}
                 animateBy="words"
                 direction="bottom"
-                className="text-2xl text-muted-foreground sm:text-4xl text-center max-w-2xl mx-auto leading-tight"
+                className="text-xl text-muted-foreground sm:text-3xl text-center max-w-2xl mx-auto leading-tight"
                 segmentClassName={(segment) =>
                   segment === "enhance" || segment === "safety."
                     ? "font-playfair-display italic tracking-tight text-foreground"
@@ -37,20 +37,20 @@ export default function About() {
           </div>
 
           {/* Two Column Layout like Research Page */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start text-left w-full mt-16">
-            {/* Left Column: Text content replacing the 3 cards */}
-            <div className="flex flex-col space-y-12 order-2 md:order-1">
-              <div className="flex flex-col space-y-4">
-                <div className="flex items-center gap-4 mb-2">
-                  <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full mt-8 flex-1">
+            {/* Left Column: Text content */}
+            <div className="flex flex-col justify-center space-y-10 order-2 md:order-1 h-full">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center gap-4 mb-1">
+                  <span className="text-4xl font-playfair-display italic text-muted-foreground/40">
                     01
                   </span>
                   <div className="h-px w-12 bg-border"></div>
                 </div>
-                <h2 className="text-3xl font-bold tracking-tight">
+                <h2 className="text-2xl font-bold tracking-tight">
                   The Vision
                 </h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">
+                <p className="text-muted-foreground leading-relaxed text-base">
                   AVA Dash is an interactive platform built to shed light on
                   avalanche accidents in Switzerland. It turns decades of
                   complex incident data into clear, visual stories and factual
@@ -58,33 +58,15 @@ export default function About() {
                 </p>
               </div>
 
-              <div className="flex flex-col space-y-4">
-                <div className="flex items-center gap-4 mb-2">
-                  <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center gap-4 mb-1">
+                  <span className="text-4xl font-playfair-display italic text-muted-foreground/40">
                     02
                   </span>
                   <div className="h-px w-12 bg-border"></div>
                 </div>
-                <h2 className="text-3xl font-bold tracking-tight">
-                  The Audience
-                </h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">
-                  Engineered for freeriders, ski tourers, and winter alpinists.
-                  Whether you're a seasoned guide or a casual backcountry
-                  enthusiast, the insights here empower you to make safer,
-                  data-informed decisions.
-                </p>
-              </div>
-
-              <div className="flex flex-col space-y-4">
-                <div className="flex items-center gap-4 mb-2">
-                  <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                    03
-                  </span>
-                  <div className="h-px w-12 bg-border"></div>
-                </div>
-                <h2 className="text-3xl font-bold tracking-tight">The Data</h2>
-                <p className="text-muted-foreground leading-relaxed text-lg">
+                <h2 className="text-2xl font-bold tracking-tight">The Data</h2>
+                <p className="text-muted-foreground leading-relaxed text-base">
                   Dive into a geographical map of incidents, analyze outcomes by
                   danger levels, examine severity distributions, and filter by
                   cantons or activities. The unvarnished facts at your
@@ -94,12 +76,12 @@ export default function About() {
             </div>
 
             {/* Right Column: Chart */}
-            <div className="sticky top-8 w-full rounded-3xl bg-muted/20 border border-muted/50 shadow-2xl order-1 md:order-2 overflow-hidden flex flex-col">
+            <div className="w-full order-1 md:order-2 overflow-hidden flex flex-col justify-center h-full">
               <AccidentChart />
             </div>
           </div>
 
-          <div className="pt-24 pb-12 flex flex-wrap gap-6 justify-center w-full">
+          <div className="pt-4 flex flex-wrap gap-6 justify-center w-full">
             <Button
               variant="outline"
               size="lg"
