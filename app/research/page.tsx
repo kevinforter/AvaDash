@@ -70,8 +70,11 @@ export default function Research() {
           {/* Section 1: The Beginning */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-24">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                <span className="text-xl font-bold text-primary">01</span>
+              <div className="flex items-center gap-4 mb-2">
+                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
+                  01
+                </span>
+                <div className="h-px w-12 bg-border"></div>
               </div>
               <h2 className="text-4xl font-bold tracking-tight">
                 The Beginning
@@ -156,8 +159,11 @@ export default function Research() {
               </div>
             </div>
             <div className="flex flex-col space-y-6 order-2">
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                <span className="text-xl font-bold text-primary">02</span>
+              <div className="flex items-center gap-4 mb-2">
+                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
+                  02
+                </span>
+                <div className="h-px w-12 bg-border"></div>
               </div>
               <h2 className="text-4xl font-bold tracking-tight">The Review</h2>
               <div className="text-muted-foreground leading-relaxed text-lg space-y-4">
@@ -184,8 +190,11 @@ export default function Research() {
           {/* Section 3: The Design */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-32">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                <span className="text-xl font-bold text-primary">03</span>
+              <div className="flex items-center gap-4 mb-2">
+                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
+                  03
+                </span>
+                <div className="h-px w-12 bg-border"></div>
               </div>
               <h2 className="text-4xl font-bold tracking-tight">The Design</h2>
               <div className="text-muted-foreground leading-relaxed text-lg space-y-4">
@@ -209,7 +218,7 @@ export default function Research() {
                 </p>
               </div>
             </div>
-            <div className="relative w-full aspect-4/3 md:aspect-3/2 rounded-3xl overflow-hidden border border-muted/50 shadow-2xl order-1 md:order-2">
+            <div className="relative w-full aspect-4/3 md:aspect-3/2 rounded-3xl overflow-hidden shadow-2xl order-1 md:order-2">
               <Image
                 src="/mockup_dashboard.png"
                 alt="Mockup Dashboard"
