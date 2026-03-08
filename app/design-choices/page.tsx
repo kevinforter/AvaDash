@@ -4,6 +4,7 @@ import * as React from "react";
 import BlurText from "@/components/BlurText";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 
 export default function DesignChoices() {
@@ -75,18 +76,41 @@ export default function DesignChoices() {
               <h2 className="text-4xl font-bold tracking-tight">
                 Fundamental principles of analytical design (Tufte)
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
-                <p>
-                  Our visualization adheres to Edward Tufte’s principles by
-                  maximizing information density while avoiding unnecessary
-                  clutter. The map takes center stage, providing spatial context
-                  for accidents, while supplementary graphs give temporal,
-                  categorical, and quantitative perspectives. The “top 5 most
-                  caught people” treemap efficiently combines ranking and
-                  proportion in a compact design. Overall, the visualization
-                  aligns with Tufte’s emphasis on presenting multi-dimensional
-                  data coherently for quick insights and decision-making.
-                </p>
+              <div className="flex flex-col xl:flex-row gap-12 items-start max-w-full">
+                <div className="text-muted-foreground leading-relaxed text-xl space-y-4 flex-1 max-w-4xl">
+                  <p>
+                    Our visualization adheres to Edward Tufte’s principles by
+                    maximizing information density while avoiding unnecessary
+                    clutter. The map takes center stage, providing spatial
+                    context for accidents, while supplementary graphs give
+                    temporal, categorical, and quantitative perspectives. The
+                    “top 5 most caught people” treemap efficiently combines
+                    ranking and proportion in a compact design. Overall, the
+                    visualization aligns with Tufte’s emphasis on presenting
+                    multi-dimensional data coherently for quick insights and
+                    decision-making.
+                  </p>
+                </div>
+                <div className="w-full xl:w-[600px] flex flex-row gap-6 shrink-0">
+                  <div className="relative w-1/2 aspect-4/5 overflow-hidden rounded-3xl shadow-lg">
+                    <Image
+                      src="/Edward_Tufte.jpg"
+                      alt="Edward Tufte"
+                      fill
+                      sizes="(max-width: 1280px) 50vw, 300px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="relative w-1/2 aspect-4/5 overflow-hidden rounded-3xl shadow-lg mt-12">
+                    <Image
+                      src="/Beautiful_Evidence.jpg"
+                      alt="Beautiful Evidence"
+                      fill
+                      sizes="(max-width: 1280px) 50vw, 300px"
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
