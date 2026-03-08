@@ -20,8 +20,13 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 
 export default function References() {
+  const plugin = React.useRef(
+    Autoplay({ delay: 3000, stopOnInteraction: true }),
+  );
+
   return (
     <div className="flex h-screen w-full bg-background relative overflow-y-auto scroll-smooth">
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
@@ -442,6 +447,10 @@ export default function References() {
                         align: "start",
                         loop: true,
                       }}
+                      plugins={[plugin.current]}
+                      onMouseEnter={plugin.current.stop}
+                      onMouseLeave={plugin.current.reset}
+                      onClickCapture={plugin.current.stop}
                       className="w-full relative"
                     >
                       <CarouselContent className="-ml-4 h-full">
