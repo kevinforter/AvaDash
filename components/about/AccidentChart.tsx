@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import * as d3 from "d3";
 import { TrendingUp } from "lucide-react";
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import {
   ChartConfig,
@@ -15,12 +15,12 @@ import {
 const chartConfig = {
   cumulative: {
     label: "Total Accidents",
-    color: "hsl(var(--primary))",
+    color: "var(--primary)",
   },
 } satisfies ChartConfig;
 
 export default function AccidentChart() {
-  const [data, setData] = useState<{ year: string; cumulative: number }[]>([]);
+  const [data, setData] = useState<{ year: number; cumulative: number }[]>([]);
   const [totalAccidents, setTotalAccidents] = useState<number>(0);
 
   useEffect(() => {
@@ -34,42 +34,41 @@ export default function AccidentChart() {
 
       setTotalAccidents(raw.length);
 
-      // Group by hydrological.year
-      const countsByYear: Record<string, number> = {};
+      // Group by integer year directly
+      const countsByYear: Record<number, number> = {};
       for (const row of raw) {
-        let year = row["hydrological.year"] || "";
-        if (!year) {
+        let yearStr = row["hydrological.year"] || "";
+        if (!yearStr) {
           const date = row["date"];
           if (date) {
-            year = date.split("-")[0];
-          } else {
-            year = "Unknown";
+            yearStr = date.split("-")[0];
           }
         }
-        if (year !== "Unknown") {
-          countsByYear[year] = (countsByYear[year] || 0) + 1;
+
+        if (yearStr) {
+          const parsedYear = parseInt(yearStr.split("/")[0], 10);
+          if (!isNaN(parsedYear)) {
+            countsByYear[parsedYear] = (countsByYear[parsedYear] || 0) + 1;
+          }
         }
       }
 
       // Sort years
-      const sortedYears = Object.keys(countsByYear).sort((a, b) =>
-        a.localeCompare(b),
-      );
+      const sortedYears = Object.keys(countsByYear)
+        .map(Number)
+        .sort((a, b) => a - b);
 
-      const chartData: { year: string; cumulative: number }[] = [];
+      const chartData: { year: number; cumulative: number }[] = [];
       let cumulativeSum = 0;
 
       for (const year of sortedYears) {
         cumulativeSum += countsByYear[year];
-        // format year nicely e.g. "1936/37" -> "1936"
-        const displayYear = year.split("/")[0];
         chartData.push({
-          year: displayYear,
+          year: year,
           cumulative: cumulativeSum,
         });
       }
 
-      // To make the area chart smoother, maybe keep the most recent years or keep all
       setData(chartData);
     }
 
@@ -101,29 +100,15 @@ export default function AccidentChart() {
 
       <div className="mt-20 w-full grow px-2 md:px-6 h-[300px]">
         <ChartContainer config={chartConfig} className="w-full h-full">
-          <AreaChart
+          <LineChart
             data={data}
             margin={{
               top: 10,
               left: 0,
               right: 0,
-              bottom: 0,
+              bottom: 10,
             }}
           >
-            <defs>
-              <linearGradient id="fillCumulative" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="5%"
-                  stopColor="var(--color-cumulative)"
-                  stopOpacity={0.8}
-                />
-                <stop
-                  offset="95%"
-                  stopColor="var(--color-cumulative)"
-                  stopOpacity={0.1}
-                />
-              </linearGradient>
-            </defs>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
@@ -131,10 +116,13 @@ export default function AccidentChart() {
             />
             <XAxis
               dataKey="year"
+              type="category"
               tickLine={false}
               axisLine={false}
-              tickMargin={8}
-              tickFormatter={(value) => value}
+              tickMargin={12}
+              interval="preserveStartEnd"
+              ticks={data.length > 0 ? [1936, data[data.length - 1].year] : []}
+              tickFormatter={(value) => String(value)}
               className="text-xs text-muted-foreground"
             />
             <YAxis
@@ -142,6 +130,9 @@ export default function AccidentChart() {
               axisLine={false}
               tickMargin={8}
               orientation="right"
+              type="number"
+              ticks={[0, 1400]}
+              domain={[0, 1400]}
               className="text-xs text-muted-foreground"
             />
             <ChartTooltip
@@ -157,12 +148,12 @@ export default function AccidentChart() {
                 />
               }
             />
-            <Area
+            <Line
               dataKey="cumulative"
               type="monotone"
-              fill="url(#fillCumulative)"
               stroke="var(--color-cumulative)"
               strokeWidth={3}
+              dot={false}
               activeDot={{
                 r: 6,
                 fill: "var(--color-cumulative)",
@@ -170,7 +161,7 @@ export default function AccidentChart() {
                 strokeWidth: 2,
               }}
             />
-          </AreaChart>
+          </LineChart>
         </ChartContainer>
       </div>
       <div className="px-6 pb-4 mt-4 flex items-center justify-between text-sm text-muted-foreground">
