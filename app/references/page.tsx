@@ -459,7 +459,7 @@ export default function References() {
                             <img
                               src="/Lawinengefahr_Bandbreite_DE_neu.jpg"
                               alt="Bandbreite der Lawinengefahr"
-                              className="w-full h-full object-contain rounded-lg hover:scale-[1.02] transition-transform duration-500"
+                              className="w-full h-full object-contain rounded-lg"
                             />
                             <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
                               Bandbreite der Lawinengefahr
@@ -471,7 +471,7 @@ export default function References() {
                             <img
                               src="/gefahrenstufenverteilung_10jahre_interpretationshilfe_DEU.png"
                               alt="Gefahrenstufenverteilung"
-                              className="w-full h-full object-contain rounded-lg hover:scale-[1.02] transition-transform duration-500"
+                              className="w-full h-full object-contain rounded-lg"
                             />
                             <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
                               Gefahrenstufenverteilung (10 Jahre)
@@ -483,7 +483,7 @@ export default function References() {
                             <img
                               src="/csm_gefahrenstufe_stabilitaet_DE_4b252a373a.png"
                               alt="Gefahrenstufe und Stabilität"
-                              className="w-full h-full object-contain rounded-lg hover:scale-[1.02] transition-transform duration-500"
+                              className="w-full h-full object-contain rounded-lg"
                             />
                             <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
                               Schneedeckenstabilität (Zusatzbelastung)
@@ -492,8 +492,8 @@ export default function References() {
                         </CarouselItem>
                       </CarouselContent>
                       <div className="hidden md:block">
-                        <CarouselPrevious className="-left-6 bg-background hover:bg-muted" />
-                        <CarouselNext className="-right-6 bg-background hover:bg-muted" />
+                        <CarouselPrevious className="-left-6 bg-background" />
+                        <CarouselNext className="-right-6 bg-background" />
                       </div>
                     </Carousel>
                   </div>
