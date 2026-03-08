@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import * as d3 from "d3";
 import { TrendingUp } from "lucide-react";
 import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { NumberTicker } from "@/components/ui/number-ticker";
+import CountUp from "@/components/CountUp";
 
 import {
   ChartConfig,
@@ -94,7 +96,7 @@ export default function AccidentChart() {
           Total Accidents Recorded
         </span>
         <span className="text-5xl md:text-7xl font-extrabold tracking-tighter text-foreground font-mono">
-          {totalAccidents.toLocaleString()}
+          <CountUp from={1000} to={totalAccidents} separator="." duration={1} />
         </span>
       </div>
 
@@ -154,6 +156,7 @@ export default function AccidentChart() {
               stroke="var(--color-cumulative)"
               strokeWidth={3}
               dot={false}
+              animationDuration={2000}
               activeDot={{
                 r: 6,
                 fill: "var(--color-cumulative)",
