@@ -63,7 +63,19 @@ export default function References() {
     (typeof carouselData)[number] | boolean | null
   >(null);
   const ref = React.useRef<HTMLDivElement>(null);
+  const tooltipRef = React.useRef<HTMLDivElement>(null);
+  const [isHoveringImage, setIsHoveringImage] = React.useState(false);
   const id = React.useId();
+
+  React.useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (tooltipRef.current) {
+        tooltipRef.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`;
+      }
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -592,7 +604,9 @@ export default function References() {
                             <motion.div
                               layoutId={`card-${item.title}-${id}`}
                               onClick={() => setActive(item)}
-                              className="cursor-pointer rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]"
+                              className="cursor-none rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]"
+                              onMouseEnter={() => setIsHoveringImage(true)}
+                              onMouseLeave={() => setIsHoveringImage(false)}
                             >
                               <motion.div
                                 layoutId={`image-${item.title}-${id}`}
@@ -655,6 +669,24 @@ export default function References() {
               </div>
             </div>
           </div>
+
+          {/* Following Tooltip */}
+          <AnimatePresence>
+            {isHoveringImage && !active && (
+              <motion.div
+                ref={tooltipRef}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.15 }}
+                className="fixed top-0 left-0 pointer-events-none z-[110] flex items-center gap-2 bg-background py-2 px-4 rounded-full text-foreground shadow-2xl backdrop-blur-sm border border-foreground/10"
+              >
+                <span className="font-medium text-sm whitespace-nowrap">
+                  Click for more information
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div className="pt-32 pb-12 flex flex-wrap gap-6 justify-center w-full">
             <Button
