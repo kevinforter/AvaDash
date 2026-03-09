@@ -206,14 +206,14 @@ export default function BeeswarmChart() {
         .join("circle")
         .attr("r", (d) => radiusScale(d.count))
         .attr("fill", (d) => colour(d.severity))
-        .attr("opacity", 0.8)
-        .attr("stroke", "#fff")
-        .attr("stroke-width", 0.5)
+        .attr("opacity", 0.6)
+        .attr("stroke", (d) => colour(d.severity))
+        .attr("stroke-width", 1)
         .style("cursor", "crosshair")
         .on("mouseenter", function (event, d) {
           d3.select(this)
             .attr("opacity", 1)
-            .attr("stroke", "#fff")
+            .attr("stroke", colour(d.severity))
             .attr("stroke-width", 2);
 
           const [mx, my] = d3.pointer(event, container);
@@ -222,9 +222,9 @@ export default function BeeswarmChart() {
             .style("top", `${my}px`)
             .style("opacity", "1")
             .html(
-              `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between">
-                 <span>${d.year} Overview</span>
-                 <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background: ${colour(d.severity)}; color: #fff;">${d.severity.toUpperCase()} MORTALITY</span>
+              `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
+                 <span class="truncate">${d.year}</span>
+                 <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${colour(d.severity)}; background: rgba(255,255,255,0.05);">${d.severity.toUpperCase()} MORTALITY</span>
                </div>` +
                 `<div class="flex items-center justify-between gap-6 mb-1"><span class="text-gray-400">Accidents:</span> <strong class="text-gray-100">${d.count}</strong></div>` +
                 `<div class="flex items-center justify-between gap-6 mb-1"><span class="text-gray-400">Mortality Rate:</span> <strong class="text-white">${d.mortalityRate.toFixed(1)}%</strong></div>` +
@@ -238,7 +238,10 @@ export default function BeeswarmChart() {
           tooltip.style("left", `${mx}px`).style("top", `${my}px`);
         })
         .on("mouseleave", function () {
-          d3.select(this).attr("opacity", 0.8).attr("stroke-width", 0.5);
+          d3.select(this)
+            .attr("opacity", 0.6)
+            .attr("stroke", (d: any) => colour(d.severity))
+            .attr("stroke-width", 1);
           tooltip.style("opacity", "0");
         });
 
@@ -261,17 +264,6 @@ export default function BeeswarmChart() {
         { label: "Med Mortality (≥50%)", color: "#F7AC36" },
         { label: "Low Mortality (<50%)", color: "#7AAACE" },
       ];
-
-      // A small explanatory text for the bubbles
-      svg
-        .append("text")
-        .attr("x", innerW / 2 + MARGIN.left)
-        .attr("y", MARGIN.top - 12)
-        .attr("text-anchor", "middle")
-        .attr("fill", "currentColor")
-        .attr("opacity", 0.4)
-        .attr("font-size", 10)
-        .text("Bubble size corresponds to the number of accidents.");
 
       const LEGEND_COL_W = 125;
       const legendTotalW = legendData.length * LEGEND_COL_W;
