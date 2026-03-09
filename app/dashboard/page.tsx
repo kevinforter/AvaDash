@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import * as d3 from "d3";
 import { useRouter } from "next/navigation";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, Building2, House } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import Map from "@/components/dashboard/map";
@@ -16,6 +16,9 @@ import DonutChart from "@/components/dashboard/donutChart";
 export default function Dashboard() {
   const router = useRouter();
 
+  const [treeMapView, setTreeMapView] = useState<"municipality" | "canton">(
+    "municipality",
+  );
   const [stats, setStats] = useState({
     totalCaught: 0,
     totalBuried: 0,
@@ -169,13 +172,35 @@ export default function Dashboard() {
           <div className="relative col-span-3 col-start-10 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
-                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Accidents by municipality
+              <div className="flex justify-between items-start px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 w-full relative">
+                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white pointer-events-none">
+                  Accidents by{" "}
+                  {treeMapView === "municipality" ? "municipality" : "cantons"}
                 </p>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-sm shrink-0 -mt-1 -mr-1"
+                  onClick={() =>
+                    setTreeMapView((prev) =>
+                      prev === "municipality" ? "canton" : "municipality",
+                    )
+                  }
+                  title={
+                    treeMapView === "municipality"
+                      ? "Switch to Cantons"
+                      : "Switch to Municipalities"
+                  }
+                >
+                  {treeMapView === "municipality" ? (
+                    <Building2 className="h-4 w-4 text-gray-500" />
+                  ) : (
+                    <House className="h-4 w-4 text-gray-500" />
+                  )}
+                </Button>
               </div>
               <div className="relative w-full grow flex items-center justify-center p-2">
-                <TreeMapChart />
+                <TreeMapChart viewType={treeMapView} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />

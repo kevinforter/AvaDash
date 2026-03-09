@@ -15,7 +15,11 @@ const PALETTE = ["#2e6189", "#3a7aad", "#4a8fb5", "#6aa8c8", "#8ec4db"];
 // How many top municipalities to show (keeps tiles legible)
 const TOP_N = 5;
 
-const TreeMapChart = () => {
+const TreeMapChart = ({
+  viewType = "municipality",
+}: {
+  viewType?: "municipality" | "canton";
+}) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -29,12 +33,14 @@ const TreeMapChart = () => {
       );
       if (cancelled || !chartRef.current) return;
 
-      // Count accidents per municipality
+      // Count accidents
       const counts = new Map<string, number>();
       for (const row of raw) {
-        const muni = (row["municipality"] ?? "").trim();
-        if (!muni) continue;
-        counts.set(muni, (counts.get(muni) ?? 0) + 1);
+        const key =
+          (viewType === "canton" ? row["canton"] : row["municipality"]) ?? "";
+        const formattedKey = key.trim();
+        if (!formattedKey) continue;
+        counts.set(formattedKey, (counts.get(formattedKey) ?? 0) + 1);
       }
 
       // Sort descending, take top N
@@ -198,7 +204,7 @@ const TreeMapChart = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [viewType]);
 
   return (
     <div className="flex h-full w-full items-center justify-center">
