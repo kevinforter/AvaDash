@@ -1,5 +1,7 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
+import * as d3 from "d3";
 import { useRouter } from "next/navigation";
 import { ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,38 @@ import DonutChart from "@/components/dashboard/donutChart";
 
 export default function Dashboard() {
   const router = useRouter();
+
+  const [stats, setStats] = useState({
+    totalCaught: 0,
+    totalBuried: 0,
+    totalDead: 0,
+    buriedPercentage: 0,
+    deadPercentage: 0,
+  });
+
+  useEffect(() => {
+    d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
+      (rows) => {
+        let caught = 0;
+        let buried = 0;
+        let dead = 0;
+
+        rows.forEach((row) => {
+          caught += parseInt(row["number.caught"] || "0", 10) || 0;
+          buried += parseInt(row["number.fully.buried"] || "0", 10) || 0;
+          dead += parseInt(row["number.dead"] || "0", 10) || 0;
+        });
+
+        setStats({
+          totalCaught: caught,
+          totalBuried: buried,
+          totalDead: dead,
+          buriedPercentage: caught > 0 ? (buried / caught) * 100 : 0,
+          deadPercentage: caught > 0 ? (dead / caught) * 100 : 0,
+        });
+      },
+    );
+  }, []);
 
   return (
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
@@ -53,7 +87,11 @@ export default function Dashboard() {
               </p>
               <div className="flex flex-1 items-center justify-center pb-3">
                 <span className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white">
-                  12&apos;932
+                  {stats.totalCaught > 0
+                    ? stats.totalCaught
+                        .toString()
+                        .replace(/\B(?=(\d{3})+(?!\d))/g, "'")
+                    : "..."}
                 </span>
               </div>
             </div>
@@ -70,7 +108,10 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="flex flex-1 items-center justify-center w-full pb-4">
-                <DonutChart percentage={78.45} color="#3a7aad" />
+                <DonutChart
+                  percentage={stats.buriedPercentage}
+                  color="#3a7aad"
+                />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -86,7 +127,7 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="flex flex-1 items-center justify-center w-full pb-4">
-                <DonutChart percentage={94.45} color="#4a8fb5" />
+                <DonutChart percentage={stats.deadPercentage} color="#4a8fb5" />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
