@@ -162,17 +162,7 @@ export default function BeeswarmChart() {
         .attr("fill", "currentColor")
         .attr("opacity", 0.55)
         .attr("font-size", 11)
-        .attr("dy", "1.4em");
-
-      // ── Axis labels ─────────────────────────────────────────────────────────
-      g.append("text")
-        .attr("x", innerW / 2)
-        .attr("y", innerH + 32)
-        .attr("text-anchor", "middle")
-        .attr("fill", "currentColor")
-        .attr("opacity", 0.4)
-        .attr("font-size", 10)
-        .text("Year");
+        .attr("dy", "2em"); // Increased spacing between axis and year labels
 
       // ── Tooltip ─────────────────────────────────────────────────────────────
       const tooltip = d3
@@ -245,11 +235,11 @@ export default function BeeswarmChart() {
           tooltip.style("opacity", "0");
         });
 
-      // Force Simulation: Keep them properly along the X axis, centered around Y, avoiding collisions
+      // Force Simulation: Keep them properly along the X axis, centered *above* the Y middle, avoiding collisions
       simulation = d3
         .forceSimulation<YearData>(data)
         .force("x", d3.forceX<YearData>((d) => xScale(d.year)).strength(1))
-        .force("y", d3.forceY<YearData>(innerH / 2).strength(0.15))
+        .force("y", d3.forceY<YearData>(innerH / 2 - 15).strength(0.15))
         .force(
           "collide",
           d3.forceCollide<YearData>((d) => radiusScale(d.count) + 1.5),
@@ -257,46 +247,6 @@ export default function BeeswarmChart() {
         .on("tick", () => {
           node.attr("cx", (d) => d.x!).attr("cy", (d) => d.y!);
         });
-
-      // ── Legend ───────────────────────────────────────────────────────────────
-      const legendData = [
-        { label: "High Mortality (≥75%)", color: "#F43F5E" },
-        { label: "Med Mortality (≥50%)", color: "#F7AC36" },
-        { label: "Low Mortality (<50%)", color: "#7AAACE" },
-      ];
-
-      const LEGEND_COL_W = 125;
-      const legendTotalW = legendData.length * LEGEND_COL_W;
-      const legend = svg
-        .append("g")
-        .attr(
-          "transform",
-          `translate(${W - MARGIN.right - legendTotalW + 20},${MARGIN.top - 24})`,
-        );
-
-      legendData.forEach((item, i) => {
-        const group = legend
-          .append("g")
-          .attr("transform", `translate(${i * LEGEND_COL_W},0)`);
-
-        group
-          .append("circle")
-          .attr("cx", 4)
-          .attr("cy", 0)
-          .attr("r", 4)
-          .attr("fill", item.color)
-          .attr("opacity", 0.8);
-
-        group
-          .append("text")
-          .attr("x", 14)
-          .attr("dy", "0.35em")
-          .attr("font-size", 10)
-          .attr("text-anchor", "start")
-          .attr("fill", "currentColor")
-          .attr("opacity", 0.65)
-          .text(item.label);
-      });
     }
 
     render();

@@ -211,9 +211,38 @@ export default function Dashboard() {
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-visible rounded-[calc(var(--radius-lg)+1px)]">
               <div className="px-2 pt-4 sm:px-4">
-                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Timeline of accidents
-                </p>
+                <div className="flex flex-row items-center justify-between">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+                      Timeline of accidents
+                    </p>
+                  </div>
+
+                  {/* Beeswarm Chart Legend */}
+                  <div className="flex items-center gap-4 text-[10px] text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: "#F43F5E" }}
+                      />
+                      <span>High Mortality (≥75%)</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: "#F7AC36" }}
+                      />
+                      <span>Med Mortality (≥50%)</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <div
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: "#7AAACE" }}
+                      />
+                      <span>Low Mortality (&lt;50%)</span>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="flex-1 min-h-0 px-4">
                 <BeeswarmChart />
