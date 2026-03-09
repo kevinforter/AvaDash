@@ -62,7 +62,7 @@ export default function Home() {
                   className="text-2xl text-neutral-600 dark:text-neutral-400 sm:text-4xl mb-8"
                   segmentClassName={(segment) =>
                     segment === "DAVI" || segment === "project."
-                      ? "font-playfair-display italic tracking-tight"
+                      ? "font-playfair-display italic tracking-tight text-foreground"
                       : ""
                   }
                 />
