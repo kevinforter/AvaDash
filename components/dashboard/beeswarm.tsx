@@ -4,14 +4,34 @@ import * as d3 from "d3";
 import { useEffect, useRef } from "react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type Severity = "Dead" | "Buried" | "Caught";
+type Severity = "Low" | "Medium" | "High";
 
-interface YearData {
+interface YearData extends d3.SimulationNodeDatum {
   year: number;
   count: number; // total accidents that year
   totalDead: number;
   totalBuried: number;
   totalCaught: number;
+  mortalityRate: number; // percentage of caught persons who died
+  severity: Severity;
+}
+
+// ─── Colour scale ─────────────────────────────────────────────────────────────
+// Color based on Mortality Rate: Low (<50%), Medium (50%-75%), High (>75%)
+const SEVERITIES: Severity[] = ["Low", "Medium", "High"];
+
+const colour = d3
+  .scaleOrdinal<string>()
+  .domain(SEVERITIES)
+  .range(["#7AAACE", "#F7AC36", "#F43F5E"]); // Blue, Orange, Red
+
+/**
+ * Classify a year's severity based on the mortality rate
+ */
+function getSeverity(rate: number): Severity {
+  if (rate >= 75) return "High";
+  if (rate >= 50) return "Medium";
+  return "Low";
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -23,6 +43,7 @@ export default function BeeswarmChart() {
     if (!svgRef.current || !containerRef.current) return;
 
     let cancelled = false;
+    let simulation: d3.Simulation<YearData, undefined>;
 
     async function render() {
       // ── Load CSV ────────────────────────────────────────────────────────────
@@ -32,7 +53,16 @@ export default function BeeswarmChart() {
       if (cancelled) return;
 
       // ── Parse & aggregate by year ───────────────────────────────────────────
-      const yearMap = new Map<number, YearData>();
+      const yearMap = new Map<
+        number,
+        {
+          count: number;
+          dead: number;
+          buried: number;
+          caught: number;
+          sevCounts: Record<Severity, number>;
+        }
+      >();
 
       for (const d of raw) {
         if (!d["date"] || d["date"].length < 4) continue;
@@ -45,24 +75,35 @@ export default function BeeswarmChart() {
 
         if (!yearMap.has(year)) {
           yearMap.set(year, {
-            year,
             count: 0,
-            totalDead: 0,
-            totalBuried: 0,
-            totalCaught: 0,
+            dead: 0,
+            buried: 0,
+            caught: 0,
+            sevCounts: { Low: 0, Medium: 0, High: 0 },
           });
         }
         const entry = yearMap.get(year)!;
         entry.count++;
-        entry.totalDead += dead;
-        entry.totalBuried += buried;
-        entry.totalCaught += caught;
+        entry.dead += dead;
+        entry.buried += buried;
+        entry.caught += caught;
       }
 
-      // ── Format data ─────────────────────────────────────────────────────────
-      const data: YearData[] = Array.from(yearMap.values()).sort(
-        (a, b) => a.year - b.year,
-      );
+      // Convert to array and calculate the overall severity per year
+      const data: YearData[] = Array.from(yearMap.entries())
+        .map(([year, e]) => {
+          const mortalityRate = e.caught > 0 ? (e.dead / e.caught) * 100 : 0;
+          return {
+            year,
+            count: e.count,
+            totalDead: e.dead,
+            totalBuried: e.buried,
+            totalCaught: e.caught,
+            mortalityRate: mortalityRate,
+            severity: getSeverity(mortalityRate),
+          };
+        })
+        .sort((a, b) => a.year - b.year);
 
       if (cancelled || !svgRef.current || !containerRef.current) return;
 
@@ -71,7 +112,7 @@ export default function BeeswarmChart() {
       const W = container.clientWidth;
       const H = container.clientHeight;
 
-      const MARGIN = { top: 32, right: 32, bottom: 36, left: 44 };
+      const MARGIN = { top: 32, right: 32, bottom: 44, left: 44 };
       const innerW = W - MARGIN.left - MARGIN.right;
       const innerH = H - MARGIN.top - MARGIN.bottom;
 
@@ -84,34 +125,24 @@ export default function BeeswarmChart() {
         .attr("transform", `translate(${MARGIN.left},${MARGIN.top})`);
 
       // ── Scales ──────────────────────────────────────────────────────────────
-      const minYear = data[0].year;
-      const maxYear = data[data.length - 1].year;
-
-      const maxVal =
-        d3.max(data, (d) =>
-          Math.max(d.totalDead, d.totalBuried, d.totalCaught),
-        ) ?? 1;
+      const minYear = data[0]?.year ?? 1936;
+      const maxYear = data[data.length - 1]?.year ?? new Date().getFullYear();
+      const maxCount = d3.max(data, (d) => d.count) || 1;
 
       const xScale = d3
         .scaleLinear()
         .domain([minYear - 1, maxYear + 1])
         .range([0, innerW]);
 
-      const yScale = d3
-        .scaleLinear()
-        .domain([0, maxVal * 1.05])
-        .nice()
-        .range([innerH, 0]);
+      // Radius scale based on amount of accidents
+      const radiusScale = d3.scaleSqrt().domain([0, maxCount]).range([3, 18]); // Maximum bubble size restricted to prevent complete chaos
 
-      // ── Grid lines ──────────────────────────────────────────────────────────
+      // ── Grid line (Centering) ───────────────────────────────────────────────
       g.append("g")
-        .selectAll("line")
-        .data(yScale.ticks(5))
-        .join("line")
+        .attr("transform", `translate(0,${innerH / 2})`)
+        .append("line")
         .attr("x1", 0)
         .attr("x2", innerW)
-        .attr("y1", (d) => yScale(d))
-        .attr("y2", (d) => yScale(d))
         .attr("stroke", "currentColor")
         .attr("stroke-opacity", 0.08)
         .attr("stroke-dasharray", "3,3");
@@ -133,22 +164,6 @@ export default function BeeswarmChart() {
         .attr("font-size", 11)
         .attr("dy", "1.4em");
 
-      // ── Y Axis ──────────────────────────────────────────────────────────────
-      g.append("g")
-        .call(
-          d3
-            .axisLeft(yScale)
-            .ticks(5)
-            .tickFormat((d) => String(d))
-            .tickSize(0),
-        )
-        .call((ax) => ax.select(".domain").remove())
-        .selectAll("text")
-        .attr("fill", "currentColor")
-        .attr("opacity", 0.55)
-        .attr("font-size", 11)
-        .attr("dx", "-0.5em");
-
       // ── Axis labels ─────────────────────────────────────────────────────────
       g.append("text")
         .attr("x", innerW / 2)
@@ -159,16 +174,6 @@ export default function BeeswarmChart() {
         .attr("font-size", 10)
         .text("Year");
 
-      g.append("text")
-        .attr("transform", "rotate(-90)")
-        .attr("x", -innerH / 2)
-        .attr("y", -32)
-        .attr("text-anchor", "middle")
-        .attr("fill", "currentColor")
-        .attr("opacity", 0.4)
-        .attr("font-size", 10)
-        .text("People Count");
-
       // ── Tooltip ─────────────────────────────────────────────────────────────
       const tooltip = d3
         .select(container)
@@ -177,123 +182,39 @@ export default function BeeswarmChart() {
         .style("position", "absolute")
         .style("pointer-events", "none")
         .style("opacity", "0")
-        .style("background", "rgba(15,23,42,0.88)")
+        .style("background", "rgba(15,23,42,0.92)")
         .style("color", "#f1f5f9")
-        .style("border-radius", "6px")
-        .style("padding", "8px 12px")
+        .style("border-radius", "8px")
+        .style("padding", "10px 14px")
         .style("font-size", "12px")
-        .style("line-height", "1.5")
+        .style("line-height", "1.6")
         .style("white-space", "nowrap")
         .style("z-index", "10")
         .style("backdrop-filter", "blur(4px)")
         .style("transform", "translate(-50%, -120%)")
+        .style(
+          "box-shadow",
+          "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        )
         .style("transition", "opacity 0.15s ease");
 
-      // ── Elements ─────────────────────────────────────────────────────────────
-
-      // Lines
-      const lineDead = d3
-        .line<YearData>()
-        .curve(d3.curveMonotoneX)
-        .x((d) => xScale(d.year))
-        .y((d) => yScale(d.totalDead));
-
-      const lineBuried = d3
-        .line<YearData>()
-        .curve(d3.curveMonotoneX)
-        .x((d) => xScale(d.year))
-        .y((d) => yScale(d.totalBuried));
-
-      const lineCaught = d3
-        .line<YearData>()
-        .curve(d3.curveMonotoneX)
-        .x((d) => xScale(d.year))
-        .y((d) => yScale(d.totalCaught));
-
-      const linesGroup = g.append("g").attr("class", "lines");
-
-      // Caught
-      linesGroup
-        .append("path")
-        .datum(data)
-        .attr("fill", "none")
-        .attr("stroke", "#7AAACE")
-        .attr("stroke-width", 2)
-        .attr("stroke-opacity", 0.6)
-        .attr("d", lineCaught);
-
-      // Buried
-      linesGroup
-        .append("path")
-        .datum(data)
-        .attr("fill", "none")
-        .attr("stroke", "#F7AC36")
-        .attr("stroke-width", 2.5)
-        .attr("d", lineBuried);
-
-      // Dead
-      linesGroup
-        .append("path")
-        .datum(data)
-        .attr("fill", "none")
-        .attr("stroke", "#F43F5E")
-        .attr("stroke-width", 2.5)
-        .attr("d", lineDead);
-
-      // ── Custom Hover/Interaction Target ─────────────────────────────────────
-      const hoverGroup = g.append("g").attr("class", "hover-targets");
-
-      // Each column receives an invisible rect matching that year's span
-      const hoverWidth = innerW / (maxYear - minYear + 2);
-
-      const rule = g
-        .append("line")
-        .attr("y1", 0)
-        .attr("y2", innerH)
-        .attr("stroke", "currentColor")
-        .attr("stroke-dasharray", "4,4")
-        .attr("stroke-opacity", 0.3)
-        .style("opacity", 0);
-
-      const focusGroup = g.append("g").style("opacity", 0);
-
-      const focusCaught = focusGroup
-        .append("circle")
-        .attr("r", 4)
-        .attr("fill", "#7AAACE");
-      const focusBuried = focusGroup
-        .append("circle")
-        .attr("r", 4)
-        .attr("fill", "#F7AC36");
-      const focusDead = focusGroup
-        .append("circle")
-        .attr("r", 4)
-        .attr("fill", "#F43F5E");
-      const focusAccident = focusGroup
-        .append("circle")
-        .attr("r", 4)
-        .attr("fill", "currentColor")
-        .attr("opacity", 0.5);
-
-      hoverGroup
-        .selectAll("rect")
+      // ── Draw Bubbles (Beeswarm) ────────────────────────────────────────────────
+      const node = g
+        .append("g")
+        .selectAll("circle")
         .data(data)
-        .join("rect")
-        .attr("x", (d) => xScale(d.year) - hoverWidth / 2)
-        .attr("y", 0)
-        .attr("width", hoverWidth)
-        .attr("height", innerH)
-        .attr("fill", "transparent")
+        .join("circle")
+        .attr("r", (d) => radiusScale(d.count))
+        .attr("fill", (d) => colour(d.severity))
+        .attr("opacity", 0.8)
+        .attr("stroke", "#fff")
+        .attr("stroke-width", 0.5)
         .style("cursor", "crosshair")
         .on("mouseenter", function (event, d) {
-          const cx = xScale(d.year);
-          rule.attr("x1", cx).attr("x2", cx).style("opacity", 1);
-
-          focusGroup.style("opacity", 1);
-          focusCaught.attr("cx", cx).attr("cy", yScale(d.totalCaught));
-          focusBuried.attr("cx", cx).attr("cy", yScale(d.totalBuried));
-          focusDead.attr("cx", cx).attr("cy", yScale(d.totalDead));
-          focusAccident.attr("cx", cx).attr("cy", yScale(d.count));
+          d3.select(this)
+            .attr("opacity", 1)
+            .attr("stroke", "#fff")
+            .attr("stroke-width", 2);
 
           const [mx, my] = d3.pointer(event, container);
           tooltip
@@ -301,32 +222,58 @@ export default function BeeswarmChart() {
             .style("top", `${my}px`)
             .style("opacity", "1")
             .html(
-              `<div class="mb-2 border-b border-gray-600/50 pb-1 font-semibold text-gray-50">${d.year}</div>` +
-                `<div class="flex items-center justify-between gap-4 mb-0.5"><span class="text-gray-400">Total Accidents:</span> <strong>${d.count}</strong></div>` +
-                `<div class="flex items-center justify-between gap-4 mb-0.5"><span style="color: #7AAACE">Total Caught:</span> <strong>${d.totalCaught}</strong></div>` +
-                `<div class="flex items-center justify-between gap-4 mb-0.5"><span style="color: #F7AC36">Total Buried:</span> <strong>${d.totalBuried}</strong></div>` +
-                `<div class="flex items-center justify-between gap-4"><span style="color: #F43F5E">Total Dead:</span> <strong>${d.totalDead}</strong></div>`,
+              `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between">
+                 <span>${d.year} Overview</span>
+                 <span class="px-2 py-0.5 rounded text-[10px] font-bold" style="background: ${colour(d.severity)}; color: #fff;">${d.severity.toUpperCase()} MORTALITY</span>
+               </div>` +
+                `<div class="flex items-center justify-between gap-6 mb-1"><span class="text-gray-400">Accidents:</span> <strong class="text-gray-100">${d.count}</strong></div>` +
+                `<div class="flex items-center justify-between gap-6 mb-1"><span class="text-gray-400">Mortality Rate:</span> <strong class="text-white">${d.mortalityRate.toFixed(1)}%</strong></div>` +
+                `<div class="flex items-center justify-between gap-6 mb-1 mt-2"><span style="color: #7AAACE">Caught:</span> <strong>${d.totalCaught}</strong></div>` +
+                `<div class="flex items-center justify-between gap-6 mb-1"><span style="color: #F7AC36">Buried:</span> <strong>${d.totalBuried}</strong></div>` +
+                `<div class="flex items-center justify-between gap-6"><span style="color: #F43F5E">Dead:</span> <strong>${d.totalDead}</strong></div>`,
             );
         })
         .on("mousemove", function (event) {
-          // You ideally might want it to follow the mouse or stick to the year tick.
-          const [mx] = d3.pointer(event, container);
-          tooltip.style("left", `${mx}px`);
+          const [mx, my] = d3.pointer(event, container);
+          tooltip.style("left", `${mx}px`).style("top", `${my}px`);
         })
         .on("mouseleave", function () {
-          rule.style("opacity", 0);
-          focusGroup.style("opacity", 0);
+          d3.select(this).attr("opacity", 0.8).attr("stroke-width", 0.5);
           tooltip.style("opacity", "0");
+        });
+
+      // Force Simulation: Keep them properly along the X axis, centered around Y, avoiding collisions
+      simulation = d3
+        .forceSimulation<YearData>(data)
+        .force("x", d3.forceX<YearData>((d) => xScale(d.year)).strength(1))
+        .force("y", d3.forceY<YearData>(innerH / 2).strength(0.15))
+        .force(
+          "collide",
+          d3.forceCollide<YearData>((d) => radiusScale(d.count) + 1.5),
+        )
+        .on("tick", () => {
+          node.attr("cx", (d) => d.x!).attr("cy", (d) => d.y!);
         });
 
       // ── Legend ───────────────────────────────────────────────────────────────
       const legendData = [
-        { label: "Dead", color: "#F43F5E", type: "line", opacity: 1 },
-        { label: "Buried", color: "#F7AC36", type: "line", opacity: 1 },
-        { label: "Caught", color: "#7AAACE", type: "line", opacity: 0.6 },
+        { label: "High Mortality (≥75%)", color: "#F43F5E" },
+        { label: "Med Mortality (≥50%)", color: "#F7AC36" },
+        { label: "Low Mortality (<50%)", color: "#7AAACE" },
       ];
 
-      const LEGEND_COL_W = 75;
+      // A small explanatory text for the bubbles
+      svg
+        .append("text")
+        .attr("x", innerW / 2 + MARGIN.left)
+        .attr("y", MARGIN.top - 12)
+        .attr("text-anchor", "middle")
+        .attr("fill", "currentColor")
+        .attr("opacity", 0.4)
+        .attr("font-size", 10)
+        .text("Bubble size corresponds to the number of accidents.");
+
+      const LEGEND_COL_W = 125;
       const legendTotalW = legendData.length * LEGEND_COL_W;
       const legend = svg
         .append("g")
@@ -340,31 +287,17 @@ export default function BeeswarmChart() {
           .append("g")
           .attr("transform", `translate(${i * LEGEND_COL_W},0)`);
 
-        if (item.type === "line") {
-          group
-            .append("line")
-            .attr("x1", 0)
-            .attr("x2", 12)
-            .attr("y1", 0)
-            .attr("y2", 0)
-            .attr("stroke", item.color)
-            .attr("stroke-width", 2.5)
-            .attr("stroke-opacity", item.opacity);
-        } else {
-          group
-            .append("rect")
-            .attr("x", 0)
-            .attr("y", -4)
-            .attr("width", 12)
-            .attr("height", 8)
-            .attr("fill", item.color)
-            .attr("opacity", item.opacity)
-            .attr("rx", 1);
-        }
+        group
+          .append("circle")
+          .attr("cx", 4)
+          .attr("cy", 0)
+          .attr("r", 4)
+          .attr("fill", item.color)
+          .attr("opacity", 0.8);
 
         group
           .append("text")
-          .attr("x", 18)
+          .attr("x", 14)
           .attr("dy", "0.35em")
           .attr("font-size", 10)
           .attr("text-anchor", "start")
@@ -378,6 +311,7 @@ export default function BeeswarmChart() {
 
     return () => {
       cancelled = true;
+      if (simulation) simulation.stop();
       if (containerRef.current) {
         d3.select(containerRef.current).selectAll("[role='tooltip']").remove();
       }
