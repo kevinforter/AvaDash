@@ -12,6 +12,7 @@ import StaggeredMenu from "@/components/StaggeredMenu";
 import PageIndicator from "@/components/PageIndicator";
 import PageTransition from "@/components/PageTransition";
 import IntroLoader from "@/components/IntroLoader";
+import CustomCursor from "@/components/CustomCursor";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -87,6 +88,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} ${playfairDisplay.variable} antialiased`}
       >
         <IntroLoader />
+        <CustomCursor />
         <StaggeredMenu
           position="right"
           items={menuItems}
