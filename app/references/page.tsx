@@ -20,15 +20,145 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { AnimatePresence, motion } from "motion/react";
+import { useOutsideClick } from "@/hooks/use-outside-click";
 import Autoplay from "embla-carousel-autoplay";
+
+const carouselData = [
+  {
+    id: 1,
+    src: "/Lawinengefahr_Bandbreite_DE_neu.jpg",
+    alt: "Bandbreite der Lawinengefahr",
+    title: "Bandbreite der Lawinengefahr",
+    description:
+      "Understanding the exponential nature of avalanche danger levels.",
+    content:
+      "Over the last few years, SLF has discovered that avalanche levels are not linear but exponential. This means, especially for danger level 3, that avalanches can be much more extreme than indicated. For example, danger level 3 is announced in the morning, but what nobody knows at this point is whether it is closer to level 2 or 4. This is why winter sports enthusiasts take the most risks at this danger level.",
+  },
+  {
+    id: 2,
+    src: "/gefahrenstufenverteilung_10jahre_interpretationshilfe_DEU.png",
+    alt: "Gefahrenstufenverteilung",
+    title: "Gefahrenstufenverteilung (10 Jahre)",
+    description: "Distribution of danger levels over a 10-year period.",
+    content:
+      "This chart shows how often each danger level is forecast. Danger level 3 (Considerable) is frequently issued during the winter season and coincides with the highest number of avalanche fatalities. Understanding this distribution helps in recognizing the prevalent conditions in the Swiss Alps.",
+  },
+  {
+    id: 3,
+    src: "/csm_gefahrenstufe_stabilitaet_DE_4b252a373a.png",
+    alt: "Gefahrenstufe und Stabilität",
+    title: "Schneedeckenstabilität (Zusatzbelastung)",
+    description: "Snowpack stability and additional loads.",
+    content:
+      "This is mainly due to the stability of the snow. At a low level, the snow cover is still stable on all layers. This changes at level 3. The stability of the snowpack is mainly weak to very weak. An additional load on the snowpack then causes an avalanche.",
+  },
+];
 
 export default function References() {
   const plugin = React.useRef(
     Autoplay({ delay: 3000, stopOnInteraction: true }),
   );
+  const [active, setActive] = React.useState<
+    (typeof carouselData)[number] | boolean | null
+  >(null);
+  const ref = React.useRef<HTMLDivElement>(null);
+  const id = React.useId();
+
+  React.useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setActive(false);
+      }
+    }
+
+    if (active && typeof active === "object") {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [active]);
+
+  useOutsideClick(ref as any, () => setActive(null));
 
   return (
     <div className="flex h-screen w-full bg-background relative overflow-y-auto scroll-smooth">
+      <AnimatePresence>
+        {active && typeof active === "object" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/20 h-full w-full z-100"
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {active && typeof active === "object" ? (
+          <div className="fixed inset-0 grid place-items-center z-100">
+            <motion.button
+              key={`button-${active.title}-${id}`}
+              layout
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.05 } }}
+              className="flex absolute top-2 right-2 lg:hidden items-center justify-center bg-white rounded-full h-6 w-6"
+              onClick={() => setActive(null)}
+            >
+              <CloseIcon />
+            </motion.button>
+            <motion.div
+              layoutId={`card-${active.title}-${id}`}
+              ref={ref as any}
+              className="w-full max-w-[500px] h-full md:h-fit md:max-h-[90%] flex flex-col bg-card dark:bg-neutral-900 sm:rounded-3xl border shadow-lg overflow-hidden"
+            >
+              <motion.div
+                layoutId={`image-${active.title}-${id}`}
+                className="bg-white/50 dark:bg-black/50 p-4"
+              >
+                <img
+                  src={active.src}
+                  alt={active.alt}
+                  className="w-full h-80 lg:h-[400px] object-contain object-center sm:rounded-tr-lg sm:rounded-tl-lg"
+                />
+              </motion.div>
+
+              <div>
+                <div className="flex justify-between items-start p-6">
+                  <div className="">
+                    <motion.h3
+                      layoutId={`title-${active.title}-${id}`}
+                      className="font-bold text-2xl text-foreground"
+                    >
+                      {active.title}
+                    </motion.h3>
+                    <motion.p
+                      layoutId={`description-${active.description}-${id}`}
+                      className="text-muted-foreground mt-2"
+                    >
+                      {active.description}
+                    </motion.p>
+                  </div>
+                </div>
+                <div className="relative px-6 pb-6">
+                  <motion.div
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="text-foreground text-sm md:text-base leading-relaxed flex flex-col items-start gap-4"
+                  >
+                    {active.content}
+                  </motion.div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-5xl py-12 w-full">
           {/* Header */}
@@ -454,42 +584,43 @@ export default function References() {
                       className="w-full relative"
                     >
                       <CarouselContent className="-ml-4 h-full">
-                        <CarouselItem className="pl-4 basis-[40%] flex">
-                          <div className="rounded-xl bg-card overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]">
-                            <img
-                              src="/Lawinengefahr_Bandbreite_DE_neu.jpg"
-                              alt="Bandbreite der Lawinengefahr"
-                              className="w-full h-full object-contain rounded-lg"
-                            />
-                            <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
-                              Bandbreite der Lawinengefahr
-                            </p>
-                          </div>
-                        </CarouselItem>
-                        <CarouselItem className="pl-4 basis-[40%] flex">
-                          <div className="rounded-xl bg-card overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]">
-                            <img
-                              src="/gefahrenstufenverteilung_10jahre_interpretationshilfe_DEU.png"
-                              alt="Gefahrenstufenverteilung"
-                              className="w-full h-full object-contain rounded-lg"
-                            />
-                            <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
-                              Gefahrenstufenverteilung (10 Jahre)
-                            </p>
-                          </div>
-                        </CarouselItem>
-                        <CarouselItem className="pl-4 basis-[40%] flex">
-                          <div className="rounded-xl bg-card overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]">
-                            <img
-                              src="/csm_gefahrenstufe_stabilitaet_DE_4b252a373a.png"
-                              alt="Gefahrenstufe und Stabilität"
-                              className="w-full h-full object-contain rounded-lg"
-                            />
-                            <p className="mt-4 text-sm text-muted-foreground font-medium text-center">
-                              Schneedeckenstabilität (Zusatzbelastung)
-                            </p>
-                          </div>
-                        </CarouselItem>
+                        {carouselData.map((item) => (
+                          <CarouselItem
+                            key={item.id}
+                            className="pl-4 basis-[80%] md:basis-[40%] flex"
+                          >
+                            <motion.div
+                              layoutId={`card-${item.title}-${id}`}
+                              onClick={() => setActive(item)}
+                              className="cursor-pointer rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]"
+                            >
+                              <motion.div
+                                layoutId={`image-${item.title}-${id}`}
+                                className="w-full h-full flex flex-col items-center justify-center overflow-hidden"
+                              >
+                                <img
+                                  src={item.src}
+                                  alt={item.alt}
+                                  className="w-[90%] h-[90%] object-contain rounded-lg"
+                                />
+                              </motion.div>
+                              <div className="w-full">
+                                <motion.h3
+                                  layoutId={`title-${item.title}-${id}`}
+                                  className="mt-4 text-sm text-muted-foreground font-medium text-center"
+                                >
+                                  {item.title}
+                                </motion.h3>
+                                <motion.p
+                                  layoutId={`description-${item.description}-${id}`}
+                                  className="hidden" // Keep node in DOM for layout animation
+                                >
+                                  {item.description}
+                                </motion.p>
+                              </div>
+                            </motion.div>
+                          </CarouselItem>
+                        ))}
                       </CarouselContent>
                       <div className="hidden md:block">
                         <CarouselPrevious className="-left-6 bg-background" />
@@ -554,3 +685,27 @@ export default function References() {
     </div>
   );
 }
+
+export const CloseIcon = () => {
+  return (
+    <motion.svg
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0.05 } }}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 text-foreground"
+    >
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M18 6l-12 12" />
+      <path d="M6 6l12 12" />
+    </motion.svg>
+  );
+};
