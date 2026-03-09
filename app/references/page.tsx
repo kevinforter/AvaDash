@@ -21,8 +21,14 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { AnimatePresence, motion } from "motion/react";
-import { useOutsideClick } from "@/hooks/use-outside-click";
 import Autoplay from "embla-carousel-autoplay";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const carouselData = [
   {
@@ -62,10 +68,8 @@ export default function References() {
   const [active, setActive] = React.useState<
     (typeof carouselData)[number] | boolean | null
   >(null);
-  const ref = React.useRef<HTMLDivElement>(null);
   const tooltipRef = React.useRef<HTMLDivElement>(null);
   const [isHoveringImage, setIsHoveringImage] = React.useState(false);
-  const id = React.useId();
 
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -77,100 +81,40 @@ export default function References() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setActive(false);
-      }
-    }
-
-    if (active && typeof active === "object") {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [active]);
-
-  useOutsideClick(ref as any, () => setActive(null));
-
   return (
     <div className="flex h-screen w-full bg-background relative overflow-y-auto scroll-smooth">
-      <AnimatePresence>
-        {active && typeof active === "object" && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/20 h-full w-full z-100"
-          />
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {active && typeof active === "object" ? (
-          <div className="fixed inset-0 grid place-items-center z-100">
-            <motion.button
-              key={`button-${active.title}-${id}`}
-              layout
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0, transition: { duration: 0.05 } }}
-              className="flex absolute top-2 right-2 lg:hidden items-center justify-center bg-white rounded-full h-6 w-6"
-              onClick={() => setActive(null)}
-            >
-              <CloseIcon />
-            </motion.button>
-            <motion.div
-              layoutId={`card-${active.title}-${id}`}
-              ref={ref as any}
-              className="w-full max-w-[500px] h-full md:h-fit md:max-h-[90%] flex flex-col bg-card dark:bg-neutral-900 sm:rounded-3xl border shadow-lg overflow-hidden"
-            >
-              <motion.div
-                layoutId={`image-${active.title}-${id}`}
-                className="bg-white/50 dark:bg-black/50 p-4"
-              >
+      <Dialog
+        open={active !== null && typeof active === "object"}
+        onOpenChange={(open) => !open && setActive(null)}
+      >
+        <DialogContent className="sm:max-w-[700px] p-0 overflow-hidden bg-card border-none pointer-events-auto">
+          {active && typeof active === "object" && (
+            <div className="flex flex-col h-full md:h-fit max-h-[85vh]">
+              <div className="bg-white/50 dark:bg-black/50 p-4 shrink-0 flex items-center justify-center">
                 <img
                   src={active.src}
                   alt={active.alt}
-                  className="w-full h-80 lg:h-[400px] object-contain object-center sm:rounded-tr-lg sm:rounded-tl-lg"
+                  className="w-full h-64 lg:h-80 object-contain object-center sm:rounded-tr-lg sm:rounded-tl-lg"
                 />
-              </motion.div>
+              </div>
 
-              <div>
-                <div className="flex justify-between items-start p-6">
-                  <div className="">
-                    <motion.h3
-                      layoutId={`title-${active.title}-${id}`}
-                      className="font-bold text-2xl text-foreground"
-                    >
-                      {active.title}
-                    </motion.h3>
-                    <motion.p
-                      layoutId={`description-${active.description}-${id}`}
-                      className="text-muted-foreground mt-2"
-                    >
-                      {active.description}
-                    </motion.p>
-                  </div>
-                </div>
-                <div className="relative px-6 pb-6">
-                  <motion.div
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="text-foreground text-sm md:text-base leading-relaxed flex flex-col items-start gap-4"
-                  >
-                    {active.content}
-                  </motion.div>
+              <div className="p-6 overflow-y-auto w-full">
+                <DialogHeader className="text-left w-full">
+                  <DialogTitle className="font-bold text-2xl text-foreground text-left w-full">
+                    {active.title}
+                  </DialogTitle>
+                  <DialogDescription className="text-muted-foreground mt-2 text-left w-full">
+                    {active.description}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="mt-6 text-foreground text-sm md:text-base leading-relaxed flex flex-col items-start gap-4 text-left font-normal w-full">
+                  {active.content}
                 </div>
               </div>
-            </motion.div>
-          </div>
-        ) : null}
-      </AnimatePresence>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-5xl py-12 w-full">
           {/* Header */}
@@ -601,38 +545,26 @@ export default function References() {
                             key={item.id}
                             className="pl-4 basis-[80%] md:basis-[40%] flex"
                           >
-                            <motion.div
-                              layoutId={`card-${item.title}-${id}`}
+                            <div
                               onClick={() => setActive(item)}
-                              className="cursor-none rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px]"
+                              className="cursor-none rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px] hover:shadow-md"
                               onMouseEnter={() => setIsHoveringImage(true)}
                               onMouseLeave={() => setIsHoveringImage(false)}
                             >
-                              <motion.div
-                                layoutId={`image-${item.title}-${id}`}
-                                className="w-full h-full flex flex-col items-center justify-center overflow-hidden"
-                              >
+                              <div className="w-full h-full flex flex-col items-center justify-center overflow-hidden">
                                 <img
                                   src={item.src}
                                   alt={item.alt}
                                   className="w-[90%] h-[90%] object-contain rounded-lg"
                                 />
-                              </motion.div>
-                              <div className="w-full">
-                                <motion.h3
-                                  layoutId={`title-${item.title}-${id}`}
-                                  className="mt-4 text-sm text-muted-foreground font-medium text-center"
-                                >
-                                  {item.title}
-                                </motion.h3>
-                                <motion.p
-                                  layoutId={`description-${item.description}-${id}`}
-                                  className="hidden" // Keep node in DOM for layout animation
-                                >
-                                  {item.description}
-                                </motion.p>
                               </div>
-                            </motion.div>
+                              <div className="w-full">
+                                <h3 className="mt-4 text-sm text-muted-foreground font-medium text-center">
+                                  {item.title}
+                                </h3>
+                                <p className="hidden">{item.description}</p>
+                              </div>
+                            </div>
                           </CarouselItem>
                         ))}
                       </CarouselContent>
@@ -717,27 +649,3 @@ export default function References() {
     </div>
   );
 }
-
-export const CloseIcon = () => {
-  return (
-    <motion.svg
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.05 } }}
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="h-4 w-4 text-foreground"
-    >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M18 6l-12 12" />
-      <path d="M6 6l12 12" />
-    </motion.svg>
-  );
-};
