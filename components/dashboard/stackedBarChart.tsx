@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 
 interface DataItem {
@@ -8,13 +8,13 @@ interface DataItem {
   value: number;
 }
 
-const mockData: DataItem[] = [
-  { key: "Phishing", value: 35 },
-  { key: "Malware", value: 25 },
-  { key: "Insider", value: 20 },
-  { key: "DDoS", value: 15 },
-  { key: "Other", value: 5 },
-];
+const DANGER_LEVEL_LABELS: Record<string, string> = {
+  "1": "L1: Low",
+  "2": "L2: Moderate",
+  "3": "L3: Considerable",
+  "4": "L4: High",
+  "5": "L5: Very High",
+};
 
 const PALETTE = ["#2e6189", "#3d7ea6", "#5b9fbf", "#7ab8d4", "#a3cfe0"];
 const PALETTE_HOVER = ["#1d3f59", "#265170", "#3a7a99", "#5098b4", "#7ab5cc"];
@@ -26,9 +26,41 @@ const TOOLTIP_OFFSET = 6;
 
 const StackedBarChart = () => {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [data, setData] = useState<DataItem[]>([]);
 
-  const draw = useCallback((W: number) => {
-    if (!wrapperRef.current || W <= 0) return;
+  useEffect(() => {
+    d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
+      (rows) => {
+        const counts: Record<string, number> = {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+        };
+
+        rows.forEach((row) => {
+          const rating = row["forecasted.dangerlevel.rating1"]?.trim();
+          if (rating && counts[rating] !== undefined) {
+            counts[rating]++;
+          }
+        });
+
+        const chartData: DataItem[] = [
+          { key: DANGER_LEVEL_LABELS["1"], value: counts["1"] },
+          { key: DANGER_LEVEL_LABELS["2"], value: counts["2"] },
+          { key: DANGER_LEVEL_LABELS["3"], value: counts["3"] },
+          { key: DANGER_LEVEL_LABELS["4"], value: counts["4"] },
+          { key: DANGER_LEVEL_LABELS["5"], value: counts["5"] },
+        ];
+
+        setData(chartData);
+      },
+    );
+  }, []);
+
+  const draw = useCallback((W: number, chartData: DataItem[]) => {
+    if (!wrapperRef.current || W <= 0 || chartData.length === 0) return;
 
     // Clear previous SVG
     d3.select(wrapperRef.current).selectAll("svg").remove();
@@ -36,14 +68,14 @@ const StackedBarChart = () => {
     const colorScale = d3
       .scaleOrdinal<string>()
       .range(PALETTE)
-      .domain(mockData.map((d) => d.key));
+      .domain(chartData.map((d) => d.key));
 
     const hoverColorScale = d3
       .scaleOrdinal<string>()
       .range(PALETTE_HOVER)
-      .domain(mockData.map((d) => d.key));
+      .domain(chartData.map((d) => d.key));
 
-    const total = d3.sum(mockData, (d) => d.value);
+    const total = d3.sum(chartData, (d) => d.value);
     const x = d3.scaleLinear().domain([0, total]).range([0, W]);
 
     // SVG is sized to exactly the bar height; tooltip overflows above via overflow:visible
@@ -83,7 +115,7 @@ const StackedBarChart = () => {
       .attr("fill", "rgba(255,255,255,0.7)");
 
     let currentX = 0;
-    const stackData = mockData.map((d) => {
+    const stackData = chartData.map((d) => {
       const x0 = currentX;
       const x1 = currentX + d.value;
       currentX = x1;
@@ -101,26 +133,35 @@ const StackedBarChart = () => {
       .attr("x", (d) => x(d.x0))
       .attr("y", BAR_H / 2)
       .attr("height", 0)
-      .attr("width", (d, i) =>
-        Math.max(0, x(d.x1) - x(d.x0) - (i < stackData.length - 1 ? GAP : 0)),
-      )
+      .attr("width", (d, i) => {
+        const width = x(d.x1) - x(d.x0);
+        const hasNext = stackData.slice(i + 1).some((s) => s.value > 0);
+        return width > 0 ? Math.max(0, width - (hasNext ? GAP : 0)) : 0;
+      })
       .attr("fill", (d) => colorScale(d.key))
       .attr("opacity", 0.85)
       .attr("rx", 4)
       .attr("ry", 4)
       .style("cursor", "pointer")
       .on("mouseover", function (event, d) {
+        if (d.value === 0) return;
+
         d3.select(this)
           .transition()
           .duration(150)
           .attr("fill", hoverColorScale(d.key))
           .attr("opacity", 1);
 
-        const segCx = x(d.x0) + (x(d.x1) - x(d.x0) - GAP) / 2;
+        const width = x(d.x1) - x(d.x0);
+        const i = stackData.findIndex((sd) => sd.key === d.key);
+        const hasNext = stackData.slice(i + 1).some((s) => s.value > 0);
+        const segCx = x(d.x0) + (width - (hasNext ? GAP : 0)) / 2;
         const pad = { x: 10, y: 6 };
 
+        const percentage =
+          total > 0 ? ((d.value / total) * 100).toFixed(1) : "0";
         tooltipKey.text(d.key);
-        tooltipVal.text(`${d.value}%`);
+        tooltipVal.text(`${percentage}%`);
 
         const keyW =
           (tooltipKey.node() as SVGTextElement)?.getBBox().width ?? 40;
@@ -145,6 +186,8 @@ const StackedBarChart = () => {
         tooltip.transition().duration(100).style("opacity", 1);
       })
       .on("mouseout", function (event, d) {
+        if (d.value === 0) return;
+
         d3.select(this)
           .transition()
           .duration(150)
@@ -161,20 +204,20 @@ const StackedBarChart = () => {
   }, []);
 
   useEffect(() => {
-    if (!wrapperRef.current) return;
+    if (!wrapperRef.current || data.length === 0) return;
 
     // Draw immediately with measured width
-    draw(wrapperRef.current.getBoundingClientRect().width);
+    draw(wrapperRef.current.getBoundingClientRect().width, data);
 
     // Re-draw on every resize so bars always fill the container exactly
     const ro = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width ?? 0;
-      draw(width);
+      draw(width, data);
     });
 
     ro.observe(wrapperRef.current);
     return () => ro.disconnect();
-  }, [draw]);
+  }, [draw, data]);
 
   return (
     // Wrapper fills the parent flex cell; SVG is appended inside and sized dynamically
