@@ -82,7 +82,7 @@ export default function References() {
   }, []);
 
   return (
-    <div className="flex h-screen w-full bg-background relative overflow-y-auto scroll-smooth">
+    <div className="flex h-screen w-full bg-background relative overflow-x-hidden overflow-y-auto scroll-smooth">
       <Dialog
         open={active !== null && typeof active === "object"}
         onOpenChange={(open) => !open && setActive(null)}
@@ -115,8 +115,8 @@ export default function References() {
           )}
         </DialogContent>
       </Dialog>
-      <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-5xl py-12 w-full">
+      <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8 text-center min-h-screen w-full min-w-0">
+        <div className="flex flex-col items-center max-w-5xl py-12 w-full min-w-0">
           {/* Header */}
           <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4">
             <BlurText
@@ -142,9 +142,9 @@ export default function References() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8">
+          <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8 min-w-0">
             {/* Section 1: Inconsistencies */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex flex-col space-y-6 w-full min-w-0">
               <div className="flex items-center gap-4 mb-2">
                 <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
                   01
@@ -386,7 +386,7 @@ export default function References() {
             </div>
 
             {/* Section 2: Visualization Points */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex flex-col space-y-6 w-full min-w-0">
               <div className="flex items-center gap-4 mb-2">
                 <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
                   02
@@ -491,7 +491,7 @@ export default function References() {
             </div>
 
             {/* Section 3: References of SLF */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex flex-col space-y-6 w-full min-w-0">
               <div className="flex items-center gap-4 mb-2">
                 <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
                   03
