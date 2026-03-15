@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 export const CustomCursor = () => {
   const [isHovered, setIsHovered] = useState(false);
@@ -12,7 +13,11 @@ export const CustomCursor = () => {
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
   useEffect(() => {
+    if (!isDesktop) return;
+
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -41,7 +46,9 @@ export const CustomCursor = () => {
       window.removeEventListener("mousemove", moveCursor);
       window.removeEventListener("mouseover", handleMouseOver);
     };
-  }, [cursorX, cursorY]);
+  }, [cursorX, cursorY, isDesktop]);
+
+  if (!isDesktop) return null;
 
   return (
     <>
