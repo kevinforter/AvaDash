@@ -350,6 +350,9 @@ export function MapFilterPanel({
   onChange,
   className,
 }: MapFilterPanelProps) {
+  const [portalContainer, setPortalContainer] =
+    React.useState<HTMLElement | null>(null);
+
   const cantonAnchor = useComboboxAnchor();
   const activityAnchor = useComboboxAnchor();
 
@@ -374,7 +377,7 @@ export function MapFilterPanel({
   }
 
   return (
-    <div className={cn("grid gap-6 py-2", className)}>
+    <div className={cn("grid gap-6 py-2", className)} ref={setPortalContainer}>
       {/* ── Cantons ── */}
       <div className="grid gap-2">
         <Label className="text-sm font-medium">Canton</Label>
@@ -403,7 +406,7 @@ export function MapFilterPanel({
               )}
             </ComboboxValue>
           </ComboboxChips>
-          <ComboboxContent anchor={cantonAnchor}>
+          <ComboboxContent anchor={cantonAnchor} container={portalContainer}>
             <ComboboxEmpty>No cantons found.</ComboboxEmpty>
             <ComboboxList>
               {(item: string) => (
@@ -446,7 +449,7 @@ export function MapFilterPanel({
               )}
             </ComboboxValue>
           </ComboboxChips>
-          <ComboboxContent anchor={muniAnchor}>
+          <ComboboxContent anchor={muniAnchor} container={portalContainer}>
             <ComboboxEmpty>No municipalities found.</ComboboxEmpty>
             <ComboboxList>
               {(group: { value: string; items: string[] }) => (
@@ -494,7 +497,7 @@ export function MapFilterPanel({
               )}
             </ComboboxValue>
           </ComboboxChips>
-          <ComboboxContent anchor={activityAnchor}>
+          <ComboboxContent anchor={activityAnchor} container={portalContainer}>
             <ComboboxEmpty>No activities found.</ComboboxEmpty>
             <ComboboxList>
               {(item: string) => (
