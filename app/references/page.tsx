@@ -14,23 +14,19 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import { AnimatePresence, motion } from "motion/react";
-import Autoplay from "embla-carousel-autoplay";
-import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue as motionValue,
+} from "motion/react";
 
-const carouselData = [
+const referencesData = [
   {
     id: 1,
     src: "/Lawinengefahr_Bandbreite_DE_neu.jpg",
@@ -38,8 +34,29 @@ const carouselData = [
     title: "Bandbreite der Lawinengefahr",
     description:
       "Understanding the exponential nature of avalanche danger levels.",
-    content:
-      "Over the last few years, SLF has discovered that avalanche levels are not linear but exponential. This means, especially for danger level 3, that avalanches can be much more extreme than indicated. For example, danger level 3 is announced in the morning, but what nobody knows at this point is whether it is closer to level 2 or 4. This is why winter sports enthusiasts take the most risks at this danger level.",
+    content: (
+      <>
+        <p>
+          Over the last few years, SLF has discovered that avalanche levels are
+          not linear but exponential. This means, especially for danger level 3,
+          that avalanches can be much more extreme than indicated. For example,
+          danger level 3 is announced in the morning, but what nobody knows at
+          this point is whether it is closer to level 2 or 4. This is why winter
+          sports enthusiasts take the most risks at this danger level.
+        </p>
+        <div>
+          <span className="font-semibold text-foreground">Source: </span>
+          <a
+            href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/gefahrenstufen/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors break-all"
+          >
+            Gefahrenstufen
+          </a>
+        </div>
+      </>
+    ),
   },
   {
     id: 2,
@@ -47,8 +64,15 @@ const carouselData = [
     alt: "Gefahrenstufenverteilung",
     title: "Gefahrenstufenverteilung (10 Jahre)",
     description: "Distribution of danger levels over a 10-year period.",
-    content:
-      "This chart shows how often each danger level is forecast. Danger level 3 (Considerable) is frequently issued during the winter season and coincides with the highest number of avalanche fatalities. Understanding this distribution helps in recognizing the prevalent conditions in the Swiss Alps.",
+    content: (
+      <p>
+        This chart shows how often each danger level is forecast. Danger level 3
+        (Considerable) is frequently issued during the winter season and
+        coincides with the highest number of avalanche fatalities. Understanding
+        this distribution helps in recognizing the prevalent conditions in the
+        Swiss Alps.
+      </p>
+    ),
   },
   {
     id: 3,
@@ -56,30 +80,60 @@ const carouselData = [
     alt: "Gefahrenstufe und Stabilität",
     title: "Schneedeckenstabilität (Zusatzbelastung)",
     description: "Snowpack stability and additional loads.",
-    content:
-      "This is mainly due to the stability of the snow. At a low level, the snow cover is still stable on all layers. This changes at level 3. The stability of the snowpack is mainly weak to very weak. An additional load on the snowpack then causes an avalanche.",
+    content: (
+      <>
+        <p>
+          This is mainly due to the stability of the snow. At a low level, the
+          snow cover is still stable on all layers. This changes at level 3. The
+          stability of the snowpack is mainly weak to very weak. An additional
+          load on the snowpack then causes an avalanche.
+        </p>
+        <div>
+          <span className="font-semibold text-foreground">Source: </span>
+          <a
+            href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/zusatzbelastung/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors break-all"
+          >
+            Zusatzbelastung
+          </a>
+        </div>
+      </>
+    ),
   },
 ];
 
 export default function References() {
-  const plugin = React.useRef(
-    Autoplay({ delay: 3000, stopOnInteraction: true }),
-  );
   const [active, setActive] = React.useState<
-    (typeof carouselData)[number] | boolean | null
+    (typeof referencesData)[number] | boolean | null
   >(null);
-  const tooltipRef = React.useRef<HTMLDivElement>(null);
   const [isHoveringImage, setIsHoveringImage] = React.useState(false);
+
+  const mouseX = motionValue(0);
+  const mouseY = motionValue(0);
 
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (tooltipRef.current) {
-        tooltipRef.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 16}px)`;
+      // Offset by 16px to not overlap cursor
+      let nextX = e.clientX + 16;
+      let nextY = e.clientY + 16;
+
+      // Ensure tooltip doesn't expand viewport width
+      if (nextX + 200 > window.innerWidth) {
+        nextX = e.clientX - 180;
       }
+      // Ensure tooltip doesn't expand viewport height by spilling over bottom
+      if (nextY + 50 > window.innerHeight) {
+        nextY = e.clientY - 40;
+      }
+
+      mouseX.set(nextX);
+      mouseY.set(nextY);
     };
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, []);
+  }, [mouseX, mouseY]);
 
   return (
     <div className="flex h-screen w-full bg-background relative overflow-x-hidden overflow-y-auto scroll-smooth">
@@ -501,124 +555,43 @@ export default function References() {
               <h2 className="text-4xl font-bold tracking-tight">
                 References of SLF
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-16 max-w-4xl">
-                <div className="space-y-6">
-                  <p>
-                    Over the last few years, SLF has discovered that avalanche
-                    levels are not linear but exponential. This means,
-                    especially for danger level 3, that avalanches can be much
-                    more extreme than indicated. For example, danger level 3 is
-                    announced in the morning, but what nobody knows at this
-                    point is whether it is closer to level 2 or 4. This is why
-                    winter sports enthusiasts take the most risks at this danger
-                    level.
-                  </p>
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Source:{" "}
-                    </span>
-                    <a
-                      href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/gefahrenstufen/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors break-all"
+              <div className="w-full">
+                <p className="text-muted-foreground leading-relaxed text-xl mb-12 max-w-4xl">
+                  The SLF (Institute for Snow and Avalanche Research) provides
+                  critical insights into avalanche dangers. Click on the items
+                  below to explore detailed information regarding the
+                  exponential nature of avalanche danger scales, the
+                  distribution of danger levels across seasons, and how the
+                  stability of the snowpack interacts with additional loads to
+                  trigger avalanches.
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
+                  {referencesData.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => setActive(item)}
+                      onMouseEnter={() => setIsHoveringImage(true)}
+                      onMouseLeave={() => setIsHoveringImage(false)}
+                      className="cursor-pointer rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[400px] hover:shadow-md"
                     >
-                      Gefahrenstufen
-                    </a>
-                  </div>
-
-                  <div className="pt-8">
-                    <Carousel
-                      opts={{
-                        align: "start",
-                        loop: true,
-                      }}
-                      plugins={[plugin.current]}
-                      onMouseEnter={plugin.current.stop}
-                      onMouseLeave={plugin.current.reset}
-                      onClickCapture={plugin.current.stop}
-                      className="w-full relative"
-                    >
-                      <CarouselContent className="-ml-4 h-full">
-                        {carouselData.map((item) => (
-                          <CarouselItem
-                            key={item.id}
-                            className="pl-4 basis-[80%] md:basis-[40%] flex"
-                          >
-                            <div
-                              onClick={() => setActive(item)}
-                              className="cursor-none rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[500px] hover:shadow-md"
-                              onMouseEnter={() => setIsHoveringImage(true)}
-                              onMouseLeave={() => setIsHoveringImage(false)}
-                            >
-                              <div className="w-full h-full flex flex-col items-center justify-center overflow-hidden">
-                                <img
-                                  src={item.src}
-                                  alt={item.alt}
-                                  className="w-[90%] h-[90%] object-contain rounded-lg"
-                                />
-                              </div>
-                              <div className="w-full">
-                                <h3 className="mt-4 text-sm text-muted-foreground font-medium text-center">
-                                  {item.title}
-                                </h3>
-                                <p className="hidden">{item.description}</p>
-                              </div>
-                            </div>
-                          </CarouselItem>
-                        ))}
-                      </CarouselContent>
-                      <div className="hidden md:block">
-                        <CarouselPrevious className="-left-6 bg-background" />
-                        <CarouselNext className="-right-6 bg-background" />
+                      <div className="w-full flex-1 flex flex-col items-center justify-center overflow-hidden">
+                        <img
+                          src={item.src}
+                          alt={item.alt}
+                          className="w-[90%] h-[90%] object-contain rounded-lg"
+                        />
                       </div>
-                    </Carousel>
-                  </div>
-                </div>
-
-                <div className="space-y-6 pt-4 border-t border-border/50">
-                  <p>
-                    This is mainly due to the stability of the snow. As you can
-                    see in the third image above, at a low level the snow cover
-                    is still stable on all layers. This changes at level 3. The
-                    stability of the snowpack is mainly weak to very weak. An
-                    additional load on the snowpack then causes an avalanche.
-                  </p>
-                  <div>
-                    <span className="font-semibold text-foreground">
-                      Source:{" "}
-                    </span>
-                    <a
-                      href="https://www.slf.ch/de/lawinenbulletin-und-schneesituation/wissen-zum-lawinenbulletin/zusatzbelastung/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-foreground font-medium underline underline-offset-4 hover:text-muted-foreground transition-colors break-all"
-                    >
-                      Zusatzbelastung
-                    </a>
-                  </div>
+                      <div className="w-full mt-4">
+                        <h3 className="text-sm text-foreground font-medium text-center">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Following Tooltip */}
-          <AnimatePresence>
-            {isHoveringImage && !active && (
-              <motion.div
-                ref={tooltipRef}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.15 }}
-                className="fixed top-0 left-0 pointer-events-none z-[110] flex items-center gap-2 bg-background py-2 px-4 rounded-full text-foreground shadow-2xl backdrop-blur-sm border border-foreground/10"
-              >
-                <span className="font-medium text-sm whitespace-nowrap">
-                  Click for more information
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           <div className="pt-32 pb-12 flex flex-wrap gap-6 justify-center w-full">
             <Button
@@ -646,6 +619,24 @@ export default function References() {
           </div>
         </div>
       </main>
+
+      {/* Following Tooltip globally positioned */}
+      <AnimatePresence>
+        {isHoveringImage && !active && (
+          <motion.div
+            style={{ x: mouseX, y: mouseY }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.15 }}
+            className="fixed top-0 left-0 pointer-events-none z-200 flex items-center gap-2 bg-background py-2 px-4 rounded-full text-foreground shadow-2xl backdrop-blur-sm border border-foreground/10"
+          >
+            <span className="font-medium text-sm whitespace-nowrap">
+              Click for more information
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
