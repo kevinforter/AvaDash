@@ -552,7 +552,12 @@ export function MapFilterPanel({
       </div>
 
       {/* ── Reset ── */}
-      <Button variant="outline" size="sm" onClick={reset} className="w-full">
+      <Button
+        variant="destructive"
+        size="sm"
+        onClick={reset}
+        className="w-full"
+      >
         Reset all filters
       </Button>
     </div>
