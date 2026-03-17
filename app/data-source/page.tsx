@@ -13,7 +13,7 @@ export default function DataSource() {
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-6xl space-y-16 py-12 w-full">
           {/* Header */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-16 pt-8 px-4">
+          <div className="flex flex-col items-center space-y-6 mb-16 pt-8 w-full">
             <BlurText
               text="Data Source."
               delay={40}
@@ -35,7 +35,7 @@ export default function DataSource() {
                 }
               />
             </div>
-            <div className="flex flex-col md:flex-row items-center md:items-start justify-between w-full mt-12 gap-12 max-w-5xl">
+            <div className="flex flex-col md:flex-row items-center md:items-start justify-between w-full mt-12 gap-12">
               <p className="text-muted-foreground leading-relaxed text-lg flex-1 text-left">
                 The datasets on avalanche accidents in Switzerland provide an
                 extensive overview of avalanche incidents involving individuals
