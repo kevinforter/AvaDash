@@ -326,6 +326,66 @@ export default function Map({
           },
         });
 
+        // Add popup for dots
+        const popup = new mapboxgl.Popup({
+          closeButton: false,
+          closeOnClick: false,
+        });
+
+        map.on("mouseenter", "avalanche-dots", (e) => {
+          if (!e.features || e.features.length === 0) return;
+          map.getCanvas().style.cursor = "pointer";
+
+          const feature = e.features[0];
+          if (feature.geometry.type !== "Point") return;
+
+          const coordinates = feature.geometry.coordinates.slice() as [
+            number,
+            number,
+          ];
+          const props = feature.properties || {};
+
+          // Ensure popup appears over the correct copy if map is wrapped
+          while (Math.abs(e.lngLat.lng - coordinates[0]) > 180) {
+            coordinates[0] += e.lngLat.lng > coordinates[0] ? 360 : -360;
+          }
+
+          const dangerColors = [
+            "#10b981",
+            "#10b981",
+            "#f59e0b",
+            "#f97316",
+            "#ef4444",
+            "#991b1b",
+          ];
+          const dangerLevel =
+            typeof props.dangerLevel === "number"
+              ? props.dangerLevel
+              : parseInt(props.dangerLevel || "0", 10);
+          const badgeColor = dangerColors[dangerLevel] || "#6b7280";
+
+          const html = `
+            <div style="font-family: inherit; padding: 2px;">
+              <div style="font-size: 13px; font-weight: 600; margin-bottom: 2px;">${props.date}</div>
+              <div style="font-size: 11px; color: #666; margin-bottom: 6px;">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</div>
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
+                <span style="font-weight: 500; color: #333;">Danger Level:</span>
+                <span style="background: ${badgeColor}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: bold;">
+                  ${props.dangerLevel}
+                </span>
+              </div>
+              ${props.activity && props.activity !== "Unknown" ? `<div style="font-size: 11px; margin-top: 6px; color: #444;"><span style="font-weight: 500;">Activity:</span> ${props.activity}</div>` : ""}
+            </div>
+          `;
+
+          popup.setLngLat(coordinates).setHTML(html).addTo(map);
+        });
+
+        map.on("mouseleave", "avalanche-dots", () => {
+          map.getCanvas().style.cursor = "";
+          popup.remove();
+        });
+
         setMapLoaded(true);
       } catch (err) {
         console.error("Failed to load avalanche data:", err);
@@ -361,6 +421,10 @@ export default function Map({
           properties: {
             dangerLevel:
               parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10) || 0,
+            date: r["date"] || "Unknown date",
+            canton: r["canton"] || "",
+            municipality: r["municipality"] || "Unknown location",
+            activity: r["activity"] || "",
           },
         };
       })
