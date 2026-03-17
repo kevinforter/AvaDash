@@ -18,17 +18,14 @@ type BucketKey = (typeof BUCKETS)[number]["key"];
 const BAR_COLOR = "#4a8fb5";
 
 // ─── Component ────────────────────────────────────────────────────────────────
-const BarChart = () => {
+const BarChart = ({ data: chartRawData = [] }: { data?: any[] }) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!chartRef.current || chartRawData.length === 0) return;
     let cancelled = false;
 
     async function render() {
-      const raw = await d3.csv(
-        "/avalanche_accidents_fatal_switzerland_since_1936.csv",
-      );
       if (cancelled || !chartRef.current) return;
 
       // ── Aggregate counts ────────────────────────────────────────────────────
@@ -41,10 +38,10 @@ const BarChart = () => {
         building: 0,
       };
 
-      for (const row of raw) {
+      for (const row of chartRawData) {
         const rawActivity = row["activity"] ?? "";
         // Split on comma → check each segment against our bucket keys
-        const segments = rawActivity.split(",").map((s) => s.trim());
+        const segments = rawActivity.split(",").map((s: string) => s.trim());
         for (const bucket of BUCKETS) {
           if (segments.includes(bucket.key)) {
             counts[bucket.key]++;
@@ -52,7 +49,7 @@ const BarChart = () => {
         }
       }
 
-      const data = BUCKETS.map((b) => ({
+      const chartData = BUCKETS.map((b) => ({
         category: b.label,
         value: counts[b.key],
       }));
@@ -76,12 +73,12 @@ const BarChart = () => {
         .append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-      const maxVal = d3.max(data, (d) => d.value) || 1;
+      const maxVal = d3.max(chartData, (d) => d.value) || 1;
 
       // X scale
       const x = d3
         .scaleBand()
-        .domain(data.map((d) => d.category))
+        .domain(chartData.map((d) => d.category))
         .rangeRound([0, width])
         .padding(0.35);
 
@@ -128,7 +125,7 @@ const BarChart = () => {
       // Bars — animated, opacity scales with value
       const bars = svg
         .selectAll("rect.bar")
-        .data(data)
+        .data(chartData)
         .enter()
         .append("rect")
         .attr("class", "bar")
@@ -162,7 +159,7 @@ const BarChart = () => {
       // Value labels
       svg
         .selectAll("text.label")
-        .data(data)
+        .data(chartData)
         .enter()
         .append("text")
         .attr("class", "label")
@@ -187,7 +184,7 @@ const BarChart = () => {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [chartRawData]);
 
   return (
     <div

@@ -17,25 +17,23 @@ const TOP_N = 5;
 
 const TreeMapChart = ({
   viewType = "municipality",
+  data = [],
 }: {
   viewType?: "municipality" | "canton";
+  data?: any[];
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!chartRef.current || data.length === 0) return;
     let cancelled = false;
 
     async function render() {
-      // ── Load & aggregate ────────────────────────────────────────────────────
-      const raw = await d3.csv(
-        "/avalanche_accidents_fatal_switzerland_since_1936.csv",
-      );
       if (cancelled || !chartRef.current) return;
 
       // Count accidents
       const counts = new Map<string, number>();
-      for (const row of raw) {
+      for (const row of data) {
         const key =
           (viewType === "canton" ? row["canton"] : row["municipality"]) ?? "";
         const formattedKey = key.trim();
@@ -204,7 +202,7 @@ const TreeMapChart = ({
     return () => {
       cancelled = true;
     };
-  }, [viewType]);
+  }, [viewType, data]);
 
   return (
     <div className="flex h-full w-full items-center justify-center">

@@ -24,40 +24,36 @@ const GAP = 3;
 const TOOLTIP_H = 36;
 const TOOLTIP_OFFSET = 6;
 
-const StackedBarChart = () => {
+const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [data, setData] = useState<DataItem[]>([]);
+  const [chartData, setChartData] = useState<DataItem[]>([]);
 
   useEffect(() => {
-    d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
-      (rows) => {
-        const counts: Record<string, number> = {
-          "1": 0,
-          "2": 0,
-          "3": 0,
-          "4": 0,
-          "5": 0,
-        };
+    const counts: Record<string, number> = {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+    };
 
-        rows.forEach((row) => {
-          const rating = row["forecasted.dangerlevel.rating1"]?.trim();
-          if (rating && counts[rating] !== undefined) {
-            counts[rating]++;
-          }
-        });
+    data.forEach((row) => {
+      const rating = row["forecasted.dangerlevel.rating1"]?.trim();
+      if (rating && counts[rating] !== undefined) {
+        counts[rating]++;
+      }
+    });
 
-        const chartData: DataItem[] = [
-          { key: DANGER_LEVEL_LABELS["1"], value: counts["1"] },
-          { key: DANGER_LEVEL_LABELS["2"], value: counts["2"] },
-          { key: DANGER_LEVEL_LABELS["3"], value: counts["3"] },
-          { key: DANGER_LEVEL_LABELS["4"], value: counts["4"] },
-          { key: DANGER_LEVEL_LABELS["5"], value: counts["5"] },
-        ];
+    const chartData: DataItem[] = [
+      { key: DANGER_LEVEL_LABELS["1"], value: counts["1"] },
+      { key: DANGER_LEVEL_LABELS["2"], value: counts["2"] },
+      { key: DANGER_LEVEL_LABELS["3"], value: counts["3"] },
+      { key: DANGER_LEVEL_LABELS["4"], value: counts["4"] },
+      { key: DANGER_LEVEL_LABELS["5"], value: counts["5"] },
+    ];
 
-        setData(chartData);
-      },
-    );
-  }, []);
+    setChartData(chartData);
+  }, [data]);
 
   const draw = useCallback((W: number, chartData: DataItem[]) => {
     if (!wrapperRef.current || W <= 0 || chartData.length === 0) return;
@@ -204,20 +200,20 @@ const StackedBarChart = () => {
   }, []);
 
   useEffect(() => {
-    if (!wrapperRef.current || data.length === 0) return;
+    if (!wrapperRef.current || chartData.length === 0) return;
 
     // Draw immediately with measured width
-    draw(wrapperRef.current.getBoundingClientRect().width, data);
+    draw(wrapperRef.current.getBoundingClientRect().width, chartData);
 
     // Re-draw on every resize so bars always fill the container exactly
     const ro = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width ?? 0;
-      draw(width, data);
+      draw(width, chartData);
     });
 
     ro.observe(wrapperRef.current);
     return () => ro.disconnect();
-  }, [draw, data]);
+  }, [draw, chartData]);
 
   return (
     // Wrapper fills the parent flex cell; SVG is appended inside and sized dynamically

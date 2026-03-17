@@ -35,21 +35,17 @@ function getSeverity(rate: number): Severity {
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function BeeswarmChart() {
+export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!svgRef.current || !containerRef.current) return;
+    if (!svgRef.current || !containerRef.current || raw.length === 0) return;
 
     let cancelled = false;
     let simulation: d3.Simulation<YearData, undefined>;
 
     async function render() {
-      // ── Load CSV ────────────────────────────────────────────────────────────
-      const raw = await d3.csv(
-        "/avalanche_accidents_fatal_switzerland_since_1936.csv",
-      );
       if (cancelled) return;
 
       // ── Parse & aggregate by year ───────────────────────────────────────────
@@ -258,7 +254,7 @@ export default function BeeswarmChart() {
         d3.select(containerRef.current).selectAll("[role='tooltip']").remove();
       }
     };
-  }, []);
+  }, [raw]);
 
   return (
     <div

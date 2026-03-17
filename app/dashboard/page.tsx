@@ -12,6 +12,42 @@ import BarChart from "@/components/dashboard/barChart";
 import TreeMapChart from "@/components/dashboard/treeMapChart";
 import StackedBarChart from "@/components/dashboard/stackedBarChart";
 import DonutChart from "@/components/dashboard/donutChart";
+import {
+  DEFAULT_FILTERS,
+  type MapFilters,
+} from "@/components/dashboard/mapFilterPanel";
+
+function filterData(rows: any[], f: MapFilters) {
+  return rows.filter((r) => {
+    if (f.cantons.length && !f.cantons.some((c) => r.canton?.includes(c)))
+      return false;
+    if (
+      f.municipalities.length &&
+      !f.municipalities.some((m) => r.municipality?.includes(m))
+    )
+      return false;
+    if (
+      f.activities.length &&
+      !f.activities.some((a) => r.activity?.includes(a))
+    )
+      return false;
+    if (f.dangerLevels.length) {
+      const dl = parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10);
+      if (!f.dangerLevels.includes(dl)) return false;
+    }
+    if (f.dateFrom) {
+      if (!r.date) return false;
+      const d = new Date(r.date);
+      if (d < f.dateFrom) return false;
+    }
+    if (f.dateTo) {
+      if (!r.date) return false;
+      const d = new Date(r.date);
+      if (d > f.dateTo) return false;
+    }
+    return true;
+  });
+}
 
 export default function Dashboard() {
   const router = useRouter();
@@ -19,37 +55,38 @@ export default function Dashboard() {
   const [treeMapView, setTreeMapView] = useState<"municipality" | "canton">(
     "municipality",
   );
-  const [stats, setStats] = useState({
-    totalCaught: 0,
-    totalBuried: 0,
-    totalDead: 0,
-    buriedPercentage: 0,
-    deadPercentage: 0,
-  });
+  const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
+  const [rawData, setRawData] = useState<any[]>([]);
 
   useEffect(() => {
     d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
-      (rows) => {
-        let caught = 0;
-        let buried = 0;
-        let dead = 0;
-
-        rows.forEach((row) => {
-          caught += parseInt(row["number.caught"] || "0", 10) || 0;
-          buried += parseInt(row["number.fully.buried"] || "0", 10) || 0;
-          dead += parseInt(row["number.dead"] || "0", 10) || 0;
-        });
-
-        setStats({
-          totalCaught: caught,
-          totalBuried: buried,
-          totalDead: dead,
-          buriedPercentage: caught > 0 ? (buried / caught) * 100 : 0,
-          deadPercentage: caught > 0 ? (dead / caught) * 100 : 0,
-        });
-      },
+      setRawData,
     );
   }, []);
+
+  const filteredData = React.useMemo(() => {
+    return filterData(rawData, filters);
+  }, [rawData, filters]);
+
+  const stats = React.useMemo(() => {
+    let caught = 0;
+    let buried = 0;
+    let dead = 0;
+
+    filteredData.forEach((row) => {
+      caught += parseInt(row["number.caught"] || "0", 10) || 0;
+      buried += parseInt(row["number.fully.buried"] || "0", 10) || 0;
+      dead += parseInt(row["number.dead"] || "0", 10) || 0;
+    });
+
+    return {
+      totalCaught: caught,
+      totalBuried: buried,
+      totalDead: dead,
+      buriedPercentage: caught > 0 ? (buried / caught) * 100 : 0,
+      deadPercentage: caught > 0 ? (dead / caught) * 100 : 0,
+    };
+  }, [filteredData]);
 
   return (
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
@@ -76,7 +113,11 @@ export default function Dashboard() {
           <div className="relative col-span-6 row-span-4">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <Map />
+              <Map
+                filters={filters}
+                onFiltersChange={setFilters}
+                data={filteredData}
+              />
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
@@ -146,7 +187,7 @@ export default function Dashboard() {
               </p>
               {/* overflow-visible lets tooltip float above the bar without clipping */}
               <div className="flex flex-1 items-center overflow-visible w-full px-3">
-                <StackedBarChart />
+                <StackedBarChart data={filteredData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -162,7 +203,7 @@ export default function Dashboard() {
                 </p>
               </div>
               <div className="relative w-full grow flex items-center justify-center">
-                <BarChart />
+                <BarChart data={filteredData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -200,7 +241,7 @@ export default function Dashboard() {
                 </Button>
               </div>
               <div className="relative w-full grow flex items-center justify-center p-2">
-                <TreeMapChart viewType={treeMapView} />
+                <TreeMapChart viewType={treeMapView} data={filteredData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -245,7 +286,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex-1 min-h-0 px-4">
-                <BeeswarmChart />
+                <BeeswarmChart data={filteredData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />

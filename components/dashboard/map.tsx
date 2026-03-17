@@ -121,33 +121,7 @@ function rowsToGeoJSON(rows: AvalancheRow[]): GeoJSON.FeatureCollection {
   };
 }
 
-function filterRows(rows: AvalancheRow[], f: MapFilters): AvalancheRow[] {
-  return rows.filter((r) => {
-    if (f.cantons.length && !f.cantons.some((c) => r.canton.includes(c)))
-      return false;
-    if (
-      f.municipalities.length &&
-      !f.municipalities.some((m) => r.municipality.includes(m))
-    )
-      return false;
-    if (
-      f.activities.length &&
-      !f.activities.some((a) => r.activity.includes(a))
-    )
-      return false;
-    if (f.dangerLevels.length && !f.dangerLevels.includes(r.dangerLevel))
-      return false;
-    if (f.dateFrom) {
-      const d = new Date(r.date);
-      if (d < f.dateFrom) return false;
-    }
-    if (f.dateTo) {
-      const d = new Date(r.date);
-      if (d > f.dateTo) return false;
-    }
-    return true;
-  });
-}
+// Removed internal filtering logic
 
 // ─── Filter trigger (responsive dialog / drawer) ──────────────────────────────
 
@@ -229,12 +203,19 @@ function FilterTrigger({
 
 type ViewMode = "dots" | "heatmap";
 
-export default function Map() {
+export default function Map({
+  filters,
+  onFiltersChange,
+  data: rawData = [],
+}: {
+  filters: MapFilters;
+  onFiltersChange: (f: MapFilters) => void;
+  data?: any[];
+}) {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const allRowsRef = useRef<AvalancheRow[]>([]);
-  const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
   const [viewMode, setViewMode] = useState<ViewMode>("dots");
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   // Initial map setup + CSV load
   useEffect(() => {
@@ -257,15 +238,11 @@ export default function Map() {
 
     map.on("load", async () => {
       try {
-        const res = await fetch(
-          "/avalanche_accidents_fatal_switzerland_since_1936.csv",
-        );
-        const text = await res.text();
-        allRowsRef.current = parseCSVRows(text);
-
+        // Data is passed via props and updated via useEffect below.
+        // Initialize with empty feature collection.
         map.addSource("avalanches", {
           type: "geojson",
-          data: rowsToGeoJSON(allRowsRef.current),
+          data: { type: "FeatureCollection", features: [] },
         });
 
         map.addLayer({
@@ -348,6 +325,8 @@ export default function Map() {
             ],
           },
         });
+
+        setMapLoaded(true);
       } catch (err) {
         console.error("Failed to load avalanche data:", err);
       }
@@ -359,16 +338,42 @@ export default function Map() {
     };
   }, []);
 
-  // Re-apply filter whenever filters change
+  // Update data source when data array changes
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.getSource("avalanches")) return;
+    if (!map || !mapLoaded) return;
+    if (!map.getSource("avalanches")) return;
 
-    const filtered = filterRows(allRowsRef.current, filters);
-    (map.getSource("avalanches") as mapboxgl.GeoJSONSource).setData(
-      rowsToGeoJSON(filtered),
-    );
-  }, [filters]);
+    // We convert d3 array layout back to GeoJSON format expected by map
+    const features: GeoJSON.Feature[] = rawData
+      .map((r) => {
+        const lat = parseFloat(r["start.zone.coordinates.latitude"] || "");
+        const lng = parseFloat(r["start.zone.coordinates.longitude"] || "");
+        return {
+          type: "Feature" as const,
+          geometry: {
+            type: "Point" as const,
+            coordinates: [isNaN(lng) ? 0 : lng, isNaN(lat) ? 0 : lat] as [
+              number,
+              number,
+            ],
+          },
+          properties: {
+            dangerLevel:
+              parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10) || 0,
+          },
+        };
+      })
+      .filter(
+        (f) =>
+          f.geometry.coordinates[0] !== 0 && f.geometry.coordinates[1] !== 0,
+      );
+
+    (map.getSource("avalanches") as mapboxgl.GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features,
+    });
+  }, [rawData, mapLoaded]);
 
   // Toggle between dot and heatmap layers
   useEffect(() => {
@@ -419,7 +424,7 @@ export default function Map() {
         >
           <Flame className="size-3.5" />
         </Button>
-        <FilterTrigger filters={filters} onFiltersChange={setFilters} />
+        <FilterTrigger filters={filters} onFiltersChange={onFiltersChange} />
       </div>
     </div>
   );
