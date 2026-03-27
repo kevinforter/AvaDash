@@ -58,8 +58,8 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
   const draw = useCallback((W: number, chartData: DataItem[]) => {
     if (!wrapperRef.current || W <= 0 || chartData.length === 0) return;
 
-    // Clear previous SVG
-    d3.select(wrapperRef.current).selectAll("svg").remove();
+    // Clear previous SVG AND HTML tooltips
+    d3.select(wrapperRef.current).selectAll("*").remove();
 
     const colorScale = d3
       .scaleOrdinal<string>()
@@ -83,32 +83,30 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
       .style("overflow", "visible")
       .style("display", "block");
 
-    // Tooltip group
-    const tooltip = svg
-      .append("g")
-      .attr("class", "tooltip")
+    // HTML Tooltip
+    const tooltip = d3
+      .select(wrapperRef.current)
+      .append("div")
+      .attr("role", "tooltip")
+      .style("position", "absolute")
       .style("pointer-events", "none")
-      .style("opacity", 0);
-
-    const tooltipRect = tooltip
-      .append("rect")
-      .attr("rx", 5)
-      .attr("ry", 5)
-      .attr("fill", "#1e293b")
-      .attr("opacity", 0.92);
-
-    const tooltipKey = tooltip
-      .append("text")
-      .attr("font-size", "11px")
-      .attr("font-weight", "600")
-      .attr("fill", "#ffffff")
-      .attr("letter-spacing", "0.02em");
-
-    const tooltipVal = tooltip
-      .append("text")
-      .attr("font-size", "10px")
-      .attr("font-weight", "400")
-      .attr("fill", "rgba(255,255,255,0.7)");
+      .style("opacity", "0")
+      .style("background", "#1e293b")
+      .style("color", "#f1f5f9")
+      .style("border-radius", "8px")
+      .style("padding", "10px 14px")
+      .style("font-size", "12px")
+      .style("line-height", "1.6")
+      .style("white-space", "nowrap")
+      .style("z-index", "20")
+      .style("backdrop-filter", "blur(4px)")
+      .style("transform", "translate(-50%, -100%)")
+      .style("margin-top", "-8px")
+      .style(
+        "box-shadow",
+        "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+      )
+      .style("transition", "opacity 0.15s ease");
 
     let currentX = 0;
     const stackData = chartData.map((d) => {
@@ -152,34 +150,36 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
         const i = stackData.findIndex((sd) => sd.key === d.key);
         const hasNext = stackData.slice(i + 1).some((s) => s.value > 0);
         const segCx = x(d.x0) + (width - (hasNext ? GAP : 0)) / 2;
-        const pad = { x: 10, y: 6 };
 
         const percentage =
           total > 0 ? ((d.value / total) * 100).toFixed(1) : "0";
-        tooltipKey.text(d.key);
-        tooltipVal.text(`${percentage}%`);
 
-        const keyW =
-          (tooltipKey.node() as SVGTextElement)?.getBBox().width ?? 40;
-        const valW =
-          (tooltipVal.node() as SVGTextElement)?.getBBox().width ?? 30;
-        const boxW = Math.max(keyW, valW) + pad.x * 2;
+        // Optional: keep it clamped to avoid screen overflow but transform -50% assumes segCx is left.
+        // We'll trust the wrapper has enough space or uses the native translate behavior securely.
+        let left = segCx;
+        
+        const match = d.key.match(/L(\d+):\s*(.*)/);
+        const levelNum = match ? match[1] : "";
+        const levelName = match ? match[2].toUpperCase() : d.key.toUpperCase();
 
-        // Negative y → floats above the bar (overflow:visible makes it visible)
-        const ty = -(TOOLTIP_H + TOOLTIP_OFFSET);
-        let tx = segCx - boxW / 2;
-        tx = Math.max(0, Math.min(W - boxW, tx));
-
-        tooltipRect
-          .attr("x", tx)
-          .attr("y", ty)
-          .attr("width", boxW)
-          .attr("height", TOOLTIP_H);
-
-        tooltipKey.attr("x", tx + pad.x).attr("y", ty + 14);
-        tooltipVal.attr("x", tx + pad.x).attr("y", ty + 29);
-
-        tooltip.transition().duration(100).style("opacity", 1);
+        tooltip
+          .style("left", `${left}px`)
+          .style("top", `0px`)
+          .style("opacity", "0.92")
+          .html(
+            `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
+               <span class="truncate whitespace-nowrap">${levelName}</span>
+               <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${hoverColorScale(d.key)}; background: rgba(255,255,255,0.05);">DANGER LEVEL ${levelNum}</span>
+             </div>
+             <div class="flex items-center justify-between gap-6 mb-1">
+               <span class="text-gray-400">Total Count:</span> 
+               <strong class="text-gray-100">${d.value}</strong>
+             </div>
+             <div class="flex items-center justify-between gap-6">
+               <span class="text-gray-400">Percentage:</span> 
+               <strong class="text-gray-100">${percentage}%</strong>
+             </div>`
+          );
       })
       .on("mouseout", function (event, d) {
         if (d.value === 0) return;
@@ -189,7 +189,7 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
           .duration(150)
           .attr("fill", colorScale(d.key))
           .attr("opacity", 0.85);
-        tooltip.transition().duration(100).style("opacity", 0);
+        tooltip.style("opacity", "0");
       })
       .transition()
       .duration(700)
@@ -217,7 +217,7 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
 
   return (
     // Wrapper fills the parent flex cell; SVG is appended inside and sized dynamically
-    <div ref={wrapperRef} className="w-full" />
+    <div ref={wrapperRef} className="relative w-full" />
   );
 };
 
