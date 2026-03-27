@@ -17,7 +17,7 @@ const DANGER_LEVEL_LABELS: Record<string, string> = {
 };
 
 const PALETTE = ["#C8E8A9", "#FEFF91", "#FDE091", "#FC7F90", "#66001a"];
-const PALETTE_HOVER = ["#C8E8A9", "#FEFF91", "#FDE091", "#FC7F90", "#66001a"];
+const PALETTE_HOVER = ["#98CF38", "#FCFF23", "#FAA623", "#F90022", "#9f3c45"];
 
 const BAR_H = 22;
 const GAP = 3;
@@ -157,7 +157,7 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
         // Optional: keep it clamped to avoid screen overflow but transform -50% assumes segCx is left.
         // We'll trust the wrapper has enough space or uses the native translate behavior securely.
         let left = segCx;
-        
+
         const match = d.key.match(/L(\d+):\s*(.*)/);
         const levelNum = match ? match[1] : "";
         const levelName = match ? match[2].toUpperCase() : d.key.toUpperCase();
@@ -169,7 +169,9 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
           "4": "#FC7F90",
           "5": "#66001a",
         };
-        const badgeColor = levelNum ? dangerColors[levelNum] : hoverColorScale(d.key);
+        const badgeColor = levelNum
+          ? dangerColors[levelNum]
+          : hoverColorScale(d.key);
 
         tooltip
           .style("left", `${left}px`)
@@ -187,7 +189,7 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
              <div class="flex items-center justify-between gap-6">
                <span class="text-gray-400">Percentage:</span> 
                <strong class="text-gray-100">${percentage}%</strong>
-             </div>`
+             </div>`,
           );
       })
       .on("mouseout", function (event, d) {
