@@ -609,11 +609,11 @@ function DatePickerButton({
 }
 
 const dangerColors: Record<number, string> = {
-  1: "bg-green-400",
-  2: "bg-yellow-300",
-  3: "bg-orange-400",
-  4: "bg-red-500",
-  5: "bg-red-900",
+  1: "bg-[#C8E8A9]",
+  2: "bg-[#FEFF91]",
+  3: "bg-[#FDE091]",
+  4: "bg-[#FC7F90]",
+  5: "bg-[#66001a]",
 };
 
 function DangerBadge({ level }: { level: number }) {
