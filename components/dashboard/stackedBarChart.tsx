@@ -16,8 +16,8 @@ const DANGER_LEVEL_LABELS: Record<string, string> = {
   "5": "L5: Very High",
 };
 
-const PALETTE = ["#2e6189", "#3d7ea6", "#5b9fbf", "#7ab8d4", "#a3cfe0"];
-const PALETTE_HOVER = ["#1d3f59", "#265170", "#3a7a99", "#5098b4", "#7ab5cc"];
+const PALETTE = ["#C8E8A9", "#FEFF91", "#FDE091", "#FC7F90", "#66001a"];
+const PALETTE_HOVER = ["#C8E8A9", "#FEFF91", "#FDE091", "#FC7F90", "#66001a"];
 
 const BAR_H = 22;
 const GAP = 3;
