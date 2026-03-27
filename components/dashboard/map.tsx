@@ -353,7 +353,7 @@ export default function Map({
           }
 
           const dangerColors = [
-            "#10b981",
+            "#9ca3af", // Index 0 represents no danger level
             "#C8E8A9",
             "#FEFF91",
             "#FDE091",
@@ -365,11 +365,13 @@ export default function Map({
               ? props.dangerLevel
               : parseInt(props.dangerLevel || "0", 10);
           const badgeColor = dangerColors[dangerLevel] || "#6b7280";
+          
+          const dangerBadgeText = dangerLevel === 0 ? "NONE" : `DANGER LEVEL ${dangerLevel}`;
 
           const html = `
             <div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
               <span class="truncate">${props.date}</span>
-              <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${badgeColor}; background: rgba(255,255,255,0.05);">DANGER LEVEL ${props.dangerLevel}</span>
+              <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${badgeColor}; background: rgba(255,255,255,0.05);">${dangerBadgeText}</span>
             </div>
             <div class="flex items-center justify-between gap-6 mb-1">
               <span class="text-gray-400">Location:</span> 
