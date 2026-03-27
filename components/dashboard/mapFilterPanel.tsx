@@ -317,7 +317,7 @@ export const ALL_ACTIVITIES = [
   "building",
 ] as const;
 
-export const DANGER_LEVELS = [1, 2, 3, 4, 5] as const;
+export const DANGER_LEVELS = [0, 1, 2, 3, 4, 5] as const;
 
 export interface MapFilters {
   cantons: string[];
@@ -547,7 +547,7 @@ export function MapFilterPanel({
               />
               <span className="flex items-center gap-1">
                 <DangerBadge level={level} />
-                Level {level}
+                {level === 0 ? "NONE" : `Level ${level}`}
               </span>
             </label>
           ))}
@@ -609,6 +609,7 @@ function DatePickerButton({
 }
 
 const dangerColors: Record<number, string> = {
+  0: "bg-[#9ca3af]",
   1: "bg-[#C8E8A9]",
   2: "bg-[#FEFF91]",
   3: "bg-[#FDE091]",
