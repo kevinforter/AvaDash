@@ -330,6 +330,8 @@ export default function Map({
         const popup = new mapboxgl.Popup({
           closeButton: false,
           closeOnClick: false,
+          className: "custom-map-popup",
+          offset: 12,
         });
 
         map.on("mouseenter", "avalanche-dots", (e) => {
@@ -365,17 +367,24 @@ export default function Map({
           const badgeColor = dangerColors[dangerLevel] || "#6b7280";
 
           const html = `
-            <div style="font-family: inherit; padding: 2px;">
-              <div style="font-size: 13px; font-weight: 600; margin-bottom: 2px;">${props.date}</div>
-              <div style="font-size: 11px; color: #666; margin-bottom: 6px;">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</div>
-              <div style="display: flex; align-items: center; gap: 6px; font-size: 11px;">
-                <span style="font-weight: 500; color: #333;">Danger Level:</span>
-                <span style="background: ${badgeColor}; color: white; padding: 2px 6px; border-radius: 4px; font-weight: bold;">
-                  ${props.dangerLevel}
-                </span>
-              </div>
-              ${props.activity && props.activity !== "Unknown" ? `<div style="font-size: 11px; margin-top: 6px; color: #444;"><span style="font-weight: 500;">Activity:</span> ${props.activity}</div>` : ""}
+            <div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
+              <span class="truncate">${props.date}</span>
+              <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${badgeColor}; background: rgba(255,255,255,0.05);">DANGER LEVEL ${props.dangerLevel}</span>
             </div>
+            <div class="flex items-center justify-between gap-6 mb-1">
+              <span class="text-gray-400">Location:</span> 
+              <strong class="text-gray-100">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</strong>
+            </div>
+            ${
+              props.activity && props.activity !== "Unknown"
+                ? `
+            <div class="flex items-center justify-between gap-6">
+              <span class="text-gray-400">Activity:</span> 
+              <strong class="text-gray-100">${props.activity}</strong>
+            </div>
+            `
+                : ""
+            }
           `;
 
           popup.setLngLat(coordinates).setHTML(html).addTo(map);

@@ -126,3 +126,18 @@
     @apply bg-background text-foreground;
   }
 }
+
+.mapboxgl-popup.custom-map-popup .mapboxgl-popup-content {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: nowrap;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.mapboxgl-popup.custom-map-popup .mapboxgl-popup-tip {
+  display: none;
+}
