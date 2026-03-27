@@ -168,7 +168,7 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
         .style("position", "absolute")
         .style("pointer-events", "none")
         .style("opacity", "0")
-        .style("background", "rgba(15,23,42,0.92)")
+        .style("background", "#1e293b")
         .style("color", "#f1f5f9")
         .style("border-radius", "8px")
         .style("padding", "10px 14px")
@@ -206,7 +206,7 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
           tooltip
             .style("left", `${mx}px`)
             .style("top", `${my}px`)
-            .style("opacity", "1")
+            .style("opacity", "0.92")
             .html(
               `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
                  <span class="truncate">${d.year}</span>

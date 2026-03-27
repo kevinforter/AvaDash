@@ -127,8 +127,11 @@
   }
 }
 
+.mapboxgl-popup.custom-map-popup {
+  opacity: 0.92;
+}
 .mapboxgl-popup.custom-map-popup .mapboxgl-popup-content {
-  background: rgba(15, 23, 42, 0.92);
+  background: #1e293b;
   color: #f1f5f9;
   border-radius: 8px;
   padding: 10px 14px;
