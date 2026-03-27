@@ -354,11 +354,11 @@ export default function Map({
 
           const dangerColors = [
             "#10b981",
-            "#10b981",
-            "#f59e0b",
-            "#f97316",
-            "#ef4444",
-            "#991b1b",
+            "#C8E8A9",
+            "#FEFF91",
+            "#FDE091",
+            "#FC7F90",
+            "#66001a",
           ];
           const dangerLevel =
             typeof props.dangerLevel === "number"

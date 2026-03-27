@@ -162,6 +162,15 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
         const levelNum = match ? match[1] : "";
         const levelName = match ? match[2].toUpperCase() : d.key.toUpperCase();
 
+        const dangerColors: Record<string, string> = {
+          "1": "#C8E8A9",
+          "2": "#FEFF91",
+          "3": "#FDE091",
+          "4": "#FC7F90",
+          "5": "#66001a",
+        };
+        const badgeColor = levelNum ? dangerColors[levelNum] : hoverColorScale(d.key);
+
         tooltip
           .style("left", `${left}px`)
           .style("top", `0px`)
@@ -169,7 +178,7 @@ const StackedBarChart = ({ data = [] }: { data?: any[] }) => {
           .html(
             `<div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
                <span class="truncate whitespace-nowrap">${levelName}</span>
-               <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${hoverColorScale(d.key)}; background: rgba(255,255,255,0.05);">DANGER LEVEL ${levelNum}</span>
+               <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${badgeColor}; background: rgba(255,255,255,0.05);">DANGER LEVEL ${levelNum}</span>
              </div>
              <div class="flex items-center justify-between gap-6 mb-1">
                <span class="text-gray-400">Total Count:</span> 
