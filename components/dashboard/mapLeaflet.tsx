@@ -206,7 +206,7 @@ export default function Map({
     const lmap = L.map(mapContainerRef.current, {
       center: [46.800663464, 8.222665776],
       zoom: 7,
-      zoomControl: true,
+      zoomControl: false,
     });
     leafletMapRef.current = lmap;
 
@@ -228,10 +228,7 @@ export default function Map({
     dotLayerRef.current = dotLayer;
 
     // Strip the leading "maps/" path component if present so the SDK receives a bare UUID
-    const styleId = (process.env.NEXT_PUBLIC_MAPTILE_STYLE ?? "").replace(
-      /^maps\//,
-      "",
-    );
+    const styleId = process.env.NEXT_PUBLIC_MAPTILE_STYLE ?? "";
 
     const mtLayer = new MaptilerLayer({
       apiKey: process.env.NEXT_PUBLIC_MAPTILE_TOKEN ?? "",
