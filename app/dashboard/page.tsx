@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronUp, Building2, House } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
-import Map from "@/components/dashboard/map";
+import Map from "@/components/dashboard/mapLeaflet";
 import BeeswarmChart from "@/components/dashboard/beeswarm";
 import BarChart from "@/components/dashboard/barChart";
 import TreeMapChart from "@/components/dashboard/treeMapChart";

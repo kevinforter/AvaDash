@@ -1,0 +1,443 @@
+"use client";
+
+import * as React from "react";
+import { useEffect, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { MaptilerLayer } from "@maptiler/leaflet-maptilersdk";
+import { Flame, SlidersHorizontal } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import {
+  MapFilterPanel,
+  type MapFilters,
+} from "@/components/dashboard/mapFilterPanel";
+
+const DANGER_COLORS = [
+  "#9ca3af",
+  "#C8E8A9",
+  "#FEFF91",
+  "#FDE091",
+  "#FC7F90",
+  "#66001a",
+];
+
+function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
+  const out: GeoJSON.Feature[] = [];
+  for (const r of rawData) {
+    const lat = parseFloat(r["start.zone.coordinates.latitude"] || "");
+    const lng = parseFloat(r["start.zone.coordinates.longitude"] || "");
+    if (isNaN(lat) || isNaN(lng) || lng === 0 || lat === 0) continue;
+    out.push({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [lng, lat] },
+      properties: {
+        dangerLevel:
+          parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10) || 0,
+        date: r["date"] || "Unknown date",
+        canton: r["canton"] || "",
+        municipality: r["municipality"] || "Unknown location",
+        activity: r["activity"] || "",
+      },
+    });
+  }
+  return out;
+}
+
+function buildPopupHtml(props: {
+  date: string;
+  dangerLevel: number | string;
+  municipality: string;
+  canton: string;
+  activity: string;
+}): string {
+  const dangerLevel =
+    typeof props.dangerLevel === "number"
+      ? props.dangerLevel
+      : parseInt(props.dangerLevel || "0", 10);
+  const badgeColor = DANGER_COLORS[dangerLevel] || "#6b7280";
+  const dangerBadgeText =
+    dangerLevel === 0 ? "NONE" : `DANGER LEVEL ${dangerLevel}`;
+
+  return `
+    <div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
+      <span class="truncate">${props.date}</span>
+      <span class="px-2 py-0.5 rounded border border-gray-600/50 text-[10px] font-medium whitespace-nowrap" style="color: ${badgeColor}; background: rgba(255,255,255,0.05);">${dangerBadgeText}</span>
+    </div>
+    <div class="flex items-center justify-between gap-6 mb-1">
+      <span class="text-gray-400">Location:</span>
+      <strong class="text-gray-100">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</strong>
+    </div>
+    ${
+      props.activity && props.activity !== "Unknown"
+        ? `
+    <div class="flex items-center justify-between gap-6">
+      <span class="text-gray-400">Activity:</span>
+      <strong class="text-gray-100">${props.activity}</strong>
+    </div>
+    `
+        : ""
+    }
+  `;
+}
+
+// ─── Filter trigger (responsive dialog / drawer) ──────────────────────────────
+
+function FilterTrigger({
+  filters,
+  onFiltersChange,
+}: {
+  filters: MapFilters;
+  onFiltersChange: (f: MapFilters) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
+
+  const activeCount =
+    filters.cantons.length +
+    filters.municipalities.length +
+    filters.activities.length +
+    filters.dangerLevels.length +
+    (filters.dateFrom ? 1 : 0) +
+    (filters.dateTo ? 1 : 0);
+
+  const trigger = (
+    <Button
+      size="sm"
+      variant="secondary"
+      className="shadow-md gap-1.5 backdrop-blur-sm bg-white/90 dark:bg-gray-800/90 border border-black/10 dark:border-white/10 hover:bg-white dark:hover:bg-gray-800"
+    >
+      <SlidersHorizontal className="size-3.5" />
+      Filter
+      {activeCount > 0 && (
+        <span className="ml-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+          {activeCount}
+        </span>
+      )}
+    </Button>
+  );
+
+  const content = (
+    <MapFilterPanel
+      filters={filters}
+      onChange={onFiltersChange}
+      className="px-1"
+    />
+  );
+
+  if (isDesktop) {
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>{trigger}</DialogTrigger>
+        <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Filter avalanches</DialogTitle>
+          </DialogHeader>
+          {content}
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+      <DrawerContent className="max-h-[90svh]">
+        <DrawerHeader className="text-left">
+          <DrawerTitle>Filter avalanches</DrawerTitle>
+        </DrawerHeader>
+        <div className="overflow-y-auto px-4">{content}</div>
+        <DrawerFooter className="pt-2">
+          <DrawerClose asChild>
+            <Button variant="outline">Close</Button>
+          </DrawerClose>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
+// ─── Map component ────────────────────────────────────────────────────────────
+
+type ViewMode = "dots" | "heatmap";
+
+export default function Map({
+  filters,
+  onFiltersChange,
+  data: rawData = [],
+}: {
+  filters: MapFilters;
+  onFiltersChange: (f: MapFilters) => void;
+  data?: any[];
+}) {
+  const outerRef = useRef<HTMLDivElement>(null);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const leafletMapRef = useRef<L.Map | null>(null);
+  const mtLayerRef = useRef<any>(null);
+  const sdkMapRef = useRef<any>(null);
+  const dotLayerRef = useRef<L.LayerGroup | null>(null);
+  const tooltipElRef = useRef<HTMLDivElement | null>(null);
+
+  const [viewMode, setViewMode] = useState<ViewMode>("dots");
+  const [sdkReady, setSdkReady] = useState(false);
+
+  // Initial map setup
+  useEffect(() => {
+    if (!mapContainerRef.current || leafletMapRef.current) return;
+
+    let mounted = true;
+
+    const lmap = L.map(mapContainerRef.current, {
+      center: [46.800663464, 8.222665776],
+      zoom: 7,
+      zoomControl: true,
+    });
+    leafletMapRef.current = lmap;
+
+    L.control.zoom({ position: "bottomright" }).addTo(lmap);
+
+    // Custom tooltip div — inline dark styles, bypasses Leaflet's white popup CSS
+    const tooltipEl = document.createElement("div");
+    tooltipEl.style.cssText =
+      "position:absolute;pointer-events:none;opacity:0;" +
+      "background:#1e293b;color:#f1f5f9;border-radius:8px;" +
+      "padding:10px 14px;font-size:12px;line-height:1.6;white-space:nowrap;" +
+      "z-index:2000;backdrop-filter:blur(4px);" +
+      "box-shadow:0 4px 6px -1px rgb(0 0 0/.1),0 2px 4px -2px rgb(0 0 0/.1);" +
+      "transition:opacity .15s ease";
+    outerRef.current!.appendChild(tooltipEl);
+    tooltipElRef.current = tooltipEl;
+
+    const dotLayer = L.layerGroup().addTo(lmap);
+    dotLayerRef.current = dotLayer;
+
+    // Strip the leading "maps/" path component if present so the SDK receives a bare UUID
+    const styleId = (process.env.NEXT_PUBLIC_MAPTILE_STYLE ?? "").replace(
+      /^maps\//,
+      "",
+    );
+
+    const mtLayer = new MaptilerLayer({
+      apiKey: process.env.NEXT_PUBLIC_MAPTILE_TOKEN ?? "",
+      style: styleId || undefined,
+    });
+    mtLayer.addTo(lmap);
+    mtLayerRef.current = mtLayer;
+
+    mtLayer.on("ready", () => {
+      if (!mounted) return;
+
+      const sdk = mtLayer.getMaptilerSDKMap() as any;
+      sdkMapRef.current = sdk;
+
+      sdk.addSource("avalanches", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+
+      sdk.addLayer({
+        id: "avalanche-heatmap",
+        type: "heatmap",
+        source: "avalanches",
+        layout: { visibility: "none" },
+        paint: {
+          "heatmap-weight": [
+            "interpolate",
+            ["linear"],
+            ["get", "dangerLevel"],
+            0,
+            0.2,
+            5,
+            1,
+          ],
+          "heatmap-intensity": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            5,
+            0.6,
+            12,
+            2,
+          ],
+          "heatmap-color": [
+            "interpolate",
+            ["linear"],
+            ["heatmap-density"],
+            0,
+            "rgba(33,102,172,0)",
+            0.2,
+            "rgba(53,88,114,0.6)",
+            0.4,
+            "rgba(60,170,150,0.8)",
+            0.6,
+            "rgba(255,204,0,0.9)",
+            0.8,
+            "rgba(255,120,0,1)",
+            1,
+            "rgba(200,30,30,1)",
+          ],
+          "heatmap-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            5,
+            14,
+            12,
+            28,
+          ],
+          "heatmap-opacity": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            10,
+            0.9,
+            13,
+            0.4,
+          ],
+        },
+      });
+
+      setSdkReady(true);
+    });
+
+    return () => {
+      mounted = false;
+      lmap.remove();
+      leafletMapRef.current = null;
+      mtLayerRef.current = null;
+      sdkMapRef.current = null;
+      dotLayerRef.current = null;
+      tooltipElRef.current = null;
+    };
+  }, []);
+
+  // Update dots and heatmap source when data or viewMode changes
+  useEffect(() => {
+    const dotLayer = dotLayerRef.current;
+    const lmap = leafletMapRef.current;
+
+    if (sdkReady && sdkMapRef.current) {
+      (sdkMapRef.current.getSource("avalanches") as any)?.setData({
+        type: "FeatureCollection",
+        features: buildFeatures(rawData),
+      });
+    }
+
+    dotLayer?.clearLayers();
+
+    if (viewMode !== "dots" || !dotLayer || !lmap) return;
+
+    buildFeatures(rawData).forEach((f) => {
+      if (f.geometry.type !== "Point") return;
+      const [lng, lat] = f.geometry.coordinates as [number, number];
+      const p = f.properties as {
+        dangerLevel: number;
+        date: string;
+        canton: string;
+        municipality: string;
+        activity: string;
+      };
+
+      const marker = L.circleMarker([lat, lng], {
+        radius: 5,
+        fillColor: "#355872",
+        color: "#ffffff",
+        weight: 0.5,
+        opacity: 1,
+        fillOpacity: 0.75,
+      });
+
+      marker.on("mouseover", () => {
+        const tt = tooltipElRef.current;
+        const map = leafletMapRef.current;
+        const outer = outerRef.current;
+        if (!tt || !map || !outer) return;
+
+        tt.innerHTML = buildPopupHtml(p);
+
+        // Measure at (0,0) while still invisible so the browser can calculate dims
+        tt.style.left = "0px";
+        tt.style.top = "0px";
+
+        const pt = map.latLngToContainerPoint([lat, lng]);
+        const cW = outer.clientWidth;
+        const cH = outer.clientHeight;
+        const tW = tt.offsetWidth;
+        const tH = tt.offsetHeight;
+        const gap = 10; // gap between tooltip and marker
+        const edge = 8; // minimum gap from container border
+
+        // Horizontal: center on marker, clamp so tooltip never touches edges
+        const left = Math.max(edge, Math.min(pt.x - tW / 2, cW - tW - edge));
+
+        // Vertical: prefer above the marker, flip below if too close to top
+        const top =
+          pt.y - tH - gap >= edge
+            ? Math.max(edge, pt.y - tH - gap)
+            : Math.min(pt.y + gap, cH - tH - edge);
+
+        tt.style.left = `${left}px`;
+        tt.style.top = `${top}px`;
+        tt.style.opacity = "0.92";
+      });
+      marker.on("mouseout", () => {
+        if (tooltipElRef.current) tooltipElRef.current.style.opacity = "0";
+      });
+
+      dotLayer.addLayer(marker);
+    });
+  }, [rawData, viewMode, sdkReady]);
+
+  // Toggle heatmap layer visibility
+  useEffect(() => {
+    if (!sdkReady || !sdkMapRef.current) return;
+    sdkMapRef.current.setLayoutProperty(
+      "avalanche-heatmap",
+      "visibility",
+      viewMode === "heatmap" ? "visible" : "none",
+    );
+  }, [viewMode, sdkReady]);
+
+  return (
+    <div ref={outerRef} className="absolute inset-0 w-full h-full">
+      <div
+        ref={mapContainerRef}
+        className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
+      />
+      <div className="absolute top-3 right-3 z-[1001] flex items-center gap-2">
+        <Button
+          size="sm"
+          variant={viewMode === "heatmap" ? "default" : "secondary"}
+          onClick={() =>
+            setViewMode((m) => (m === "dots" ? "heatmap" : "dots"))
+          }
+          className="shadow-md gap-1.5 backdrop-blur-sm border border-black/10 dark:border-white/10"
+          title={
+            viewMode === "heatmap"
+              ? "Switch to dot view"
+              : "Switch to heatmap view"
+          }
+        >
+          <Flame className="size-3.5" />
+        </Button>
+        <FilterTrigger filters={filters} onFiltersChange={onFiltersChange} />
+      </div>
+    </div>
+  );
+}
