@@ -205,7 +205,8 @@ export default function Map({
 
     const lmap = L.map(mapContainerRef.current, {
       center: [46.800663464, 8.222665776],
-      zoom: 7,
+      zoom: 7.5,
+      zoomSnap: 0,
       zoomControl: false,
     });
     leafletMapRef.current = lmap;
