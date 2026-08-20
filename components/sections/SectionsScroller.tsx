@@ -1,7 +1,10 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { LayoutDashboard } from "lucide-react";
 import { sections } from "@/lib/sections";
+import { Button } from "@/components/ui/button";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 import AboutSection from "@/components/sections/AboutSection";
 import ResearchSection from "@/components/sections/ResearchSection";
@@ -90,16 +93,29 @@ export default function SectionsScroller({
   }, []);
 
   return (
-    <div
-      ref={containerRef}
-      className="h-full w-full overflow-y-auto overscroll-y-contain snap-y snap-proximity scroll-smooth"
-    >
-      <AboutSection />
-      <ResearchSection />
-      <DataSourceSection />
-      <DesignChoicesSection />
-      <ReferencesSection />
-      <ContactSection />
-    </div>
+    <>
+      <div
+        ref={containerRef}
+        className="h-full w-full overflow-y-auto overscroll-y-contain snap-y snap-proximity scroll-smooth"
+      >
+        <AboutSection />
+        <ResearchSection />
+        <DataSourceSection />
+        <DesignChoicesSection />
+        <ReferencesSection />
+        <ContactSection />
+      </div>
+      <Button
+        variant="default"
+        size="lg"
+        className="fixed bottom-6 right-6 z-40 rounded-full px-6 h-12 text-base shadow-2xl"
+        asChild
+      >
+        <Link href="/dashboard">
+          <LayoutDashboard className="mr-2 h-4 w-4" />
+          Dashboard
+        </Link>
+      </Button>
+    </>
   );
 }

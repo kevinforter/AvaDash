@@ -2,9 +2,6 @@
 
 import * as React from "react";
 import BlurText from "@/components/BlurText";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 
 export default function ContactSection() {
@@ -100,21 +97,6 @@ export default function ContactSection() {
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Navigation */}
-          <div className="pt-12 pb-4 flex flex-wrap gap-6 justify-center w-full">
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full px-8 h-12 text-base shadow-sm"
-              asChild
-            >
-              <Link href="/dashboard">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Dashboard
-              </Link>
-            </Button>
           </div>
         </div>
       </main>

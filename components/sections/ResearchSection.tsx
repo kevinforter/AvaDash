@@ -2,9 +2,6 @@
 
 import * as React from "react";
 import BlurText from "@/components/BlurText";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import {
   Carousel,
@@ -257,31 +254,6 @@ export default function ResearchSection() {
                 className="object-cover"
               />
             </div>
-          </div>
-
-          <div className="pt-24 pb-12 flex flex-wrap gap-6 justify-center w-full">
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full px-8 h-12 text-base"
-              asChild
-            >
-              <Link href="/about">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                About
-              </Link>
-            </Button>
-            <Button
-              variant="default"
-              size="lg"
-              className="rounded-full px-8 h-12 text-base"
-              asChild
-            >
-              <Link href="/dashboard">
-                Explore Dashboard
-                <ChevronRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
           </div>
         </div>
       </main>

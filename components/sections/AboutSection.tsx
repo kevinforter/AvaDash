@@ -1,9 +1,6 @@
 "use client";
 
 import BlurText from "@/components/BlurText";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { ArrowLeft, ChevronRight } from "lucide-react";
 import AccidentChart from "@/components/about/AccidentChart";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 
@@ -86,31 +83,6 @@ export default function AboutSection() {
             <div className="w-full order-1 md:order-2 overflow-hidden flex flex-col justify-center h-full">
               <AccidentChart />
             </div>
-          </div>
-
-          <div className="pt-4 flex flex-wrap gap-6 justify-center w-full">
-            <Button
-              variant="outline"
-              size="lg"
-              className="rounded-full px-8 h-12 text-base"
-              asChild
-            >
-              <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Welcome
-              </Link>
-            </Button>
-            <Button
-              variant="default"
-              size="lg"
-              className="rounded-full px-8 h-12 text-base"
-              asChild
-            >
-              <Link href="/dashboard">
-                Explore Dashboard
-                <ChevronRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
           </div>
         </div>
       </main>
