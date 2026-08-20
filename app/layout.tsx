@@ -13,6 +13,7 @@ import PageIndicator from "@/components/PageIndicator";
 import PageTransition from "@/components/PageTransition";
 import IntroLoader from "@/components/IntroLoader";
 import CustomCursor from "@/components/CustomCursor";
+import { SectionScrollProvider } from "@/components/sections/SectionScrollContext";
 
 const fontSans = Inter({
   subsets: ["latin"],
@@ -89,22 +90,24 @@ export default function RootLayout({
       >
         <IntroLoader />
         <CustomCursor />
-        <StaggeredMenu
-          position="right"
-          items={menuItems}
-          socialItems={socialItems}
-          displaySocials
-          displayItemNumbering={true}
-          menuButtonColor="#000"
-          openMenuButtonColor="#000"
-          changeMenuColorOnOpen={true}
-          colors={["#3b4856", "#9eadbd"]}
-          logoUrl="/logo.svg"
-          accentColor="#1B5C85"
-          isFixed={true}
-        />
-        <PageIndicator items={menuItems} hiddenPaths={["/dashboard"]} />
-        <PageTransition>{children}</PageTransition>
+        <SectionScrollProvider>
+          <StaggeredMenu
+            position="right"
+            items={menuItems}
+            socialItems={socialItems}
+            displaySocials
+            displayItemNumbering={true}
+            menuButtonColor="#000"
+            openMenuButtonColor="#000"
+            changeMenuColorOnOpen={true}
+            colors={["#3b4856", "#9eadbd"]}
+            logoUrl="/logo.svg"
+            accentColor="#1B5C85"
+            isFixed={true}
+          />
+          <PageIndicator items={menuItems} hiddenPaths={["/dashboard"]} />
+          <PageTransition>{children}</PageTransition>
+        </SectionScrollProvider>
       </body>
     </html>
   );

@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ArrowUp, ArrowDown } from "lucide-react";
+import { isSectionRoute, sections } from "@/lib/sections";
+import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 
 interface PageIndicatorProps {
   items: { link: string; label: string }[];
@@ -19,8 +21,15 @@ export default function PageIndicator({
 
   if (hiddenPaths.some((p) => pathname.startsWith(p))) return null;
 
+  const inGroup = isSectionRoute(pathname);
+  const { activeIndex, scrollToIndex } = useSectionScroll();
+
   let currentIndex = items.findIndex((item) => item.link === pathname);
-  if (currentIndex === -1) {
+  if (inGroup) {
+    // `items` is prefixed with a "Home" entry that sits before the merged
+    // section group, so offset by one to line up with its position there.
+    currentIndex = activeIndex + 1;
+  } else if (currentIndex === -1) {
     currentIndex = 0; // fallback to first page if route not found in array
   }
 
@@ -41,12 +50,27 @@ export default function PageIndicator({
   const totalNum = String(items.length).padStart(2, "0");
 
   const goToPrev = () => {
+    if (inGroup) {
+      if (activeIndex > 0) {
+        scrollToIndex(activeIndex - 1);
+      } else if (currentIndex > 0) {
+        // Already at the first section (About) — step out of the group.
+        router.push(items[currentIndex - 1].link);
+      }
+      return;
+    }
     if (currentIndex > 0) {
       router.push(items[currentIndex - 1].link);
     }
   };
 
   const goToNext = () => {
+    if (inGroup) {
+      if (activeIndex < sections.length - 1) {
+        scrollToIndex(activeIndex + 1);
+      }
+      return;
+    }
     if (currentIndex < items.length - 1) {
       router.push(items[currentIndex + 1].link);
     }
