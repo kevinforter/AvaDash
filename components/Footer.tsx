@@ -250,10 +250,10 @@ export default function Footer() {
             const x = i * cellSize;
             const y = j * cellSize;
 
-            ctx!.fillStyle = "#f8f7f2";
+            ctx!.fillStyle = "#0a0a0a";
             ctx!.fillRect(x - 14, y - 6, 28, 12);
 
-            ctx!.fillStyle = "rgba(26, 26, 26, 0.6)";
+            ctx!.fillStyle = "rgba(245, 245, 245, 0.7)";
             ctx!.fillText(elevation + "", x, y);
             placed++;
             break;
@@ -305,10 +305,10 @@ export default function Footer() {
     }
 
     function render() {
-      ctx!.fillStyle = "#f8f7f2";
+      ctx!.fillStyle = "#0a0a0a";
       ctx!.fillRect(0, 0, width, height);
 
-      ctx!.fillStyle = "rgba(26, 26, 26, 0.05)";
+      ctx!.fillStyle = "rgba(245, 245, 245, 0.05)";
       for (let i = 0; i < width; i += 100) {
         for (let j = 0; j < height; j += 100) {
           ctx!.beginPath();
@@ -322,10 +322,10 @@ export default function Footer() {
 
         if (l % 4 === 0) {
           ctx!.lineWidth = 0.8;
-          ctx!.strokeStyle = "rgba(26, 26, 26, 0.35)";
+          ctx!.strokeStyle = "rgba(245, 245, 245, 0.35)";
         } else {
           ctx!.lineWidth = 0.4;
-          ctx!.strokeStyle = "rgba(26, 26, 26, 0.12)";
+          ctx!.strokeStyle = "rgba(245, 245, 245, 0.12)";
         }
 
         drawContour(threshold);
@@ -378,7 +378,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="relative w-full border-t border-border bg-background text-foreground overflow-hidden">
+    <footer className="dark relative w-full border-t border-border bg-background text-foreground overflow-hidden">
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full z-0" />
       <div className="relative z-10 w-full p-8 md:p-10 flex flex-col gap-16 pointer-events-none">
         <div className="flex flex-col md:flex-row justify-between items-start gap-8 w-full">
