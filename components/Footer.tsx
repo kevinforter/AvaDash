@@ -116,8 +116,7 @@ export default function Footer() {
     const DETAIL_SCALE = 0.008;
     const INTERACTION_RADIUS = 160;
     const INTERACTION_STRENGTH = 0.35;
-    const BREATHING_SPEED = 0.002;
-    const BREATHING_AMP = 0.03;
+    const DRIFT_SPEED = 0.00125;
     const BASE_LAT = 46.57;
     const BASE_LNG = 7.91;
 
@@ -265,7 +264,7 @@ export default function Footer() {
     }
 
     function update() {
-      time += BREATHING_SPEED;
+      time += DRIFT_SPEED;
 
       for (let i = 0; i < cols; i++) {
         for (let j = 0; j < rows; j++) {
@@ -276,17 +275,17 @@ export default function Footer() {
           h +=
             (1 -
               Math.abs(
-                simplex.noise2D(x * MOUNTAIN_SCALE, y * MOUNTAIN_SCALE),
+                simplex.noise2D(x * MOUNTAIN_SCALE + time, y * MOUNTAIN_SCALE),
               )) *
             0.7;
           h +=
             (1 -
-              Math.abs(simplex.noise2D(x * DETAIL_SCALE, y * DETAIL_SCALE))) *
+              Math.abs(
+                simplex.noise2D(x * DETAIL_SCALE, y * DETAIL_SCALE - time),
+              )) *
             0.3;
 
           h = Math.pow(h, 1.8);
-
-          h += simplex.noise2D(x * 0.005 + time, y * 0.005) * BREATHING_AMP;
 
           if (mouse.active) {
             const dx = x - mouse.x;
@@ -332,17 +331,6 @@ export default function Footer() {
 
         drawContour(threshold);
         drawContourLabels(threshold, l);
-      }
-
-      if (mouse.active) {
-        ctx!.strokeStyle = "rgba(26, 26, 26, 0.15)";
-        ctx!.lineWidth = 1;
-        ctx!.beginPath();
-        ctx!.moveTo(mouse.x - 12, mouse.y);
-        ctx!.lineTo(mouse.x + 12, mouse.y);
-        ctx!.moveTo(mouse.x, mouse.y - 12);
-        ctx!.lineTo(mouse.x, mouse.y + 12);
-        ctx!.stroke();
       }
     }
 
