@@ -239,11 +239,12 @@ export default function Footer() {
       ctx!.textBaseline = "middle";
 
       const step = 12;
+      const margin = 1;
       let placed = 0;
       const maxLabels = width > 800 ? 3 : 1;
 
-      for (let i = step; i < cols - step && placed < maxLabels; i += step) {
-        for (let j = step; j < rows - step && placed < maxLabels; j += step) {
+      for (let i = margin; i < cols - margin && placed < maxLabels; i += step) {
+        for (let j = margin; j < rows - margin; j++) {
           const val = grid[i][j];
           if (Math.abs(val - threshold) < 0.03) {
             const x = i * cellSize;
@@ -255,8 +256,6 @@ export default function Footer() {
             ctx!.fillStyle = "rgba(26, 26, 26, 0.6)";
             ctx!.fillText(elevation + "", x, y);
             placed++;
-
-            i += step * 2;
             break;
           }
         }
