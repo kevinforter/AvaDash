@@ -12,6 +12,7 @@ import DataSourceSection from "@/components/sections/DataSourceSection";
 import DesignChoicesSection from "@/components/sections/DesignChoicesSection";
 import ReferencesSection from "@/components/sections/ReferencesSection";
 import ContactSection from "@/components/sections/ContactSection";
+import Footer from "@/components/Footer";
 
 interface SectionsScrollerProps {
   initialSection: string;
@@ -104,6 +105,7 @@ export default function SectionsScroller({
         <DesignChoicesSection />
         <ReferencesSection />
         <ContactSection />
+        <Footer />
       </div>
       <Button
         variant="default"
