@@ -23,6 +23,8 @@ import {
   useMotionValue as motionValue,
 } from "motion/react";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
+import DispatchMeta from "@/components/sections/DispatchMeta";
+import SectionEyebrow from "@/components/sections/SectionEyebrow";
 
 const referencesData = [
   {
@@ -196,15 +198,16 @@ export default function ReferencesSection() {
         </DialogContent>
       </Dialog>
       <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8 text-center min-h-screen w-full min-w-0">
-        <div className="flex flex-col items-center max-w-5xl py-12 w-full min-w-0">
-          {/* Header */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4">
+        <div className="flex flex-col items-center max-w-4xl py-12 w-full min-w-0">
+          {/* Masthead */}
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4 w-full">
+            <DispatchMeta edition="Vol. I / No. 05" section="References" />
             <BlurText
               text="Findings in data."
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-6xl font-extrabold tracking-tight sm:text-8xl text-center"
+              className="text-6xl font-extrabold uppercase tracking-tight sm:text-8xl text-center font-playfair-display"
             />
             <div className="flex flex-row justify-center items-center pt-4">
               <BlurText
@@ -225,17 +228,12 @@ export default function ReferencesSection() {
           <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8 min-w-0">
             {/* Section 1: Inconsistencies */}
             <div className="flex flex-col space-y-6 w-full min-w-0">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  01
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="01" label="Data Inconsistencies" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Data inconsistencies
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
-                <p>
+                <p className="first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                   What is certainly interesting is that the data is very
                   inconsistent. The avalanche danger levels have only been
                   recorded since 2004. One might think that there were no
@@ -258,20 +256,20 @@ export default function ReferencesSection() {
                   the hazard levels.
                 </p>
 
-                <div className="mt-8 rounded-xl border bg-card/50 overflow-hidden shadow-sm">
+                <div className="mt-8 border border-foreground/20 overflow-hidden">
                   <Table className="text-left w-full">
-                    <TableHeader className="bg-muted/50">
-                      <TableRow>
-                        <TableHead className="font-semibold text-foreground text-lg py-4 px-6">
+                    <TableHeader className="bg-foreground/[0.03]">
+                      <TableRow className="border-foreground/20 hover:bg-transparent">
+                        <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-4 px-6">
                           Period
                         </TableHead>
-                        <TableHead className="font-semibold text-foreground text-lg py-4 px-6 text-right">
+                        <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-4 px-6 text-right">
                           Total Fatal Accidents
                         </TableHead>
-                        <TableHead className="font-semibold text-foreground text-lg py-4 px-6 text-right">
+                        <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-4 px-6 text-right">
                           Missing Danger Level
                         </TableHead>
-                        <TableHead className="font-semibold text-foreground text-lg py-4 px-6 text-right">
+                        <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-4 px-6 text-right">
                           % Missing
                         </TableHead>
                       </TableRow>
@@ -287,7 +285,7 @@ export default function ReferencesSection() {
                         <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right">
                           861
                         </TableCell>
-                        <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right text-destructive font-medium">
+                        <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right text-[#1B5C85] font-medium">
                           100%
                         </TableCell>
                       </TableRow>
@@ -301,7 +299,7 @@ export default function ReferencesSection() {
                         <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right">
                           183
                         </TableCell>
-                        <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right text-destructive font-medium">
+                        <TableCell className="text-muted-foreground py-4 px-6 text-lg align-top text-right text-[#1B5C85] font-medium">
                           100%
                         </TableCell>
                       </TableRow>
@@ -333,26 +331,26 @@ export default function ReferencesSection() {
                     </code>
                     ) where danger levels would normally be documented:
                   </p>
-                  <div className="rounded-xl border bg-card/50 overflow-x-auto shadow-sm">
+                  <div className="border border-foreground/20 overflow-x-auto">
                     <Table className="text-left w-full whitespace-nowrap min-w-max">
-                      <TableHeader className="bg-muted/50">
-                        <TableRow>
-                          <TableHead className="font-semibold text-foreground py-3 px-4">
+                      <TableHeader className="bg-foreground/[0.03]">
+                        <TableRow className="border-foreground/20 hover:bg-transparent">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-3 px-4">
                             Date
                           </TableHead>
-                          <TableHead className="font-semibold text-foreground py-3 px-4">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-3 px-4">
                             Canton
                           </TableHead>
-                          <TableHead className="font-semibold text-foreground py-3 px-4">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-3 px-4">
                             Municipality
                           </TableHead>
-                          <TableHead className="font-semibold text-destructive py-3 px-4">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-[#1B5C85] py-3 px-4">
                             Danger Level 1
                           </TableHead>
-                          <TableHead className="font-semibold text-destructive py-3 px-4">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-[#1B5C85] py-3 px-4">
                             Danger Level 2
                           </TableHead>
-                          <TableHead className="font-semibold text-foreground py-3 px-4">
+                          <TableHead className="font-mono uppercase tracking-widest text-xs text-foreground py-3 px-4">
                             Activity
                           </TableHead>
                         </TableRow>
@@ -368,10 +366,10 @@ export default function ReferencesSection() {
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
                             Därstetten
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
@@ -388,10 +386,10 @@ export default function ReferencesSection() {
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
                             Isenthal / Beckenried
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
@@ -408,10 +406,10 @@ export default function ReferencesSection() {
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
                             Spiringen
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
@@ -428,10 +426,10 @@ export default function ReferencesSection() {
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
                             Grindelwald
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
@@ -448,10 +446,10 @@ export default function ReferencesSection() {
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
                             Bagnes
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
-                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-destructive/70">
+                          <TableCell className="text-muted-foreground py-3 px-4 italic text-sm text-[#1B5C85]/70">
                             NULL
                           </TableCell>
                           <TableCell className="text-muted-foreground py-3 px-4 font-mono text-sm">
@@ -467,13 +465,8 @@ export default function ReferencesSection() {
 
             {/* Section 2: Visualization Points */}
             <div className="flex flex-col space-y-6 w-full min-w-0">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  02
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="02" label="Potential Visualizations" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Potential visualizations
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
@@ -486,7 +479,7 @@ export default function ReferencesSection() {
                   <ul className="list-none space-y-8">
                     <li className="flex flex-col gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-primary/60"></div>
+                        <div className="h-2 w-2 bg-[#1B5C85]"></div>
                         <strong className="text-foreground text-xl">
                           Temporal trends
                         </strong>
@@ -501,7 +494,7 @@ export default function ReferencesSection() {
 
                     <li className="flex flex-col gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-primary/60"></div>
+                        <div className="h-2 w-2 bg-[#1B5C85]"></div>
                         <strong className="text-foreground text-xl">
                           Geographical patterns
                         </strong>
@@ -517,7 +510,7 @@ export default function ReferencesSection() {
 
                     <li className="flex flex-col gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-primary/60"></div>
+                        <div className="h-2 w-2 bg-[#1B5C85]"></div>
                         <strong className="text-foreground text-xl">
                           Elevation and aspect
                         </strong>
@@ -534,7 +527,7 @@ export default function ReferencesSection() {
 
                     <li className="flex flex-col gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-primary/60"></div>
+                        <div className="h-2 w-2 bg-[#1B5C85]"></div>
                         <strong className="text-foreground text-xl">
                           Activity types
                         </strong>
@@ -551,7 +544,7 @@ export default function ReferencesSection() {
 
                     <li className="flex flex-col gap-2">
                       <div className="flex items-center gap-3">
-                        <div className="h-2 w-2 rounded-full bg-primary/60"></div>
+                        <div className="h-2 w-2 bg-[#1B5C85]"></div>
                         <strong className="text-foreground text-xl">
                           Severity indicators
                         </strong>
@@ -572,13 +565,8 @@ export default function ReferencesSection() {
 
             {/* Section 3: References of SLF */}
             <div className="flex flex-col space-y-6 w-full min-w-0">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  03
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="03" label="References of SLF" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 References of SLF
               </h2>
               <div className="w-full">
@@ -592,25 +580,23 @@ export default function ReferencesSection() {
                   trigger avalanches.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
-                  {referencesData.map((item) => (
+                  {referencesData.map((item, i) => (
                     <div
                       key={item.id}
                       onClick={() => setActive(item)}
                       onMouseEnter={() => setIsHoveringImage(true)}
                       onMouseLeave={() => setIsHoveringImage(false)}
-                      className="cursor-pointer rounded-xl bg-card transition-all overflow-hidden flex flex-col items-center justify-between border shadow-sm p-6 w-full h-[400px] hover:shadow-md"
+                      className="cursor-pointer bg-card transition-all overflow-hidden flex flex-col items-center justify-between p-1 w-full h-[400px]"
                     >
-                      <div className="w-full flex-1 flex flex-col items-center justify-center overflow-hidden">
+                      <div className="w-full flex-1 flex flex-col items-center justify-center overflow-hidden p-4">
                         <img
                           src={item.src}
                           alt={item.alt}
-                          className="w-[90%] h-[90%] object-contain rounded-lg"
+                          className="w-[90%] h-[90%] object-contain contrast-125"
                         />
                       </div>
-                      <div className="w-full mt-4">
-                        <h3 className="text-sm text-foreground font-medium text-center">
-                          {item.title}
-                        </h3>
+                      <div className="w-full px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        Fig. 5.{i + 1} &mdash; {item.title}
                       </div>
                     </div>
                   ))}

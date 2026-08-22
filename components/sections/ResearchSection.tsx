@@ -13,6 +13,8 @@ import {
 } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
+import DispatchMeta from "@/components/sections/DispatchMeta";
+import SectionEyebrow from "@/components/sections/SectionEyebrow";
 
 export default function ResearchSection() {
   const { registerSection } = useSectionScroll();
@@ -69,15 +71,16 @@ export default function ResearchSection() {
       className="flex min-h-screen w-full snap-start bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-6xl space-y-16 py-12 w-full">
-          {/* Header */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-16 pt-8 px-4">
+        <div className="flex flex-col items-center max-w-4xl space-y-16 py-12 w-full">
+          {/* Masthead */}
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-16 pt-8 px-4 w-full">
+            <DispatchMeta edition="Vol. I / No. 02" section="Research" />
             <BlurText
               text="The Process."
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-6xl font-extrabold tracking-tight sm:text-8xl"
+              className="text-6xl font-extrabold uppercase tracking-tight sm:text-8xl font-playfair-display"
             />
             <div className="flex flex-row justify-center items-center pt-4">
               <BlurText
@@ -98,17 +101,12 @@ export default function ResearchSection() {
           {/* Section 1: The Beginning */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-24">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  01
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="01" label="The Beginning" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 The Beginning
               </h2>
               <div className="text-muted-foreground leading-relaxed text-lg space-y-4">
-                <p>
+                <p className="first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                   As a keen winter sports enthusiast, Kevin is not only
                   interested in skiing but also in the statistics of winter
                   sports. He is particularly fond of off-piste skiing and the
@@ -127,13 +125,18 @@ export default function ResearchSection() {
                 </p>
               </div>
             </div>
-            <div className="relative h-[400px] md:h-[500px] w-full rounded-3xl overflow-hidden border border-muted/50 shadow-2xl order-1 md:order-2">
-              <Image
-                src="/sketch_dashboard_3.jpg"
-                alt="Early Sketch of the Dashboard"
-                fill
-                className="object-cover"
-              />
+            <div className="w-full order-1 md:order-2 p-1">
+              <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
+                <Image
+                  src="/sketch_dashboard_3.jpg"
+                  alt="Early Sketch of the Dashboard"
+                  fill
+                  className="object-cover contrast-125"
+                />
+              </div>
+              <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Fig. 2.1 &mdash; First sketch of the dashboard
+              </div>
             </div>
           </div>
 
@@ -154,20 +157,23 @@ export default function ResearchSection() {
               >
                 <CarouselContent>
                   <CarouselItem>
-                    <div className="relative h-[400px] md:h-[500px] w-full flex flex-col items-center justify-center">
-                      <div className="relative w-full h-full rounded-3xl overflow-hidden border">
+                    <div className="w-full p-1">
+                      <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
                         <Image
                           src="/sketch_dashboard_4.jpg"
                           alt="Refined Sketch of the Dashboard"
                           fill
-                          className="object-contain bg-background/50"
+                          className="object-contain bg-background/50 contrast-125"
                         />
+                      </div>
+                      <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        Fig. 2.2 &mdash; Refined sketch of the dashboard
                       </div>
                     </div>
                   </CarouselItem>
                   <CarouselItem>
-                    <div className="relative h-[400px] md:h-[500px] w-full flex flex-col items-center justify-center">
-                      <div className="relative w-full h-full rounded-3xl overflow-hidden border">
+                    <div className="w-full p-1">
+                      <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
                         <Image
                           src="/giphy.gif"
                           alt="Giphy animation"
@@ -176,24 +182,24 @@ export default function ResearchSection() {
                           unoptimized
                         />
                       </div>
+                      <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                        Fig. 2.3 &mdash; Early prototype in motion
+                      </div>
                     </div>
                   </CarouselItem>
                 </CarouselContent>
-                <CarouselPrevious className="left-4" />
-                <CarouselNext className="right-4" />
+                <div className="flex items-center justify-center gap-6 py-2 mt-2">
+                  <CarouselPrevious className="static translate-y-0 rounded-none border-foreground/30 shrink-0" />
+                  <span className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                    Slide {current} of {count}
+                  </span>
+                  <CarouselNext className="static translate-y-0 rounded-none border-foreground/30 shrink-0" />
+                </div>
               </Carousel>
-              <div className="py-2 text-center text-sm text-muted-foreground mt-2">
-                Slide {current} of {count}
-              </div>
             </div>
             <div className="flex flex-col space-y-6 order-2">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  02
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">The Review</h2>
+              <SectionEyebrow index="02" label="The Review" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">The Review</h2>
               <div className="text-muted-foreground leading-relaxed text-lg space-y-4">
                 <p>
                   However, we quickly realized that our sketch was very rough.
@@ -218,13 +224,8 @@ export default function ResearchSection() {
           {/* Section 3: The Design */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-32">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  03
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">The Design</h2>
+              <SectionEyebrow index="03" label="The Design" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">The Design</h2>
               <div className="text-muted-foreground leading-relaxed text-lg space-y-4">
                 <p>
                   When we were reasonably satisfied with our sketch, we sent it
@@ -246,13 +247,18 @@ export default function ResearchSection() {
                 </p>
               </div>
             </div>
-            <div className="relative w-full aspect-4/3 md:aspect-3/2 rounded-3xl overflow-hidden shadow-2xl order-1 md:order-2">
-              <Image
-                src="/mockup_dashboard.png"
-                alt="Mockup Dashboard"
-                fill
-                className="object-cover"
-              />
+            <div className="w-full order-1 md:order-2 p-1">
+              <div className="relative w-full aspect-4/3 md:aspect-3/2 overflow-hidden">
+                <Image
+                  src="/mockup_dashboard.png"
+                  alt="Mockup Dashboard"
+                  fill
+                  className="object-cover contrast-125"
+                />
+              </div>
+              <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Fig. 2.4 &mdash; Figma mockup of the final dashboard
+              </div>
             </div>
           </div>
         </div>

@@ -4,6 +4,8 @@ import * as React from "react";
 import BlurText from "@/components/BlurText";
 import Image from "next/image";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
+import DispatchMeta from "@/components/sections/DispatchMeta";
+import SectionEyebrow from "@/components/sections/SectionEyebrow";
 
 export default function DesignChoicesSection() {
   const { registerSection } = useSectionScroll();
@@ -15,15 +17,16 @@ export default function DesignChoicesSection() {
       className="flex min-h-screen w-full snap-start bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-5xl py-12 w-full">
-          {/* Header */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4">
+        <div className="flex flex-col items-center max-w-4xl py-12 w-full">
+          {/* Masthead */}
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4 w-full">
+            <DispatchMeta edition="Vol. I / No. 04" section="Design Choices" />
             <BlurText
               text="Design Choices."
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-6xl font-extrabold tracking-tight sm:text-8xl text-center"
+              className="text-6xl font-extrabold uppercase tracking-tight sm:text-8xl text-center font-playfair-display"
             />
             <div className="flex flex-row justify-center items-center pt-4">
               <BlurText
@@ -44,17 +47,12 @@ export default function DesignChoicesSection() {
           <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8">
             {/* Section 1 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  01
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="01" label="Foundations of Visual Design" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Foundations of visual design
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
-                <p>
+                <p className="first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                   Our visualization demonstrates a clean, intuitive layout with
                   clear distinctions between different data sections. The map,
                   charts, and metrics are organized to prioritize usability. The
@@ -71,13 +69,11 @@ export default function DesignChoicesSection() {
 
             {/* Section 2 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  02
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow
+                index="02"
+                label="Fundamental Principles (Tufte)"
+              />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Fundamental principles of analytical design (Tufte)
               </h2>
               <div className="flex flex-col xl:flex-row gap-12 items-start max-w-full">
@@ -95,24 +91,34 @@ export default function DesignChoicesSection() {
                     decision-making.
                   </p>
                 </div>
-                <div className="w-full xl:w-[600px] flex flex-row gap-6 shrink-0">
-                  <div className="relative w-1/2 aspect-4/5 overflow-hidden rounded-3xl shadow-lg">
-                    <Image
-                      src="/Edward_Tufte.jpg"
-                      alt="Edward Tufte"
-                      fill
-                      sizes="(max-width: 1280px) 50vw, 300px"
-                      className="object-cover"
-                    />
+                <div className="w-full xl:w-[420px] flex flex-row gap-6 shrink-0">
+                  <div className="w-1/2 p-1">
+                    <div className="relative aspect-4/5 overflow-hidden">
+                      <Image
+                        src="/Edward_Tufte.jpg"
+                        alt="Edward Tufte"
+                        fill
+                        sizes="(max-width: 1280px) 50vw, 300px"
+                        className="object-cover contrast-125"
+                      />
+                    </div>
+                    <div className="px-2 py-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                      Fig. 4.1 &mdash; E. Tufte
+                    </div>
                   </div>
-                  <div className="relative w-1/2 aspect-4/5 overflow-hidden rounded-3xl shadow-lg mt-12">
-                    <Image
-                      src="/Beautiful_Evidence.jpg"
-                      alt="Beautiful Evidence"
-                      fill
-                      sizes="(max-width: 1280px) 50vw, 300px"
-                      className="object-cover"
-                    />
+                  <div className="w-1/2 p-1 mt-12">
+                    <div className="relative aspect-4/5 overflow-hidden">
+                      <Image
+                        src="/Beautiful_Evidence.jpg"
+                        alt="Beautiful Evidence"
+                        fill
+                        sizes="(max-width: 1280px) 50vw, 300px"
+                        className="object-cover contrast-125"
+                      />
+                    </div>
+                    <div className="px-2 py-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                      Fig. 4.2 &mdash; Beautiful Evidence
+                    </div>
                   </div>
                 </div>
               </div>
@@ -120,13 +126,8 @@ export default function DesignChoicesSection() {
 
             {/* Section 3 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  03
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="03" label="Data-Ink Ratio (Tufte)" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Data-Ink ratio (Tufte)
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
@@ -146,13 +147,8 @@ export default function DesignChoicesSection() {
 
             {/* Section 4 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  04
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="04" label="Human Perception" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Human perception
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
@@ -173,40 +169,35 @@ export default function DesignChoicesSection() {
 
             {/* Section 5 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  05
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="05" label="Tasks in Data Visualization" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Tasks in data visualization
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
                 <p>Our visualization supports several critical tasks:</p>
-                <ul className="list-disc pl-6 space-y-3">
-                  <li>
+                <ul className="list-none pl-0 space-y-3 border-l-2 border-foreground/15">
+                  <li className="pl-4">
                     <strong className="text-foreground font-medium">
                       Overview:
                     </strong>{" "}
                     Users can quickly identify the geographic distribution and
                     severity of accidents across Switzerland.
                   </li>
-                  <li>
+                  <li className="pl-4">
                     <strong className="text-foreground font-medium">
                       Comparison:
                     </strong>{" "}
                     Charts and maps allow users to compare activity types,
                     danger levels, and regions.
                   </li>
-                  <li>
+                  <li className="pl-4">
                     <strong className="text-foreground font-medium">
                       Trend identification:
                     </strong>{" "}
                     The timeline chart highlights historical trends and
                     anomalies, such as peaks in accidents.
                   </li>
-                  <li>
+                  <li className="pl-4">
                     <strong className="text-foreground font-medium">
                       Detail exploration:
                     </strong>{" "}
@@ -220,13 +211,8 @@ export default function DesignChoicesSection() {
 
             {/* Section 6 */}
             <div className="flex flex-col space-y-6">
-              <div className="flex items-center gap-4 mb-2">
-                <span className="text-5xl font-playfair-display italic text-muted-foreground/40">
-                  06
-                </span>
-                <div className="h-px w-12 bg-border"></div>
-              </div>
-              <h2 className="text-4xl font-bold tracking-tight">
+              <SectionEyebrow index="06" label="Interaction Concept" />
+              <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Interaction concept
               </h2>
               <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
