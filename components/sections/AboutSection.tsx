@@ -80,9 +80,6 @@ export default function AboutSection() {
                 <div className="h-[400px]">
                   <AccidentChart />
                 </div>
-                <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Fig. 1 &mdash; Cumulative accidents, 1936&ndash;present
-                </div>
               </div>
             </div>
           </div>

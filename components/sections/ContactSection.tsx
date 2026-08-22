@@ -45,10 +45,10 @@ export default function ContactSection() {
           {/* Profiles Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 w-full max-w-4xl px-4">
             {/* Kevin */}
-            <div className="flex flex-col items-center space-y-4 p-6 border border-foreground/20">
-              <div className="w-40 h-40 overflow-hidden relative bg-white">
+            <div className="flex flex-col items-center space-y-4 p-6">
+              <div className="w-full aspect-square overflow-hidden relative bg-black">
                 <img
-                  src="/Kevin.png"
+                  src="/Kevin_1.png"
                   alt="Kevin Forter"
                   className="w-full h-full object-cover contrast-125"
                 />
@@ -73,10 +73,10 @@ export default function ContactSection() {
             </div>
 
             {/* Fabrice */}
-            <div className="flex flex-col items-center space-y-4 p-6 border border-foreground/20">
-              <div className="w-40 h-40 overflow-hidden relative bg-white">
+            <div className="flex flex-col items-center space-y-4 p-6">
+              <div className="w-full aspect-square overflow-hidden relative bg-white">
                 <img
-                  src="/Fabrice.png"
+                  src="/Febrice_1.jpeg"
                   alt="Fabrice von Jüchen"
                   className="w-full h-full object-cover contrast-125"
                 />
