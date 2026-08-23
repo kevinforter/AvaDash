@@ -5,6 +5,7 @@ export interface SectionMeta {
 }
 
 export const sections: SectionMeta[] = [
+  { id: "home", path: "/", label: "Home" },
   { id: "about", path: "/about", label: "About" },
   { id: "research", path: "/research", label: "Research" },
   { id: "data-source", path: "/data-source", label: "Data Source" },

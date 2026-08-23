@@ -6,6 +6,7 @@ import { LayoutDashboard } from "lucide-react";
 import { sections } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
+import HomeSection from "@/components/sections/HomeSection";
 import AboutSection from "@/components/sections/AboutSection";
 import ResearchSection from "@/components/sections/ResearchSection";
 import DataSourceSection from "@/components/sections/DataSourceSection";
@@ -97,8 +98,9 @@ export default function SectionsScroller({
     <>
       <div
         ref={containerRef}
-        className="h-full w-full overflow-y-auto overscroll-y-contain snap-y snap-proximity scroll-smooth"
+        className="h-full w-full overflow-y-auto overscroll-y-contain scroll-smooth"
       >
+        <HomeSection />
         <AboutSection />
         <ResearchSection />
         <DataSourceSection />

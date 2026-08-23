@@ -68,7 +68,7 @@ export default function ResearchSection() {
     <section
       id="research"
       ref={setSectionRef}
-      className="flex min-h-screen w-full snap-start bg-background relative"
+      className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">
@@ -189,11 +189,17 @@ export default function ResearchSection() {
                   </CarouselItem>
                 </CarouselContent>
                 <div className="flex items-center justify-center gap-6 py-2 mt-2">
-                  <CarouselPrevious className="static translate-y-0 rounded-none border-foreground/30 shrink-0" />
+                  <CarouselPrevious
+                    variant="ghost"
+                    className="static translate-y-0 rounded-none shrink-0"
+                  />
                   <span className="text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                     Slide {current} of {count}
                   </span>
-                  <CarouselNext className="static translate-y-0 rounded-none border-foreground/30 shrink-0" />
+                  <CarouselNext
+                    variant="ghost"
+                    className="static translate-y-0 rounded-none shrink-0"
+                  />
                 </div>
               </Carousel>
             </div>

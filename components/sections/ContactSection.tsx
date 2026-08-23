@@ -12,7 +12,7 @@ export default function ContactSection() {
     <section
       id="contact"
       ref={(el) => registerSection("contact", el)}
-      className="flex min-h-screen w-full snap-start bg-background relative"
+      className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-center p-4 text-center min-h-screen w-full">
         <div className="flex flex-col items-center max-w-4xl py-2 w-full">

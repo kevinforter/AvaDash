@@ -163,7 +163,7 @@ export default function ReferencesSection() {
     <section
       id="references"
       ref={setSectionRef}
-      className="flex min-h-screen w-full snap-start bg-background relative overflow-x-hidden"
+      className="flex min-h-screen w-full bg-background relative overflow-x-hidden"
     >
       <Dialog
         open={active !== null && typeof active === "object"}

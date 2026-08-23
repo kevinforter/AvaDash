@@ -15,7 +15,7 @@ export default function DataSourceSection() {
     <section
       id="data-source"
       ref={(el) => registerSection("data-source", el)}
-      className="flex min-h-screen w-full snap-start bg-background relative"
+      className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
         <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">

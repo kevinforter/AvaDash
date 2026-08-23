@@ -26,9 +26,8 @@ export default function PageIndicator({
 
   let currentIndex = items.findIndex((item) => item.link === pathname);
   if (inGroup) {
-    // `items` is prefixed with a "Home" entry that sits before the merged
-    // section group, so offset by one to line up with its position there.
-    currentIndex = activeIndex + 1;
+    // `items` and `sections` are both ordered Home-first, so they line up 1:1.
+    currentIndex = activeIndex;
   } else if (currentIndex === -1) {
     currentIndex = 0; // fallback to first page if route not found in array
   }
@@ -53,9 +52,6 @@ export default function PageIndicator({
     if (inGroup) {
       if (activeIndex > 0) {
         scrollToIndex(activeIndex - 1);
-      } else if (currentIndex > 0) {
-        // Already at the first section (About) — step out of the group.
-        router.push(items[currentIndex - 1].link);
       }
       return;
     }

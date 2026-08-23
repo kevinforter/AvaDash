@@ -13,7 +13,7 @@ export default function AboutSection() {
     <section
       id="about"
       ref={(el) => registerSection("about", el)}
-      className="flex min-h-screen w-full snap-start bg-background relative"
+      className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-screen w-full">
         <div className="flex flex-col items-center max-w-6xl space-y-8 w-full max-h-full">
