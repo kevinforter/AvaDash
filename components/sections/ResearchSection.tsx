@@ -71,7 +71,7 @@ export default function ResearchSection() {
       className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">
+        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-6xl space-y-10 py-8 w-full">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-6 max-w-4xl pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 02" section="Research" />
@@ -126,7 +126,7 @@ export default function ResearchSection() {
               </div>
             </div>
             <div className="w-full order-1 md:order-2 p-1">
-              <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
+              <div className="relative w-full aspect-4/3 md:aspect-3/2 overflow-hidden">
                 <Image
                   src="/sketch_dashboard_3.jpg"
                   alt="Early Sketch of the Dashboard"
@@ -158,7 +158,7 @@ export default function ResearchSection() {
                 <CarouselContent>
                   <CarouselItem>
                     <div className="w-full p-1">
-                      <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
+                      <div className="relative w-full aspect-4/3 md:aspect-3/2 overflow-hidden">
                         <Image
                           src="/sketch_dashboard_4.jpg"
                           alt="Refined Sketch of the Dashboard"
@@ -173,7 +173,7 @@ export default function ResearchSection() {
                   </CarouselItem>
                   <CarouselItem>
                     <div className="w-full p-1">
-                      <div className="relative h-[400px] md:h-[500px] w-full overflow-hidden">
+                      <div className="relative w-full aspect-4/3 md:aspect-3/2 overflow-hidden">
                         <Image
                           src="/giphy.gif"
                           alt="Giphy animation"

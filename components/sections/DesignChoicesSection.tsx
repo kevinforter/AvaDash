@@ -17,7 +17,7 @@ export default function DesignChoicesSection() {
       className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl py-8 w-full">
+        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-6xl py-8 w-full">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-6 max-w-4xl mb-10 pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 04" section="Design Choices" />
@@ -51,7 +51,7 @@ export default function DesignChoicesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Foundations of visual design
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p className="first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                   Our visualization demonstrates a clean, intuitive layout with
                   clear distinctions between different data sections. The map,
@@ -77,7 +77,7 @@ export default function DesignChoicesSection() {
                 Fundamental principles of analytical design (Tufte)
               </h2>
               <div className="flex flex-col xl:flex-row gap-12 items-start max-w-full">
-                <div className="text-muted-foreground leading-relaxed text-xl space-y-4 flex-1 max-w-4xl">
+                <div className="text-muted-foreground leading-relaxed text-xl space-y-4 flex-1">
                   <p>
                     Our visualization adheres to Edward Tufte’s principles by
                     maximizing information density while avoiding unnecessary
@@ -91,14 +91,14 @@ export default function DesignChoicesSection() {
                     decision-making.
                   </p>
                 </div>
-                <div className="w-full xl:w-[420px] flex flex-row gap-6 shrink-0">
+                <div className="w-full xl:w-2/5 xl:min-w-[360px] flex flex-row gap-6 shrink-0">
                   <div className="w-1/2 p-1">
                     <div className="relative aspect-4/5 overflow-hidden">
                       <Image
                         src="/Edward_Tufte.jpg"
                         alt="Edward Tufte"
                         fill
-                        sizes="(max-width: 1280px) 50vw, 300px"
+                        sizes="(max-width: 1280px) 50vw, 25vw"
                         className="object-cover contrast-125"
                       />
                     </div>
@@ -112,7 +112,7 @@ export default function DesignChoicesSection() {
                         src="/Beautiful_Evidence.jpg"
                         alt="Beautiful Evidence"
                         fill
-                        sizes="(max-width: 1280px) 50vw, 300px"
+                        sizes="(max-width: 1280px) 50vw, 25vw"
                         className="object-cover contrast-125"
                       />
                     </div>
@@ -130,7 +130,7 @@ export default function DesignChoicesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Data-Ink ratio (Tufte)
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p>
                   Our visualization optimizes the data-ink ratio by prioritizing
                   essential data over non-informative elements. Non-essential
@@ -151,7 +151,7 @@ export default function DesignChoicesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Human perception
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p>
                   Our visualization leverages Gestalt principles to enhance
                   comprehension. For instance, proximity and similarity group
@@ -173,7 +173,7 @@ export default function DesignChoicesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Tasks in data visualization
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p>Our visualization supports several critical tasks:</p>
                 <ul className="list-none pl-0 space-y-3 border-l-2 border-foreground/15">
                   <li className="pl-4">
@@ -215,7 +215,7 @@ export default function DesignChoicesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Interaction concept
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p>
                   The interactivity in our visualization, particularly the
                   brushing and linking, significantly enhances the user

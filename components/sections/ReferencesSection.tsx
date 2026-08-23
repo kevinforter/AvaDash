@@ -198,7 +198,7 @@ export default function ReferencesSection() {
         </DialogContent>
       </Dialog>
       <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8 text-center min-h-screen w-full min-w-0">
-        <div className="flex flex-col items-center max-w-4xl py-8 w-full min-w-0">
+        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-6xl py-8 w-full min-w-0">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-6 max-w-4xl mb-10 pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 05" section="References" />
@@ -232,7 +232,7 @@ export default function ReferencesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Data inconsistencies
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p className="first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                   What is certainly interesting is that the data is very
                   inconsistent. The avalanche danger levels have only been
@@ -469,7 +469,7 @@ export default function ReferencesSection() {
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                 Potential visualizations
               </h2>
-              <div className="text-muted-foreground leading-relaxed text-xl space-y-4 max-w-4xl">
+              <div className="text-muted-foreground leading-relaxed text-xl space-y-4">
                 <p>
                   In addition, we have found the following points with which we
                   could do our visualizations.
@@ -570,7 +570,7 @@ export default function ReferencesSection() {
                 References of SLF
               </h2>
               <div className="w-full">
-                <p className="text-muted-foreground leading-relaxed text-xl mb-12 max-w-4xl">
+                <p className="text-muted-foreground leading-relaxed text-xl mb-12">
                   The SLF (Institute for Snow and Avalanche Research) provides
                   critical insights into avalanche dangers. Click on the items
                   below to explore detailed information regarding the
@@ -579,16 +579,16 @@ export default function ReferencesSection() {
                   stability of the snowpack interacts with additional loads to
                   trigger avalanches.
                 </p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl 2xl:max-w-7xl mx-auto">
                   {referencesData.map((item, i) => (
                     <div
                       key={item.id}
                       onClick={() => setActive(item)}
                       onMouseEnter={() => setIsHoveringImage(true)}
                       onMouseLeave={() => setIsHoveringImage(false)}
-                      className="cursor-pointer bg-card transition-all overflow-hidden flex flex-col items-center justify-between p-1 w-full h-[400px]"
+                      className="cursor-pointer bg-card transition-all overflow-hidden flex flex-col items-center justify-between p-1 w-full"
                     >
-                      <div className="w-full flex-1 flex flex-col items-center justify-center overflow-hidden p-4">
+                      <div className="w-full aspect-square flex flex-col items-center justify-center overflow-hidden p-4">
                         <img
                           src={item.src}
                           alt={item.alt}

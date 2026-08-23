@@ -16,7 +16,7 @@ export default function AboutSection() {
       className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-screen w-full">
-        <div className="flex flex-col items-center max-w-6xl space-y-8 w-full max-h-full">
+        <div className="flex flex-col items-center max-w-6xl 2xl:max-w-7xl space-y-8 w-full max-h-full">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-6 max-w-4xl px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 01" section="About" />
@@ -44,7 +44,7 @@ export default function AboutSection() {
           </div>
 
           {/* Two Column Layout like Research Page */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_1.5fr] gap-8 items-center text-left w-full flex-1">
             {/* Left Column: Text content */}
             <div className="flex flex-col justify-center space-y-10 order-2 md:order-1 h-full md:border-r md:border-foreground/15 md:pr-10">
               <div className="flex flex-col space-y-3">
@@ -77,7 +77,7 @@ export default function AboutSection() {
             {/* Right Column: Chart */}
             <div className="w-full order-1 md:order-2 overflow-hidden flex flex-col justify-center h-full md:pl-2">
               <div className="p-1">
-                <div className="h-[400px]">
+                <div className="h-[300px] sm:h-[350px] lg:h-[500px] xl:h-[580px] 2xl:h-[640px]">
                   <AccidentChart />
                 </div>
               </div>

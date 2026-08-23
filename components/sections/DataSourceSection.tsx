@@ -18,7 +18,7 @@ export default function DataSourceSection() {
       className="flex min-h-screen w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">
+        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-6xl space-y-10 py-8 w-full">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-6 pt-4 w-full">
             <DispatchMeta edition="Vol. I / No. 03" section="Data Source" />
@@ -225,7 +225,7 @@ export default function DataSourceSection() {
           </div>
 
           {/* Conclusion */}
-          <div className="flex flex-col items-center justify-center space-y-8 max-w-4xl text-center w-full">
+          <div className="flex flex-col items-center justify-center space-y-8 text-center w-full">
             <p className="text-muted-foreground leading-relaxed text-lg italic text-left border-t border-b border-foreground/15 py-6">
               Both datasets are bound by Terms of Use that must be adhered to by
               users, ensuring ethical and responsible use of the data. They
