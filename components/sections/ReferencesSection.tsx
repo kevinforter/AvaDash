@@ -198,9 +198,9 @@ export default function ReferencesSection() {
         </DialogContent>
       </Dialog>
       <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8 text-center min-h-screen w-full min-w-0">
-        <div className="flex flex-col items-center max-w-4xl py-12 w-full min-w-0">
+        <div className="flex flex-col items-center max-w-4xl py-8 w-full min-w-0">
           {/* Masthead */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4 w-full">
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-10 pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 05" section="References" />
             <BlurText
               text="Findings in data."
@@ -225,7 +225,7 @@ export default function ReferencesSection() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8 min-w-0">
+          <div className="flex flex-col gap-10 w-full text-left px-4 md:px-8 min-w-0">
             {/* Section 1: Inconsistencies */}
             <div className="flex flex-col space-y-6 w-full min-w-0">
               <SectionEyebrow index="01" label="Data Inconsistencies" />

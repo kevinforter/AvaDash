@@ -17,9 +17,9 @@ export default function DesignChoicesSection() {
       className="flex min-h-screen w-full snap-start bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl py-12 w-full">
+        <div className="flex flex-col items-center max-w-4xl py-8 w-full">
           {/* Masthead */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-24 pt-8 px-4 w-full">
+          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-10 pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 04" section="Design Choices" />
             <BlurText
               text="Design Choices."
@@ -44,7 +44,7 @@ export default function DesignChoicesSection() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-24 w-full text-left px-4 md:px-8">
+          <div className="flex flex-col gap-10 w-full text-left px-4 md:px-8">
             {/* Section 1 */}
             <div className="flex flex-col space-y-6">
               <SectionEyebrow index="01" label="Foundations of Visual Design" />

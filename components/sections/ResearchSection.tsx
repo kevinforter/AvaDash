@@ -71,9 +71,9 @@ export default function ResearchSection() {
       className="flex min-h-screen w-full snap-start bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl space-y-16 py-12 w-full">
+        <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">
           {/* Masthead */}
-          <div className="flex flex-col items-center space-y-6 max-w-4xl mb-16 pt-8 px-4 w-full">
+          <div className="flex flex-col items-center space-y-6 max-w-4xl pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 02" section="Research" />
             <BlurText
               text="The Process."
@@ -99,7 +99,7 @@ export default function ResearchSection() {
           </div>
 
           {/* Section 1: The Beginning */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-24">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
               <SectionEyebrow index="01" label="The Beginning" />
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
@@ -141,7 +141,7 @@ export default function ResearchSection() {
           </div>
 
           {/* Section 2: The Review */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-32">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full">
             <div className="w-full order-1 flex flex-col items-center">
               <Carousel
                 setApi={setApi}
@@ -222,7 +222,7 @@ export default function ResearchSection() {
           </div>
 
           {/* Section 3: The Design */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center text-left w-full mt-32">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full">
             <div className="flex flex-col space-y-6 order-2 md:order-1">
               <SectionEyebrow index="03" label="The Design" />
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">The Design</h2>

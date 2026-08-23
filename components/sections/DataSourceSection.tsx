@@ -18,9 +18,9 @@ export default function DataSourceSection() {
       className="flex min-h-screen w-full snap-start bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-start p-8 text-center min-h-screen">
-        <div className="flex flex-col items-center max-w-4xl space-y-16 py-12 w-full">
+        <div className="flex flex-col items-center max-w-4xl space-y-10 py-8 w-full">
           {/* Masthead */}
-          <div className="flex flex-col items-center space-y-6 mb-16 pt-8 w-full">
+          <div className="flex flex-col items-center space-y-6 pt-4 w-full">
             <DispatchMeta edition="Vol. I / No. 03" section="Data Source" />
             <BlurText
               text="Data Source."
@@ -43,7 +43,7 @@ export default function DataSourceSection() {
                 }
               />
             </div>
-            <div className="flex flex-col md:flex-row items-center md:items-start justify-between w-full mt-12 gap-12">
+            <div className="flex flex-col md:flex-row items-center md:items-start justify-between w-full mt-6 gap-8">
               <p className="text-muted-foreground leading-relaxed text-lg flex-1 text-left first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.75] first-letter:pr-3 first-letter:pt-1">
                 The datasets on avalanche accidents in Switzerland provide an
                 extensive overview of avalanche incidents involving individuals
@@ -83,7 +83,7 @@ export default function DataSourceSection() {
           </div>
 
           {/* Section 1 */}
-          <div className="grid grid-cols-1 gap-12 text-left w-full mt-24">
+          <div className="grid grid-cols-1 gap-8 text-left w-full">
             <div className="flex flex-col space-y-6">
               <SectionEyebrow index="01" label="Dataset 1: Since 1970/71" />
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
@@ -155,7 +155,7 @@ export default function DataSourceSection() {
           </div>
 
           {/* Section 2 */}
-          <div className="grid grid-cols-1 gap-12 text-left w-full mt-32">
+          <div className="grid grid-cols-1 gap-8 text-left w-full">
             <div className="flex flex-col space-y-6">
               <SectionEyebrow index="02" label="Dataset 2: Since 1936/37" />
               <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
@@ -225,7 +225,7 @@ export default function DataSourceSection() {
           </div>
 
           {/* Conclusion */}
-          <div className="flex flex-col items-center justify-center space-y-16 mt-24 max-w-4xl text-center w-full">
+          <div className="flex flex-col items-center justify-center space-y-8 max-w-4xl text-center w-full">
             <p className="text-muted-foreground leading-relaxed text-lg italic text-left border-t border-b border-foreground/15 py-6">
               Both datasets are bound by Terms of Use that must be adhered to by
               users, ensuring ethical and responsible use of the data. They

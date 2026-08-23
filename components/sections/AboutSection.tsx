@@ -44,7 +44,7 @@ export default function AboutSection() {
           </div>
 
           {/* Two Column Layout like Research Page */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full mt-8 flex-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center text-left w-full flex-1">
             {/* Left Column: Text content */}
             <div className="flex flex-col justify-center space-y-10 order-2 md:order-1 h-full md:border-r md:border-foreground/15 md:pr-10">
               <div className="flex flex-col space-y-3">
