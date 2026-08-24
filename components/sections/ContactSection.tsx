@@ -15,7 +15,7 @@ export default function ContactSection() {
       className="flex w-full bg-background relative"
     >
       <main className="flex-1 flex flex-col items-center justify-center p-8 pb-4 text-center w-full">
-        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-5xl py-2 w-full">
+        <div className="flex flex-col items-center max-w-4xl 2xl:max-w-6xl py-2 w-full">
           {/* Masthead */}
           <div className="flex flex-col items-center space-y-4 mb-6 pt-4 px-4 w-full">
             <DispatchMeta edition="Vol. I / No. 06" section="Contact" />
@@ -43,9 +43,9 @@ export default function ContactSection() {
           </div>
 
           {/* Profiles Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 w-full max-w-4xl 2xl:max-w-5xl px-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mt-4 w-full max-w-4xl 2xl:max-w-6xl px-4">
             {/* Kevin */}
-            <div className="flex flex-col items-center space-y-4 p-6">
+            <div className="flex flex-col items-center space-y-4 py-6">
               <div className="w-full aspect-square overflow-hidden relative bg-black">
                 <img
                   src="/Kevin_1.png"
@@ -73,7 +73,7 @@ export default function ContactSection() {
             </div>
 
             {/* Fabrice */}
-            <div className="flex flex-col items-center space-y-4 p-6">
+            <div className="flex flex-col items-center space-y-4 py-6">
               <div className="w-full aspect-square overflow-hidden relative bg-white">
                 <img
                   src="/Febrice_1.jpeg"
