@@ -380,7 +380,7 @@ export default function Footer() {
   return (
     <footer className="dark relative w-full border-t border-border bg-background text-foreground overflow-hidden">
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full z-0" />
-      <div className="relative z-10 w-full p-8 md:p-10 flex flex-col gap-16 pointer-events-none">
+      <div className="relative z-10 w-full pt-4 px-8 pb-8 md:pt-6 md:px-10 md:pb-10 flex flex-col gap-16 pointer-events-none">
         <div className="flex flex-col md:flex-row justify-between items-start gap-8 w-full">
           <div className="pointer-events-auto">
             <h2 className="text-xl md:text-2xl font-semibold tracking-[0.2em] uppercase mb-1">
