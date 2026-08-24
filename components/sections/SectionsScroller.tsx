@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
+import Lenis from "lenis";
 import { sections } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
@@ -24,6 +25,7 @@ export default function SectionsScroller({
 }: SectionsScrollerProps) {
   const { setActiveIndex, setGroupMounted } = useSectionScroll();
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const contentRef = React.useRef<HTMLDivElement>(null);
   const prevInitialSectionRef = React.useRef(initialSection);
 
   // Land instantly on the requested section before paint, and announce
@@ -94,20 +96,54 @@ export default function SectionsScroller({
     return () => observer.disconnect();
   }, []);
 
+  // Smooth-scroll the sections container with Lenis, and blur the hero
+  // out as it scrolls past (mirrors the fade used in
+  // components/blur_herosection_whilescroll.js).
+  React.useEffect(() => {
+    const wrapper = containerRef.current;
+    const content = contentRef.current;
+    if (!wrapper || !content) return;
+
+    const lenis = new Lenis({
+      wrapper,
+      content,
+      autoRaf: true,
+      lerp: 0.1,
+    });
+
+    const hero = document.getElementById("home");
+
+    const handleScroll = () => {
+      if (!hero) return;
+      const progress = Math.min(1, wrapper.scrollTop / window.innerHeight);
+      hero.style.filter = `blur(${progress * 16}px)`;
+      hero.style.opacity = `${1 - progress * 0.6}`;
+    };
+
+    handleScroll();
+    lenis.on("scroll", handleScroll);
+
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
+
   return (
     <>
       <div
         ref={containerRef}
         className="h-full w-full overflow-y-auto overscroll-y-contain scroll-smooth"
       >
-        <HomeSection />
-        <AboutSection />
-        <ResearchSection />
-        <DataSourceSection />
-        <DesignChoicesSection />
-        <ReferencesSection />
-        <ContactSection />
-        <Footer />
+        <div ref={contentRef}>
+          <HomeSection />
+          <AboutSection />
+          <ResearchSection />
+          <DataSourceSection />
+          <DesignChoicesSection />
+          <ReferencesSection />
+          <ContactSection />
+          <Footer />
+        </div>
       </div>
       <Button
         variant="default"
