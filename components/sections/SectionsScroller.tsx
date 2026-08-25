@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import Lenis from "lenis";
-import { sections } from "@/lib/sections";
+import { sectionIndexForPath, sections } from "@/lib/sections";
 import { Button } from "@/components/ui/button";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 import HomeSection from "@/components/sections/HomeSection";
@@ -32,14 +32,31 @@ export default function SectionsScroller({
   // the group as mounted so PageIndicator can switch to scroll mode.
   React.useLayoutEffect(() => {
     setGroupMounted(true);
-    const index = sections.findIndex((s) => s.id === initialSection);
+    // The browser URL was kept in sync with free-scroll position via
+    // history.replaceState (see the IntersectionObserver effect below). If
+    // it disagrees with initialSection, this mount is restoring a stale
+    // cached route tree — e.g. returning via the dashboard's Back button
+    // after scrolling to a different section — so trust the URL instead.
+    const pathIndex = sectionIndexForPath(window.location.pathname);
+    const targetSection =
+      pathIndex !== -1 ? sections[pathIndex].id : initialSection;
+    const index = sections.findIndex((s) => s.id === targetSection);
     if (index !== -1) {
       setActiveIndex(index);
     }
-    const el = document.getElementById(initialSection);
-    el?.scrollIntoView({ behavior: "instant", block: "start" });
+    // Deferred a frame: Next.js can settle the restored route in two quick
+    // successive commits when returning from outside the group (its own
+    // internal history bookkeeping re-dispatches a restore), and scrolling
+    // during the first, transient commit gets discarded by the second.
+    const raf = requestAnimationFrame(() => {
+      const el = document.getElementById(targetSection);
+      el?.scrollIntoView({ behavior: "instant", block: "start" });
+    });
 
-    return () => setGroupMounted(false);
+    return () => {
+      cancelAnimationFrame(raf);
+      setGroupMounted(false);
+    };
     // Only run on mount/unmount — subsequent initialSection changes are
     // handled by the effect below (a smooth scroll, not an instant jump).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -59,41 +76,56 @@ export default function SectionsScroller({
   }, [initialSection]);
 
   // Track which section is centered in the viewport as the user free-scrolls,
-  // and sync the address bar without going through Next's router.
+  // and sync the address bar without going through Next's router (a
+  // router.replace here causes a remount of this whole group on every
+  // section crossing, resetting Lenis/scroll state — raw history.replaceState
+  // avoids that entirely since it doesn't touch React/Next at all).
   React.useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length === 0) return;
+    // On the way back from /dashboard, AnimatePresence briefly mounts a
+    // couple of short-lived instances of this component before the final
+    // one settles (a framer-motion quirk when a key both disappears and
+    // reappears in the same update). Deferring setup a frame means the
+    // throwaway instances' rAF gets cancelled by cleanup before it fires,
+    // so only the instance that's still around when the DOM has settled
+    // ever creates a real observer.
+    let observer: IntersectionObserver | null = null;
+    const raf = requestAnimationFrame(() => {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((entry) => entry.isIntersecting);
+          if (visible.length === 0) return;
 
-        const top = visible.reduce((a, b) =>
-          a.intersectionRatio >= b.intersectionRatio ? a : b,
-        );
-        const index = sections.findIndex((s) => s.id === top.target.id);
-        if (index === -1) return;
+          const top = visible.reduce((a, b) =>
+            a.intersectionRatio >= b.intersectionRatio ? a : b,
+          );
+          const index = sections.findIndex((s) => s.id === top.target.id);
+          if (index === -1) return;
 
-        setActiveIndex(index);
-        const path = sections[index].path;
-        if (window.location.pathname !== path) {
-          window.history.replaceState(null, "", path);
-        }
-      },
-      {
-        root: container,
-        rootMargin: "-45% 0px -45% 0px",
-        threshold: 0,
-      },
-    );
-
-    sections.forEach((s) => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
+          setActiveIndex(index);
+          const path = sections[index].path;
+          if (window.location.pathname !== path) {
+            window.history.replaceState(null, "", path);
+          }
+        },
+        {
+          root: container,
+          rootMargin: "-45% 0px -45% 0px",
+          threshold: 0,
+        },
+      );
+      sections.forEach((s) => {
+        const el = document.getElementById(s.id);
+        if (el) observer!.observe(el);
+      });
     });
 
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(raf);
+      observer?.disconnect();
+    };
   }, []);
 
   // Smooth-scroll the sections container with Lenis, and blur the hero

@@ -18,11 +18,10 @@ export default function PageIndicator({
 }: PageIndicatorProps) {
   const pathname = usePathname();
   const router = useRouter();
-
-  if (hiddenPaths.some((p) => pathname.startsWith(p))) return null;
+  const { activeIndex, scrollToIndex } = useSectionScroll();
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const inGroup = isSectionRoute(pathname);
-  const { activeIndex, scrollToIndex } = useSectionScroll();
 
   let currentIndex = items.findIndex((item) => item.link === pathname);
   if (inGroup) {
@@ -31,8 +30,6 @@ export default function PageIndicator({
   } else if (currentIndex === -1) {
     currentIndex = 0; // fallback to first page if route not found in array
   }
-
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (containerRef.current && items.length > 0) {
@@ -44,6 +41,7 @@ export default function PageIndicator({
     }
   }, [currentIndex, items.length]);
 
+  if (hiddenPaths.some((p) => pathname.startsWith(p))) return null;
   if (!items || items.length === 0) return null;
 
   const totalNum = String(items.length).padStart(2, "0");
