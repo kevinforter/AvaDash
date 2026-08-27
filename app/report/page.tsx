@@ -13,6 +13,13 @@ import TrendLineChart from "@/components/report/TrendLineChart";
 import DotMatrixChart from "@/components/report/DotMatrixChart";
 import ContextBarChart from "@/components/report/ContextBarChart";
 import AltitudeOverlay from "@/components/report/AltitudeOverlay";
+import CantonBubbleChart from "@/components/report/CantonBubbleChart";
+import SwitzerlandMountainMap, {
+  PEAKS,
+  PeakCard,
+} from "@/components/report/SwitzerlandMountainMap";
+import ActivityCompositionChart from "@/components/report/ActivityCompositionChart";
+import { CANTON_NAMES } from "@/lib/cantons";
 
 export default function ReportPage() {
   const router = useRouter();
@@ -71,6 +78,61 @@ export default function ReportPage() {
     const row = skiData.find((r) => r.record_id === "CH_SKI_INJURED_ANNUAL");
     return row ? +row.value || 0 : 0;
   }, [skiData]);
+
+  const cantonStats = useMemo(() => {
+    const counts = new Map<string, number>();
+    rawData.forEach((row) => {
+      const canton = row["canton"];
+      if (!canton) return;
+      counts.set(canton, (counts.get(canton) ?? 0) + 1);
+    });
+    const ranked = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+    const total = rawData.length;
+    const top2 = ranked.slice(0, 2);
+    const top2Count = top2.reduce((sum, [, count]) => sum + count, 0);
+    return {
+      ranked,
+      top2,
+      top2Share: total > 0 ? Math.round((top2Count / total) * 100) : 0,
+    };
+  }, [rawData]);
+
+  const muniStats = useMemo(() => {
+    const counts = new Map<string, { canton: string; count: number }>();
+    rawData.forEach((row) => {
+      const municipality = row["municipality"];
+      if (!municipality) return;
+      const entry = counts.get(municipality) ?? {
+        canton: row["canton"] ?? "",
+        count: 0,
+      };
+      entry.count += 1;
+      counts.set(municipality, entry);
+    });
+    const ranked = Array.from(counts.entries()).sort(
+      (a, b) => b[1].count - a[1].count,
+    );
+    return {
+      total: counts.size,
+      top: ranked.slice(0, 3),
+    };
+  }, [rawData]);
+
+  const activityStats = useMemo(() => {
+    const total = rawData.length;
+    const tourCount = rawData.filter((row) =>
+      String(row["activity"] ?? "").includes("tour"),
+    ).length;
+    const offpisteCount = rawData.filter((row) =>
+      String(row["activity"] ?? "").includes("offpiste"),
+    ).length;
+    return {
+      tourCount,
+      tourShare: total > 0 ? Math.round((tourCount / total) * 100) : 0,
+      offpisteCount,
+      offpisteShare: total > 0 ? Math.round((offpisteCount / total) * 100) : 0,
+    };
+  }, [rawData]);
 
   return (
     <div className="relative min-h-screen w-full bg-background">
@@ -145,7 +207,7 @@ export default function ReportPage() {
             <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
               Fatalities Over Time
             </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               Since 1936, {stats.totalDead} people have died in avalanches
               across Switzerland &mdash; an average of{" "}
               {stats.avgDeathsPerYear.toFixed(1)} lives per year. The
@@ -165,7 +227,7 @@ export default function ReportPage() {
             <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
               A Small Part of a Larger Toll
             </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+            <p className="text-base leading-relaxed text-muted-foreground">
               Switzerland records an estimated 2&apos;500 non-occupational
               deaths every year. Below, each dot stands in for a fixed number
               of those deaths, with the {stats.totalDead} avalanche
@@ -208,12 +270,138 @@ export default function ReportPage() {
             <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
               Where It Happens
             </h2>
-            <p className="max-w-3xl text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               {elevationConclusion
                 ? `Plotting the elevation of every recorded start zone shows a clear peak between ${elevationConclusion.range}, home to ${elevationConclusion.share}% of all accidents. This band sits right around and above treeline, where open, wind-loaded slopes meet the terrain skiers and tourers are drawn to.`
                 : "Plotting the elevation of every recorded start zone reveals where danger concentrates most."}
             </p>
             <AltitudeOverlay data={rawData} />
+          </div>
+
+          {/* Section 05 — Where It Concentrates */}
+          <div className="grid w-full grid-cols-1 items-center gap-8 text-left md:grid-cols-2">
+            <div className="flex flex-col space-y-3">
+              <SectionEyebrow index="05" label="Where It Concentrates" />
+              <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+                A Map Without a Map
+              </h2>
+              <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+                {cantonStats.top2.length === 2
+                  ? `Every recorded accident carries a canton, and a municipality within it. Sized by count and clustered by canton, the pattern below is unmistakable: ${CANTON_NAMES[cantonStats.top2[0][0]] ?? cantonStats.top2[0][0]} (${cantonStats.top2[0][0]}) and ${CANTON_NAMES[cantonStats.top2[1][0]] ?? cantonStats.top2[1][0]} (${cantonStats.top2[1][0]}) together account for ${cantonStats.top2Share}% of all ${stats.totalAccidents} accidents nationwide, dwarfing every other canton.`
+                  : "Every recorded accident carries a canton and a municipality. Sized by count and clustered by canton, a small handful of regions dominate the total."}
+              </p>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                {muniStats.top.length === 3
+                  ? `Zoom in further and the concentration sharpens again: ${muniStats.top
+                      .map(
+                        ([name, v]) =>
+                          `${name} (${v.canton}, ${v.count} accidents)`,
+                      )
+                      .join(", ")} top the list of ${muniStats.total} municipalities with at least one recorded accident. Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`
+                  : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
+              </p>
+            </div>
+            <div className="h-[420px] w-full sm:h-[480px] xl:h-[520px]">
+              <CantonBubbleChart data={rawData} />
+            </div>
+          </div>
+
+          {/* Section 06 — Why GR & VS */}
+          <div className="w-full space-y-3 text-left">
+            <SectionEyebrow index="06" label="Why GR & VS" />
+            <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+              Where the Mountains Are
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              Graubünden and Valais are not just the two cantons with the most
+              accidents &mdash; they are the two cantons with the most
+              mountain. Valais holds the vast majority of Switzerland&apos;s
+              4&apos;000&nbsp;m peaks, and Graubünden is both the largest and,
+              on average, the highest-lying canton in the country. Between
+              them they hold far more terrain above 2&apos;000&nbsp;m than
+              the rest of Switzerland combined.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              That lines up directly with Section 04: the elevation band that
+              produces the most accidents,{" "}
+              {elevationConclusion?.range ?? "2000–2500 m"}, is simply far
+              more abundant in GR and VS than anywhere else in the country.
+              The canton-level concentration isn&apos;t a behavioral pattern
+              &mdash; it&apos;s a direct consequence of where the exposed,
+              high-altitude terrain actually is.
+            </p>
+
+            <div className="grid w-full grid-cols-1 gap-6 py-2 md:grid-cols-[0.8fr_minmax(340px,2.2fr)_0.8fr] md:items-center md:gap-4">
+              <div className="flex flex-col items-start gap-4 md:items-end md:text-right">
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Valais alone carries the vast majority of the
+                  country&apos;s 4&apos;000&nbsp;m peaks, including the
+                  Dufourspitze (4&apos;634&nbsp;m, Switzerland&apos;s
+                  highest point) and the Matterhorn (4&apos;478&nbsp;m)
+                  above Zermatt &mdash; a fixture of exactly the ski
+                  touring routes behind Section 07&apos;s accident count.
+                </p>
+                <PeakCard peak={PEAKS[0]} />
+              </div>
+
+              <div className="mx-auto w-full">
+                <SwitzerlandMountainMap />
+              </div>
+
+              <div className="flex flex-col items-start gap-4">
+                <PeakCard peak={PEAKS[1]} />
+                <p className="text-base leading-relaxed text-muted-foreground">
+                  Graubünden is both the largest and, on average, the
+                  highest-lying canton in the country. Its own high point,
+                  Piz Bernina (4&apos;049&nbsp;m), is the only
+                  4&apos;000&nbsp;m summit anywhere in the Eastern Alps
+                  &mdash; everything else that high sits further west,
+                  concentrated in Valais.
+                </p>
+              </div>
+            </div>
+
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Neither canton is an outlier because its skiers behave
+              differently &mdash; both simply offer far more access to this
+              terrain than anywhere else in Switzerland. Of the 48 peaks
+              above 4&apos;000&nbsp;m in the country, all but a couple sit
+              in Valais, with Graubünden contributing the only one east of
+              the Rhône valley. Every additional named summit is more
+              start zones, more skinning routes, and more days spent above
+              treeline &mdash; which is exactly the exposure the accident
+              record in Sections 04 and 05 reflects.
+            </p>
+          </div>
+
+          {/* Section 07 — Why Ski Touring */}
+          <div className="w-full space-y-3 text-left">
+            <SectionEyebrow index="07" label="Why Ski Touring" />
+            <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+              Earning Your Turns, at a Cost
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              Ski touring is behind {activityStats.tourShare}% of all
+              recorded accidents &mdash; more than every other activity
+              combined. Unlike resort skiing, touring has no avalanche
+              control: no explosives, no closures, no patrol. Both the ascent
+              and the descent move through unsecured, unpatrolled terrain,
+              roughly doubling the time spent exposed compared with a single
+              lift-served run.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Touring also self-selects for exposure: the whole appeal is
+              untouched snow away from prepared pistes &mdash; precisely the
+              terrain most likely to hide an unstable slab. Off-piste skiing
+              and snowboarding, by contrast, involves shorter excursions from
+              secured infrastructure and accounts for a much smaller{" "}
+              {activityStats.offpisteShare}% share. The gap is less about
+              skill than about how much avalanche terrain each activity
+              actually crosses.
+            </p>
+            <div className="h-[140px] w-full sm:h-[120px]">
+              <ActivityCompositionChart data={rawData} />
+            </div>
           </div>
         </div>
       </main>
