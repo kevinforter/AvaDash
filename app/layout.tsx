@@ -105,7 +105,10 @@ export default function RootLayout({
             accentColor="#1B5C85"
             isFixed={true}
           />
-          <PageIndicator items={menuItems} hiddenPaths={["/dashboard"]} />
+          <PageIndicator
+            items={menuItems}
+            hiddenPaths={["/dashboard", "/report"]}
+          />
           <PageTransition>{children}</PageTransition>
         </SectionScrollProvider>
       </body>

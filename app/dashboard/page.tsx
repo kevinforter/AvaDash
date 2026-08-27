@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import * as d3 from "d3";
 import { useRouter } from "next/navigation";
-import { ChevronUp, Building2, House } from "lucide-react";
+import { ChevronUp, Building2, House, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import dynamic from "next/dynamic";
@@ -103,6 +103,18 @@ export default function Dashboard() {
           }}
         >
           <ChevronUp /> Back
+        </Button>
+      </div>
+
+      {/* Report button – vertically centered on the right edge */}
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label="Open report"
+          onClick={() => router.push("/report")}
+        >
+          <FileText /> Report
         </Button>
       </div>
       <div className="mx-auto h-full w-full max-w-7xl flex flex-col">
