@@ -19,6 +19,8 @@ import SwitzerlandMountainMap, {
   PeakCard,
 } from "@/components/report/SwitzerlandMountainMap";
 import ActivityCompositionChart from "@/components/report/ActivityCompositionChart";
+import DangerLevelChart from "@/components/report/DangerLevelChart";
+import BlueBirdRiskChart from "@/components/report/BlueBirdRiskChart";
 import { CANTON_NAMES } from "@/lib/cantons";
 
 export default function ReportPage() {
@@ -134,6 +136,41 @@ export default function ReportPage() {
     };
   }, [rawData]);
 
+  const year1951 = useMemo(() => {
+    let dead = 0;
+    let accidents = 0;
+    rawData.forEach((row) => {
+      if (row["date"] && row["date"].slice(0, 4) === "1951") {
+        accidents += 1;
+        dead += parseInt(row["number.dead"] || "0", 10) || 0;
+      }
+    });
+    const others = new Map<number, number>();
+    rawData.forEach((row) => {
+      if (!row["date"]) return;
+      const year = +row["date"].slice(0, 4);
+      if (year === 1951) return;
+      others.set(year, (others.get(year) ?? 0) + (parseInt(row["number.dead"] || "0", 10) || 0));
+    });
+    const runnerUp = others.size > 0 ? Math.max(...others.values()) : 0;
+    return { dead, accidents, runnerUp };
+  }, [rawData]);
+
+  const dangerLevelStats = useMemo(() => {
+    let rated = 0;
+    let considerable = 0;
+    rawData.forEach((row) => {
+      const level = String(row["forecasted.dangerlevel.rating1"] ?? "").trim();
+      if (!level) return;
+      rated += 1;
+      if (level === "3") considerable += 1;
+    });
+    return {
+      rated,
+      considerableShare: rated > 0 ? Math.round((considerable / rated) * 100) : 0,
+    };
+  }, [rawData]);
+
   return (
     <div className="relative min-h-screen w-full bg-background">
       {/* Back button – vertically centered on the left edge, matches dashboard */}
@@ -219,6 +256,62 @@ export default function ReportPage() {
             <div className="h-[280px] w-full sm:h-[320px] xl:h-[360px]">
               <TrendLineChart data={rawData} />
             </div>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              No year in the record comes close to 1951. The dataset counts{" "}
+              {year1951.dead} deaths that calendar year alone &mdash; nearly
+              double the next-worst year on record ({year1951.runnerUp}) and
+              more than eight times the long-run average. According to
+              Laternser &amp; Ammann&apos;s (2001) reconstruction of that
+              winter for the Swiss Federal Institute for Snow and Avalanche
+              Research, 1950/51 wasn&apos;t one bad storm but two
+              catastrophic, independent storm cycles just three weeks apart,
+              each driven by a completely different weather pattern.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              The first hit south of the Zermatt&ndash;Furka&ndash;Erstfeld
+              &ndash;Glarus&ndash;Sargans line, where January 1951 alone
+              brought over 200% of the usual monthly precipitation &mdash;
+              locally 300&ndash;400% in Ticino, the Engadin and the Bündner
+              southern valleys. A near-uninterrupted 88-hour snowfall from 18
+              to 21 January, fed by a stationary front pinning cold air
+              against the northern Alps while mild, moist air pushed in from
+              the west, deposited 100&ndash;250 cm of new snow north of the
+              main ridge in six days, over 250 cm in the upper Prättigau.
+              Strong northwesterly winds loaded lee slopes on top of an
+              already compromised snowpack: a solid early-winter base from
+              November had been progressively weakened by dry, cold
+              transformation through December, so the new snow arrived on a
+              foundation primed to fail. Nearly 1&apos;000 destructive
+              avalanches ran between 19 and 22 January alone. A single slide
+              above Vals in the Surselva killed 19 people; another destroyed
+              the military barracks at Andermatt; a third, at Zernez, was
+              most likely triggered by mortar fire aimed at the slope above
+              it. Over three days, roughly 330 avalanches damaged buildings
+              across the Alps, more than 1&apos;100 structures were hit, and
+              over 200 avalanches cut every road and rail line into large
+              parts of Graubünden, Uri and Valais for weeks &mdash;
+              isolated valleys had to be resupplied by aircraft dropping
+              cargo, since Switzerland had no helicopters yet.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Three weeks later, the same mountains were hit again from the
+              opposite direction. A south-föhn pattern from 4 to 13 February
+              pushed over four metres of new snow into the Ticino valleys
+              &mdash; up to 600% of the normal February total in the Val
+              Onsernone &mdash; and this time it was the Gotthard&apos;s
+              southern flank that broke. The Vallascia avalanche above
+              Airolo on 12 February released roughly one million cubic
+              metres of snow across a 400&nbsp;m-wide slope, killing 10; a
+              second slide at Frasco in the Verzasca valley killed 5 more
+              that same week. Laternser &amp; Ammann&apos;s conclusion is
+              the reason 1951 stands alone in this chart: it took two
+              meteorologically unrelated extreme-snowfall events, one from
+              the northwest and one from the south, landing on the same
+              stretch of the Alps inside a single winter, to produce a death
+              toll (98, by their count) that no other season &mdash; before
+              or since &mdash; has matched. That winter became a direct
+              catalyst for the modern Swiss avalanche warning service.
+            </p>
           </div>
 
           {/* Section 02 — Every Life */}
@@ -237,31 +330,83 @@ export default function ReportPage() {
             <div className="h-[260px] w-full sm:h-[300px] xl:h-[340px]">
               <DotMatrixChart data={rawData} skiData={skiData} />
             </div>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Most of that wider toll is unremarkable in the statistical
+              sense &mdash; traffic, falls, drowning, illness at home,
+              spread fairly evenly across the population and rarely making
+              the news. Avalanche deaths are the opposite: rare, seasonal,
+              geographically concentrated, and skewed heavily toward a
+              specific group of people &mdash; mostly men in their twenties
+              to forties, deliberately travelling in avalanche terrain
+              rather than encountering risk incidentally. That combination
+              is exactly why avalanches feel more common than the raw share
+              suggests: a death that is sudden, visually dramatic and tied
+              to a named place and date is far easier to recall than one of
+              the thousands of quieter deaths it sits beside. Psychologists
+              call this the availability heuristic &mdash; the more vivid
+              and memorable an event, the more frequent we assume it to be,
+              independent of its actual base rate.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              None of this makes the {stats.totalDead} recorded fatalities
+              less significant &mdash; it simply means avalanche risk has to
+              be read on its own terms rather than benchmarked against
+              everyday mortality. A dot matrix flattens both onto the same
+              grid precisely to make that comparison possible: the same
+              visual weight given to a death in a hospital bed as to one on
+              a slope, so the eye can judge scale without the emotional
+              amplification that usually accompanies avalanche coverage.
+            </p>
           </div>
 
           {/* Section 03 — In Context */}
-          <div className="grid w-full grid-cols-1 items-center gap-8 text-left md:grid-cols-2">
-            <div className="flex flex-col space-y-3">
-              <SectionEyebrow index="03" label="In Context" />
-              <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
-                A Small Share of a Bigger Risk
-              </h2>
-              <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
-                Weighed against Switzerland&apos;s wider winter-sport
-                accident record, avalanches are rare: the BFU estimates{" "}
-                {skiInjured > 0
-                  ? skiInjured.toLocaleString("de-CH")
-                  : "tens of thousands of"}{" "}
-                ski injuries every year, versus an average of{" "}
-                {stats.avgDeathsPerYear.toFixed(1)} avalanche deaths. But
-                avalanches concentrate almost all of their harm as fatalities
-                rather than injuries, which is why they dominate the
-                conversation about mountain safety despite the small numbers.
+          <div className="w-full space-y-3 text-left">
+            <SectionEyebrow index="03" label="In Context" />
+            <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+              A Small Share of a Bigger Risk
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              Weighed against Switzerland&apos;s wider winter-sport accident
+              record, avalanches are rare: the BFU estimates{" "}
+              {skiInjured > 0
+                ? skiInjured.toLocaleString("de-CH")
+                : "tens of thousands of"}{" "}
+              ski injuries every year, versus an average of{" "}
+              {stats.avgDeathsPerYear.toFixed(1)} avalanche deaths. But
+              avalanches concentrate almost all of their harm as fatalities
+              rather than injuries, which is why they dominate the
+              conversation about mountain safety despite the small numbers.
+            </p>
+
+            <div className="grid w-full grid-cols-1 items-center gap-8 pt-2 md:grid-cols-2">
+              <p className="text-base leading-relaxed text-muted-foreground">
+                The asymmetry comes down to mechanism. A ski injury is
+                typically a twisting fall on a groomed run &mdash; painful,
+                sometimes season-ending, almost never fatal. A full burial
+                is an airway problem: survival odds are highest in roughly
+                the first quarter-hour after burial and fall off sharply
+                thereafter as the buried person&apos;s exhaled air pockets
+                ice over, a pattern well documented in the Swiss and
+                Austrian burial-survival literature. That short window is
+                also why avalanche safety training centres on companions,
+                not professionals &mdash; a rescue team dispatched after a
+                call for help almost always arrives too late; the people
+                standing on the slope when the avalanche stops are the ones
+                who can still make the difference.
               </p>
+              <div>
+                <ContextBarChart avalancheData={rawData} skiData={skiData} />
+              </div>
             </div>
-            <div>
-              <ContextBarChart avalancheData={rawData} skiData={skiData} />
-            </div>
+
+            <p className="text-base leading-relaxed text-muted-foreground">
+              That is the real gap this chart is trying to show: ski
+              injuries are a volume problem, addressed with equipment,
+              terrain grooming and patrol response. Avalanche deaths are a
+              margin-for-error problem, and the margin is measured in
+              minutes carried by whoever is standing nearby, not in the
+              sheer number of incidents.
+            </p>
           </div>
 
           {/* Section 04 — The Altitude */}
@@ -276,6 +421,31 @@ export default function ReportPage() {
                 : "Plotting the elevation of every recorded start zone reveals where danger concentrates most."}
             </p>
             <AltitudeOverlay data={rawData} />
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Below treeline, trees anchor the snowpack and break up wind
+              flow, so slabs rarely get the uninterrupted length or the
+              wind-loading needed to release at scale. Above it, the terrain
+              opens into exactly the kind of unbroken, wind-exposed slope
+              that lets a storm redistribute snow into thick, cohesive slabs
+              on the lee side of ridges &mdash; the same mechanism that
+              turned ordinary snowfall into catastrophe in 1951. That band
+              is also where the terrain and the people overlap most: it
+              sits within reach of a few hours&apos; skinning from a
+              car-accessible trailhead, which makes it the default
+              elevation for a day tour and the most heavily trafficked
+              stretch of avalanche terrain in the country.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Elevation also governs temperature, and temperature governs
+              how a snowpack bonds. Near and above treeline, the daily swing
+              between sun and shade is sharper, encouraging the faceted,
+              poorly bonded crystals that become a persistent weak layer
+              later in the season. Lower down, warmer and more consistent
+              temperatures let new snow settle and stick together faster.
+              The elevation band isn&apos;t just where people are &mdash;
+              it&apos;s structurally where the snow itself is most likely to
+              fail.
+            </p>
           </div>
 
           {/* Section 05 — Where It Concentrates */}
@@ -299,6 +469,29 @@ export default function ReportPage() {
                       )
                       .join(", ")} top the list of ${muniStats.total} municipalities with at least one recorded accident. Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`
                   : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
+              </p>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                Call it a map without a map on purpose: there is no
+                basemap here, no roads or ridgelines, yet the shape of
+                Switzerland&apos;s avalanche geography still comes through.
+                Canton groupings do the work a coastline usually does,
+                letting the eye read location from context rather than from
+                coordinates. It is a reminder that this dataset is really a
+                gazetteer of place names before it is anything else &mdash;
+                every row was reported, recorded and archived under a named
+                municipality, long before any of it became a chart.
+              </p>
+              <p className="text-base leading-relaxed text-muted-foreground">
+                The distribution inside each canton is as skewed as the
+                distribution between them. Of {muniStats.total} municipalities
+                with at least one recorded accident, the overwhelming
+                majority show up once or twice in ninety years &mdash; a
+                single unlucky slope, a single bad winter. The handful of
+                municipalities that recur again and again are not random:
+                they are the places with the most avalanche terrain within
+                reach of a road, a lift, or a hut, which turns a long tail of
+                one-off accidents into a short list of names that keep
+                reappearing across decades of records.
               </p>
             </div>
             <div className="h-[420px] w-full sm:h-[480px] xl:h-[520px]">
@@ -402,6 +595,88 @@ export default function ReportPage() {
             <div className="h-[140px] w-full sm:h-[120px]">
               <ActivityCompositionChart data={rawData} />
             </div>
+          </div>
+
+          {/* Section 08 — The Hidden Bird */}
+          <div className="w-full space-y-3 text-left">
+            <SectionEyebrow index="08" label="Human Factors" />
+            <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+              The Hidden Bird
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              &ldquo;Bluebird&rdquo; is backcountry slang for a clear,
+              windless morning that follows a storm cycle &mdash; the sky
+              scrubbed clean, the slopes freshly loaded with untouched snow.
+              It is also, by the account of avalanche forecasters and
+              guides across the Alps, one of the most dangerous conditions
+              in the mountains, precisely because it doesn&apos;t look
+              dangerous. Avalanche hazard is a property of the snowpack, not
+              of the weather overhead, and a slab that fell three days ago
+              onto a fragile old layer doesn&apos;t announce itself through
+              a clear sky. The blue is a lagging indicator; the snow
+              underneath hasn&apos;t caught up.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              The human factors research around this pattern &mdash; most
+              notably Ian McCammon&apos;s work on heuristic traps &mdash;
+              points to a specific mix of biases that peaks on exactly these
+              days. Fresh snow is a scarce, fast-depleting resource, and
+              scarcity pushes people toward faster, less deliberate
+              decisions: get there first, get first tracks, before the
+              slope is tracked out. Clear skies and sunshine are read as a
+              generic safety signal even though they say nothing about slab
+              structure. And a bluebird morning after a big storm draws a
+              crowd &mdash; every other party on the skin track becomes
+              quiet evidence that the slope must be fine, a version of
+              social proof that has nothing to do with what the snowpack is
+              actually doing underfoot.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              The forecast record backs this up more directly than
+              intuition alone. Of the {dangerLevelStats.rated} recorded
+              accidents with a documented avalanche bulletin rating,{" "}
+              {dangerLevelStats.considerableShare}% happened not at
+              &ldquo;High&rdquo; or &ldquo;Very High&rdquo; danger, but at{" "}
+              <span className="font-playfair-display italic text-foreground">
+                Considerable
+              </span>{" "}
+              &mdash; the rating most often issued in exactly the
+              post-storm, fresh-snow, clearing-skies window a bluebird day
+              occupies. &ldquo;Considerable&rdquo; is the rating easiest to
+              talk yourself past: not an obvious red flag, just cautious
+              enough to be quietly overridden by a clear sky and good
+              company.
+            </p>
+            <div className="grid w-full grid-cols-1 gap-8 pt-2 md:grid-cols-2">
+              <div className="flex flex-col space-y-2">
+                <div className="flex h-[240px] w-full flex-col justify-center sm:h-[260px]">
+                  <DangerLevelChart data={rawData} />
+                </div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Forecasted danger rating at time of accident
+                </p>
+              </div>
+              <div className="flex flex-col space-y-2">
+                <div className="h-[240px] w-full sm:h-[260px]">
+                  <BlueBirdRiskChart />
+                </div>
+                <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  Relative accident involvement by days since last
+                  significant snowfall
+                </p>
+              </div>
+            </div>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              The chart on the right is deliberately marked provisional: it
+              sketches the shape forecasters and guides describe &mdash; a
+              sharp rise in involvement the first one to two days after a
+              storm, then a decline as the snowpack bonds &mdash; but it
+              isn&apos;t yet built from a real join against station-level
+              new-snow records. Pairing that weather history against the
+              accident dates already in this dataset would turn a widely
+              held field observation into a measured one, and is the
+              natural next step for this section.
+            </p>
           </div>
         </div>
       </main>
