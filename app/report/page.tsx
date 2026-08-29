@@ -449,54 +449,55 @@ export default function ReportPage() {
           </div>
 
           {/* Section 05 — Where It Concentrates */}
-          <div className="grid w-full grid-cols-1 items-center gap-8 text-left md:grid-cols-2">
-            <div className="flex flex-col space-y-3">
-              <SectionEyebrow index="05" label="Where It Concentrates" />
-              <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
-                A Map Without a Map
-              </h2>
-              <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
-                {cantonStats.top2.length === 2
-                  ? `Every recorded accident carries a canton, and a municipality within it. Sized by count and clustered by canton, the pattern below is unmistakable: ${CANTON_NAMES[cantonStats.top2[0][0]] ?? cantonStats.top2[0][0]} (${cantonStats.top2[0][0]}) and ${CANTON_NAMES[cantonStats.top2[1][0]] ?? cantonStats.top2[1][0]} (${cantonStats.top2[1][0]}) together account for ${cantonStats.top2Share}% of all ${stats.totalAccidents} accidents nationwide, dwarfing every other canton.`
-                  : "Every recorded accident carries a canton and a municipality. Sized by count and clustered by canton, a small handful of regions dominate the total."}
-              </p>
-              <p className="text-base leading-relaxed text-muted-foreground">
-                {muniStats.top.length === 3
-                  ? `Zoom in further and the concentration sharpens again: ${muniStats.top
-                      .map(
-                        ([name, v]) =>
-                          `${name} (${v.canton}, ${v.count} accidents)`,
-                      )
-                      .join(", ")} top the list of ${muniStats.total} municipalities with at least one recorded accident. Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`
-                  : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
-              </p>
-              <p className="text-base leading-relaxed text-muted-foreground">
-                Call it a map without a map on purpose: there is no
-                basemap here, no roads or ridgelines, yet the shape of
-                Switzerland&apos;s avalanche geography still comes through.
-                Canton groupings do the work a coastline usually does,
-                letting the eye read location from context rather than from
-                coordinates. It is a reminder that this dataset is really a
-                gazetteer of place names before it is anything else &mdash;
-                every row was reported, recorded and archived under a named
-                municipality, long before any of it became a chart.
-              </p>
-              <p className="text-base leading-relaxed text-muted-foreground">
-                The distribution inside each canton is as skewed as the
-                distribution between them. Of {muniStats.total} municipalities
-                with at least one recorded accident, the overwhelming
-                majority show up once or twice in ninety years &mdash; a
-                single unlucky slope, a single bad winter. The handful of
-                municipalities that recur again and again are not random:
-                they are the places with the most avalanche terrain within
-                reach of a road, a lift, or a hut, which turns a long tail of
-                one-off accidents into a short list of names that keep
-                reappearing across decades of records.
-              </p>
-            </div>
-            <div className="h-[420px] w-full sm:h-[480px] xl:h-[520px]">
+          <div className="w-full space-y-3 text-left">
+            <SectionEyebrow index="05" label="Where It Concentrates" />
+            <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+              A Map Without a Map
+            </h2>
+            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              {cantonStats.top2.length === 2
+                ? `Every recorded accident carries a canton, and a municipality within it. Sized by count and clustered by canton, the pattern below is unmistakable: ${CANTON_NAMES[cantonStats.top2[0][0]] ?? cantonStats.top2[0][0]} (${cantonStats.top2[0][0]}) and ${CANTON_NAMES[cantonStats.top2[1][0]] ?? cantonStats.top2[1][0]} (${cantonStats.top2[1][0]}) together account for ${cantonStats.top2Share}% of all ${stats.totalAccidents} accidents nationwide, dwarfing every other canton.`
+                : "Every recorded accident carries a canton and a municipality. Sized by count and clustered by canton, a small handful of regions dominate the total."}
+            </p>
+
+            <div className="h-[300px] w-full sm:h-[360px] md:float-right md:ml-8 md:mb-6 md:h-[420px] md:w-[46%] lg:w-[42%] xl:h-[480px]">
               <CantonBubbleChart data={rawData} />
             </div>
+
+            <p className="text-base leading-relaxed text-muted-foreground">
+              {muniStats.top.length === 3
+                ? `Zoom in further and the concentration sharpens again: ${muniStats.top
+                    .map(
+                      ([name, v]) =>
+                        `${name} (${v.canton}, ${v.count} accidents)`,
+                    )
+                    .join(", ")} top the list of ${muniStats.total} municipalities with at least one recorded accident. Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`
+                : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              Call it a map without a map on purpose: there is no
+              basemap here, no roads or ridgelines, yet the shape of
+              Switzerland&apos;s avalanche geography still comes through.
+              Canton groupings do the work a coastline usually does,
+              letting the eye read location from context rather than from
+              coordinates. It is a reminder that this dataset is really a
+              gazetteer of place names before it is anything else &mdash;
+              every row was reported, recorded and archived under a named
+              municipality, long before any of it became a chart.
+            </p>
+            <p className="text-base leading-relaxed text-muted-foreground">
+              The distribution inside each canton is as skewed as the
+              distribution between them. Of {muniStats.total} municipalities
+              with at least one recorded accident, the overwhelming
+              majority show up once or twice in ninety years &mdash; a
+              single unlucky slope, a single bad winter. The handful of
+              municipalities that recur again and again are not random:
+              they are the places with the most avalanche terrain within
+              reach of a road, a lift, or a hut, which turns a long tail of
+              one-off accidents into a short list of names that keep
+              reappearing across decades of records.
+            </p>
+            <div className="clear-both" />
           </div>
 
           {/* Section 06 — Why GR & VS */}
