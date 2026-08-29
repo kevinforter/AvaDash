@@ -459,6 +459,10 @@ export default function ReportPage() {
                 ? `Every recorded accident carries a canton, and a municipality within it. Sized by count and clustered by canton, the pattern below is unmistakable: ${CANTON_NAMES[cantonStats.top2[0][0]] ?? cantonStats.top2[0][0]} (${cantonStats.top2[0][0]}) and ${CANTON_NAMES[cantonStats.top2[1][0]] ?? cantonStats.top2[1][0]} (${cantonStats.top2[1][0]}) together account for ${cantonStats.top2Share}% of all ${stats.totalAccidents} accidents nationwide, dwarfing every other canton.`
                 : "Every recorded accident carries a canton and a municipality. Sized by count and clustered by canton, a small handful of regions dominate the total."}
             </p>
+            <div className="aspect-square w-full md:float-right md:ml-8 md:mb-6 md:w-[52%] lg:w-[48%] md:[shape-outside:circle(50%)] md:[shape-margin:1.5rem]">
+              <CantonBubbleChart data={rawData} />
+            </div>
+
             <p className="text-base leading-relaxed text-muted-foreground">
               {muniStats.top.length === 3
                 ? `Zoom in further and the concentration sharpens again: ${muniStats.top
@@ -469,10 +473,6 @@ export default function ReportPage() {
                     .join(", ")} top the list of ${muniStats.total} municipalities with at least one recorded accident. Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`
                 : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
             </p>
-
-            <div className="aspect-square w-full md:float-right md:ml-8 md:mb-6 md:w-[46%] lg:w-[42%]">
-              <CantonBubbleChart data={rawData} />
-            </div>
 
             <p className="text-base leading-relaxed text-muted-foreground">
               Call it a map without a map on purpose: there is no
