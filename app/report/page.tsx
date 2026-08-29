@@ -674,18 +674,6 @@ export default function ReportPage() {
                 </div>
               )}
             </ScrollFreezeSection>
-
-            <p className="text-base leading-relaxed text-muted-foreground">
-              Neither canton is an outlier because its skiers behave differently
-              &mdash; both simply offer far more access to this terrain than
-              anywhere else in Switzerland. Of the 48 peaks above
-              4&apos;000&nbsp;m in the country, all but a couple sit in Valais,
-              with Graubünden contributing the only one east of the Rhône
-              valley. Every additional named summit is more start zones, more
-              skinning routes, and more days spent above treeline &mdash; which
-              is exactly the exposure the accident record in Sections 04 and 05
-              reflects.
-            </p>
           </div>
 
           {/* Section 07 — Why Ski Touring */}
@@ -693,6 +681,18 @@ export default function ReportPage() {
             <ScrollFreezeSection heightVh={200}>
               {(progress, focalRef) => (
                 <div className="flex w-full flex-col gap-3">
+                  <p className="text-base leading-relaxed text-muted-foreground">
+                    Neither canton is an outlier because its skiers behave
+                    differently &mdash; both simply offer far more access to
+                    this terrain than anywhere else in Switzerland. Of the 48
+                    peaks above 4&apos;000&nbsp;m in the country, all but a
+                    couple sit in Valais, with Graubünden contributing the
+                    only one east of the Rhône valley. Every additional named
+                    summit is more start zones, more skinning routes, and
+                    more days spent above treeline &mdash; which is exactly
+                    the exposure the accident record in Sections 04 and 05
+                    reflects.
+                  </p>
                   <SectionEyebrow index="07" label="Why Ski Touring" />
                   <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
                     Earning Your Turns, at a Cost
