@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import * as d3 from "d3";
 
 const LINE_COLOR = "#4a8fb5";
@@ -25,10 +25,12 @@ function linearRegression(points: YearPoint[]) {
 const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const clipId = `trend-reveal-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current || raw.length === 0) return;
     let cancelled = false;
+    let playIn: (() => void) | null = null;
 
     function render() {
       if (cancelled || !svgRef.current || !containerRef.current) return;
@@ -74,10 +76,7 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .append("g")
         .attr("transform", `translate(${margin.left},${margin.top})`);
 
-      const x = d3
-        .scaleLinear()
-        .domain([minYear, maxYear])
-        .range([0, innerW]);
+      const x = d3.scaleLinear().domain([minYear, maxYear]).range([0, innerW]);
 
       const maxDead = d3.max(points, (d) => d.dead) || 1;
       const y = d3
@@ -88,7 +87,13 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
 
       // Gridlines
       g.append("g")
-        .call(d3.axisLeft(y).ticks(4).tickSize(-innerW).tickFormat(() => ""))
+        .call(
+          d3
+            .axisLeft(y)
+            .ticks(4)
+            .tickSize(-innerW)
+            .tickFormat(() => ""),
+        )
         .call((axis) => axis.select(".domain").remove())
         .call((axis) =>
           axis
@@ -104,9 +109,7 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .call(
           d3
             .axisBottom(x)
-            .tickValues(
-              d3.range(Math.ceil(minYear / 10) * 10, maxYear + 1, 10),
-            )
+            .tickValues(d3.range(Math.ceil(minYear / 10) * 10, maxYear + 1, 10))
             .tickFormat((d) => String(d))
             .tickSize(0),
         )
@@ -125,6 +128,21 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .attr("opacity", 0.7)
         .attr("font-size", 10);
 
+      // A clip rect that grows from 0 to full width reveals the area and
+      // line together sweeping strictly left to right (earliest → latest
+      // year), rather than an arc-length-based dash reveal which can
+      // outrun the x-axis on a steep or wiggly curve.
+      svg
+        .append("clipPath")
+        .attr("id", clipId)
+        .append("rect")
+        .attr("x", 0)
+        .attr("y", 0)
+        .attr("width", 0)
+        .attr("height", innerH);
+
+      const revealGroup = g.append("g").attr("clip-path", `url(#${clipId})`);
+
       // Area fill under the actual line
       const area = d3
         .area<YearPoint>()
@@ -133,7 +151,8 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .y1((d) => y(d.dead))
         .curve(d3.curveMonotoneX);
 
-      g.append("path")
+      revealGroup
+        .append("path")
         .datum(points)
         .attr("d", area)
         .attr("fill", LINE_COLOR)
@@ -146,7 +165,7 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .y((d) => y(d.dead))
         .curve(d3.curveMonotoneX);
 
-      const path = g
+      revealGroup
         .append("path")
         .datum(points)
         .attr("d", line)
@@ -154,15 +173,6 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .attr("stroke", LINE_COLOR)
         .attr("stroke-width", 2)
         .attr("stroke-linejoin", "round");
-
-      const pathLength = (path.node() as SVGPathElement).getTotalLength();
-      path
-        .attr("stroke-dasharray", `${pathLength} ${pathLength}`)
-        .attr("stroke-dashoffset", pathLength)
-        .transition()
-        .duration(1400)
-        .ease(d3.easeCubicOut)
-        .attr("stroke-dashoffset", 0);
 
       // Linear regression trendline
       const trendLine = d3
@@ -180,7 +190,18 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .attr("stroke-dasharray", "6,5")
         .attr("opacity", 0);
 
-      trendPath.transition().delay(900).duration(700).attr("opacity", 0.5);
+      // Drawn once the chart actually scrolls into view, rather than
+      // immediately on mount — otherwise the animation finishes long
+      // before the reader scrolls down to see it.
+      playIn = () => {
+        svg
+          .select(`#${clipId} rect`)
+          .transition()
+          .duration(1400)
+          .ease(d3.easeCubicOut)
+          .attr("width", innerW);
+        trendPath.transition().delay(900).duration(700).attr("opacity", 0.5);
+      };
 
       // Legend
       const legend = svg
@@ -220,15 +241,28 @@ const TrendLineChart = ({ data: raw = [] }: { data?: any[] }) => {
         .attr("font-size", 10.5)
         .attr("fill", "currentColor")
         .attr("opacity", 0.75)
-        .text(
-          `Linear trend (${slope >= 0 ? "+" : ""}${slope.toFixed(2)}/yr)`,
-        );
+        .text(`Linear trend (${slope >= 0 ? "+" : ""}${slope.toFixed(2)}/yr)`);
     }
 
     render();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          playIn?.();
+          observer.disconnect();
+        }
+      },
+      // Shrinks the trigger area so the chart has to scroll well up into
+      // the viewport (not just barely peek in at the bottom) before the
+      // reveal starts.
+      { threshold: 0.3, rootMargin: "0px 0px -25% 0px" },
+    );
+    observer.observe(containerRef.current);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [raw]);
 

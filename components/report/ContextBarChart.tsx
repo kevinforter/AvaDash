@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import * as d3 from "d3";
+import { motion } from "motion/react";
 
 const ACCENT = "#1B5C85";
 const HIGHLIGHT = "#F43F5E";
@@ -27,7 +28,8 @@ export default function ContextBarChart({
       if (row["date"]) years.add(+row["date"].slice(0, 4));
       totalDead += +(row["number.dead"] ?? 0) || 0;
     });
-    const yearSpan = years.size > 0 ? Math.max(...years) - Math.min(...years) + 1 : 1;
+    const yearSpan =
+      years.size > 0 ? Math.max(...years) - Math.min(...years) + 1 : 1;
     const avalancheDeathsPerYear = totalDead / yearSpan;
 
     const skiInjured = findValue(skiData, "CH_SKI_INJURED_ANNUAL");
@@ -35,9 +37,21 @@ export default function ContextBarChart({
     const nonOccDeaths = findValue(skiData, "CH_NONOCC_DEATHS_ANNUAL");
 
     const items = [
-      { label: "Ski injuries", value: skiInjured, note: "on-piste, annual estimate" },
-      { label: "Snowboard injuries", value: snowboardInjured, note: "on-piste, annual estimate" },
-      { label: "Non-occupational deaths", value: nonOccDeaths, note: "all causes, annual estimate" },
+      {
+        label: "Ski injuries",
+        value: skiInjured,
+        note: "on-piste, annual estimate",
+      },
+      {
+        label: "Snowboard injuries",
+        value: snowboardInjured,
+        note: "on-piste, annual estimate",
+      },
+      {
+        label: "Non-occupational deaths",
+        value: nonOccDeaths,
+        note: "all causes, annual estimate",
+      },
       {
         label: "Avalanche deaths",
         value: avalancheDeathsPerYear,
@@ -64,7 +78,7 @@ export default function ContextBarChart({
 
   return (
     <div className="w-full space-y-4">
-      {bars.map((bar) => (
+      {bars.map((bar, i) => (
         <div key={bar.label} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             <span>{bar.label}</span>
@@ -76,11 +90,18 @@ export default function ContextBarChart({
             </span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-foreground/10">
-            <div
+            <motion.div
               className="h-full rounded-full"
               style={{
-                width: `${scale(Math.max(1, bar.value))}%`,
                 backgroundColor: bar.highlight ? HIGHLIGHT : ACCENT,
+              }}
+              initial={{ width: "0%" }}
+              whileInView={{ width: `${scale(Math.max(1, bar.value))}%` }}
+              viewport={{ once: true, amount: 0.4, margin: "0px 0px -20% 0px" }}
+              transition={{
+                duration: 0.9,
+                delay: i * 0.12,
+                ease: [0.16, 1, 0.3, 1],
               }}
             />
           </div>

@@ -12,7 +12,10 @@ interface DotMatrixChartProps {
   skiData?: any[];
 }
 
-const DotMatrixChart = ({ data: raw = [], skiData = [] }: DotMatrixChartProps) => {
+const DotMatrixChart = ({
+  data: raw = [],
+  skiData = [],
+}: DotMatrixChartProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -60,6 +63,7 @@ const DotMatrixChart = ({ data: raw = [], skiData = [] }: DotMatrixChartProps) =
   useEffect(() => {
     if (!svgRef.current || !containerRef.current || !summary) return;
     let cancelled = false;
+    let playIn: (() => void) | null = null;
 
     function render() {
       if (cancelled || !svgRef.current || !containerRef.current || !summary)
@@ -98,27 +102,63 @@ const DotMatrixChart = ({ data: raw = [], skiData = [] }: DotMatrixChartProps) =
         .append("g")
         .attr("transform", `translate(${margin.left},${offsetY})`);
 
-      g.selectAll("circle")
-        .data(d3.range(n))
+      const cyFor = (i: number) => Math.floor(i / cols) * cell + cell / 2;
+
+      // Gray context dots are already in place — they aren't the story,
+      // just the backdrop, so they render at full size immediately.
+      g.selectAll("circle.context")
+        .data(d3.range(summary.avalancheDots, n))
         .join("circle")
+        .attr("class", "context")
         .attr("cx", (i) => (i % cols) * cell + cell / 2)
-        .attr("cy", (i) => Math.floor(i / cols) * cell + cell / 2)
-        .attr("r", 0)
-        .attr("fill", (i) =>
-          i < summary.avalancheDots ? AVALANCHE_COLOR : "currentColor",
-        )
-        .attr("opacity", (i) => (i < summary.avalancheDots ? 1 : CONTEXT_OPACITY))
-        .transition()
-        .duration(500)
-        .delay((_, i) => (i / n) * 700)
-        .ease(d3.easeCubicOut)
-        .attr("r", radius);
+        .attr("cy", cyFor)
+        .attr("r", radius)
+        .attr("fill", "currentColor")
+        .attr("opacity", CONTEXT_OPACITY);
+
+      // Blue avalanche dots are the story: each one drops into its slot
+      // from just above, staggered like they're being placed by hand.
+      const blueDots = g
+        .selectAll("circle.avalanche")
+        .data(d3.range(summary.avalancheDots))
+        .join("circle")
+        .attr("class", "avalanche")
+        .attr("cx", (i) => (i % cols) * cell + cell / 2)
+        .attr("cy", (i) => cyFor(i) - cell * 2.2)
+        .attr("r", radius)
+        .attr("fill", AVALANCHE_COLOR)
+        .attr("opacity", 0);
+
+      // Drawn once the chart actually scrolls into view.
+      playIn = () => {
+        blueDots
+          .transition()
+          .duration(420)
+          .delay((i) => (i / summary.avalancheDots) * 900)
+          .ease(d3.easeBackOut.overshoot(1.7))
+          .attr("cy", cyFor)
+          .attr("opacity", 1);
+      };
     }
 
     render();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          playIn?.();
+          observer.disconnect();
+        }
+      },
+      // Shrinks the trigger area so the reveal starts once the chart is
+      // well into the viewport, not the instant it peeks in at the bottom.
+      { threshold: 0.3, rootMargin: "0px 0px -25% 0px" },
+    );
+    observer.observe(containerRef.current);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [summary]);
 
@@ -151,9 +191,9 @@ const DotMatrixChart = ({ data: raw = [], skiData = [] }: DotMatrixChartProps) =
           Other non-occupational deaths
         </span>
         <span>
-          1 dot &asymp; {summary.perDot} deaths &middot; {summary.pct.toFixed(1)}%
-          of Switzerland&apos;s non-occupational deaths ({summary.yearRange})
-          were avalanche fatalities
+          1 dot &asymp; {summary.perDot} deaths &middot;{" "}
+          {summary.pct.toFixed(1)}% of Switzerland&apos;s non-occupational
+          deaths ({summary.yearRange}) were avalanche fatalities
         </span>
       </div>
     </div>

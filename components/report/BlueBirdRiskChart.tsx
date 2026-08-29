@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useId, useRef } from "react";
 import * as d3 from "d3";
 
 const LINE_COLOR = "#1B5C85";
@@ -32,13 +32,17 @@ interface BlueBirdRiskChartProps {
   data?: RiskPoint[];
 }
 
-const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) => {
+const BlueBirdRiskChart = ({
+  data = PLACEHOLDER_DATA,
+}: BlueBirdRiskChartProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const clipId = `bluebird-reveal-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
 
   useEffect(() => {
     if (!svgRef.current || !containerRef.current || data.length === 0) return;
     let cancelled = false;
+    let playIn: (() => void) | null = null;
 
     function render() {
       if (cancelled || !svgRef.current || !containerRef.current) return;
@@ -67,7 +71,13 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
       const y = d3.scaleLinear().domain([0, 108]).range([innerH, 0]);
 
       g.append("g")
-        .call(d3.axisLeft(y).ticks(3).tickSize(-innerW).tickFormat(() => ""))
+        .call(
+          d3
+            .axisLeft(y)
+            .ticks(3)
+            .tickSize(-innerW)
+            .tickFormat(() => ""),
+        )
         .call((axis) => axis.select(".domain").remove())
         .call((axis) =>
           axis
@@ -101,6 +111,20 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
         .attr("opacity", 0.7)
         .attr("font-size", 10);
 
+      // A clip rect that grows from 0 to full width sweeps the area and
+      // line in strictly left to right, matching the trend-line chart in
+      // Section 01.
+      svg
+        .append("clipPath")
+        .attr("id", clipId)
+        .append("rect")
+        .attr("x", 0)
+        .attr("y", 0)
+        .attr("width", 0)
+        .attr("height", innerH);
+
+      const revealGroup = g.append("g").attr("clip-path", `url(#${clipId})`);
+
       const area = d3
         .area<RiskPoint>()
         .x((d) => x(d.daysSinceSnow))
@@ -108,7 +132,8 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
         .y1((d) => y(d.involvementIndex))
         .curve(d3.curveMonotoneX);
 
-      g.append("path")
+      revealGroup
+        .append("path")
         .datum(data)
         .attr("d", area)
         .attr("fill", LINE_COLOR)
@@ -120,7 +145,8 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
         .y((d) => y(d.involvementIndex))
         .curve(d3.curveMonotoneX);
 
-      g.append("path")
+      revealGroup
+        .append("path")
         .datum(data)
         .attr("d", line)
         .attr("fill", "none")
@@ -132,22 +158,24 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
       const peak = data.reduce((a, b) =>
         b.involvementIndex > a.involvementIndex ? b : a,
       );
-      g.append("circle")
+      const peakDot = g
+        .append("circle")
         .attr("cx", x(peak.daysSinceSnow))
         .attr("cy", y(peak.involvementIndex))
-        .attr("r", 3.5)
+        .attr("r", 0)
         .attr("fill", LINE_COLOR);
-      g.append("text")
+      const peakLabel = g
+        .append("text")
         .attr("x", x(peak.daysSinceSnow))
         .attr("y", y(peak.involvementIndex) - 10)
         .attr("text-anchor", "middle")
         .attr("font-family", "monospace")
         .attr("font-size", 10)
         .attr("fill", "currentColor")
-        .attr("opacity", 0.8)
+        .attr("opacity", 0)
         .text("bluebird peak");
 
-      svg
+      const illustrativeLabel = svg
         .append("text")
         .attr("x", margin.left)
         .attr("y", 14)
@@ -155,14 +183,48 @@ const BlueBirdRiskChart = ({ data = PLACEHOLDER_DATA }: BlueBirdRiskChartProps) 
         .attr("font-size", 9.5)
         .attr("letter-spacing", "0.08em")
         .attr("fill", "currentColor")
-        .attr("opacity", 0.5)
+        .attr("opacity", 0)
         .text("ILLUSTRATIVE — PENDING WEATHER-DATA JOIN");
+
+      // Drawn once the chart actually scrolls into view.
+      playIn = () => {
+        svg
+          .select(`#${clipId} rect`)
+          .transition()
+          .duration(1200)
+          .ease(d3.easeCubicOut)
+          .attr("width", innerW);
+        peakDot
+          .transition()
+          .delay(1200)
+          .duration(300)
+          .ease(d3.easeBackOut.overshoot(2))
+          .attr("r", 3.5);
+        peakLabel.transition().delay(1300).duration(400).attr("opacity", 0.8);
+        illustrativeLabel
+          .transition()
+          .delay(200)
+          .duration(500)
+          .attr("opacity", 0.5);
+      };
     }
 
     render();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          playIn?.();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3, rootMargin: "0px 0px -25% 0px" },
+    );
+    observer.observe(containerRef.current);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
     };
   }, [data]);
 

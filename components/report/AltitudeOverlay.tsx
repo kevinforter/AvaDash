@@ -3,8 +3,32 @@
 import React, { useMemo } from "react";
 import * as d3 from "d3";
 import Image from "next/image";
+import { motion, Variants } from "motion/react";
 
 const HIGHLIGHT = "#4a8fb5";
+
+const staggerContainer: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+
+const fadeVariant: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] },
+  },
+};
+
+const lineVariant: Variants = {
+  hidden: { opacity: 0, scaleX: 0 },
+  visible: {
+    opacity: 1,
+    scaleX: 1,
+    transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+  },
+};
 
 interface AltitudeOverlayProps {
   data?: any[];
@@ -62,44 +86,58 @@ export default function AltitudeOverlay({
           priority={false}
         />
 
-        {/* Highlighted band — the elevation range with the most accidents */}
-        <div
-          className="absolute inset-x-0 border-y"
-          style={{
-            top: `${toTop(peak.end)}%`,
-            height: `${toTop(peak.start) - toTop(peak.end)}%`,
-            backgroundColor: `${HIGHLIGHT}33`,
-            borderColor: `${HIGHLIGHT}99`,
-          }}
-        />
-
-        {/* Elevation grid lines */}
-        {lines.map((elevation) => (
-          <div
-            key={elevation}
-            className="absolute inset-x-0 flex items-center"
-            style={{ top: `${toTop(elevation)}%` }}
-          >
-            <div
-              className="h-px w-full border-t border-dashed"
-              style={{ borderColor: `${HIGHLIGHT}` }}
-            />
-            <span className="absolute left-2 -translate-y-1/2 rounded-sm bg-black/60 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-white">
-              {elevation.toLocaleString("de-CH")} m
-            </span>
-          </div>
-        ))}
-
-        {/* Peak band callout */}
-        <div
-          className="absolute right-2 -translate-y-1/2 rounded-sm px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-white shadow-sm"
-          style={{
-            top: `${(toTop(peak.start) + toTop(peak.end)) / 2}%`,
-            backgroundColor: HIGHLIGHT,
-          }}
+        {/* The photo is already there — only the elevation overlay draws in
+            as the reader scrolls to it. */}
+        <motion.div
+          className="absolute inset-0"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3, margin: "0px 0px -20% 0px" }}
+          variants={staggerContainer}
         >
-          {peak.start}&ndash;{peak.end} m &middot; {peakShare}% of accidents
-        </div>
+          {/* Highlighted band — the elevation range with the most accidents */}
+          <motion.div
+            variants={fadeVariant}
+            className="absolute inset-x-0 border-y"
+            style={{
+              top: `${toTop(peak.end)}%`,
+              height: `${toTop(peak.start) - toTop(peak.end)}%`,
+              backgroundColor: `${HIGHLIGHT}33`,
+              borderColor: `${HIGHLIGHT}99`,
+            }}
+          />
+
+          {/* Elevation grid lines */}
+          {lines.map((elevation) => (
+            <motion.div
+              key={elevation}
+              variants={fadeVariant}
+              className="absolute inset-x-0 flex items-center"
+              style={{ top: `${toTop(elevation)}%` }}
+            >
+              <motion.div
+                variants={lineVariant}
+                className="h-px w-full border-t border-dashed"
+                style={{ borderColor: HIGHLIGHT, transformOrigin: "left" }}
+              />
+              <span className="absolute left-2 -translate-y-1/2 rounded-sm bg-black/60 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-white">
+                {elevation.toLocaleString("de-CH")} m
+              </span>
+            </motion.div>
+          ))}
+
+          {/* Peak band callout */}
+          <motion.div
+            variants={fadeVariant}
+            className="absolute right-2 -translate-y-1/2 rounded-sm px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-white shadow-sm"
+            style={{
+              top: `${(toTop(peak.start) + toTop(peak.end)) / 2}%`,
+              backgroundColor: HIGHLIGHT,
+            }}
+          >
+            {peak.start}&ndash;{peak.end} m &middot; {peakShare}% of accidents
+          </motion.div>
+        </motion.div>
       </div>
       <div className="px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
         Fig. 4.1 &mdash; Start-zone elevation of every recorded accident, banded

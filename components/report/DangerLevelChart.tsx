@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { motion } from "motion/react";
 
 const ACCENT = "#1B5C85";
 const HIGHLIGHT = "#F43F5E";
@@ -17,7 +18,9 @@ interface DangerLevelChartProps {
   data?: any[];
 }
 
-export default function DangerLevelChart({ data: raw = [] }: DangerLevelChartProps) {
+export default function DangerLevelChart({
+  data: raw = [],
+}: DangerLevelChartProps) {
   const { bars, rated } = useMemo(() => {
     const counts = new Map<string, number>();
     let rated = 0;
@@ -54,7 +57,7 @@ export default function DangerLevelChart({ data: raw = [] }: DangerLevelChartPro
 
   return (
     <div className="w-full space-y-3">
-      {bars.map((bar) => (
+      {bars.map((bar, i) => (
         <div key={bar.level} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
             <span>{bar.label}</span>
@@ -63,11 +66,16 @@ export default function DangerLevelChart({ data: raw = [] }: DangerLevelChartPro
             </span>
           </div>
           <div className="h-2.5 w-full overflow-hidden rounded-full bg-foreground/10">
-            <div
+            <motion.div
               className="h-full rounded-full"
-              style={{
-                width: `${(bar.pct / maxPct) * 100}%`,
-                backgroundColor: bar.highlight ? HIGHLIGHT : ACCENT,
+              style={{ backgroundColor: bar.highlight ? HIGHLIGHT : ACCENT }}
+              initial={{ width: "0%" }}
+              whileInView={{ width: `${(bar.pct / maxPct) * 100}%` }}
+              viewport={{ once: true, amount: 0.4, margin: "0px 0px -20% 0px" }}
+              transition={{
+                duration: 0.8,
+                delay: i * 0.12,
+                ease: [0.16, 1, 0.3, 1],
               }}
             />
           </div>

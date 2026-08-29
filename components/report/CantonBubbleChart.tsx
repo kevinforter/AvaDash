@@ -30,12 +30,16 @@ const CantonBubbleChart = ({ data: raw = [] }: CantonBubbleChartProps) => {
   useEffect(() => {
     if (!svgRef.current || !containerRef.current || raw.length === 0) return;
     let cancelled = false;
+    let playIn: (() => void) | null = null;
 
     function render() {
       if (cancelled || !svgRef.current || !containerRef.current) return;
 
       // ── Aggregate accidents per canton → municipality ────────────────────
-      const cantons = new Map<string, Map<string, { count: number; dead: number }>>();
+      const cantons = new Map<
+        string,
+        Map<string, { count: number; dead: number }>
+      >();
       for (const row of raw) {
         const canton = row["canton"];
         if (!canton) continue;
@@ -117,7 +121,9 @@ const CantonBubbleChart = ({ data: raw = [] }: CantonBubbleChartProps) => {
         .attr("r", (d: any) => d.r)
         .attr("fill", "none")
         .attr("stroke", (d: any) =>
-          HIGHLIGHT_CANTONS.has(d.data.canton) ? HIGHLIGHT_COLOR : "currentColor",
+          HIGHLIGHT_CANTONS.has(d.data.canton)
+            ? HIGHLIGHT_COLOR
+            : "currentColor",
         )
         .attr("stroke-opacity", (d: any) =>
           HIGHLIGHT_CANTONS.has(d.data.canton) ? 0.4 : 0.15,
@@ -136,7 +142,9 @@ const CantonBubbleChart = ({ data: raw = [] }: CantonBubbleChartProps) => {
           .attr("letter-spacing", "0.08em")
           .attr(
             "fill",
-            HIGHLIGHT_CANTONS.has(d.data.canton) ? HIGHLIGHT_COLOR : "currentColor",
+            HIGHLIGHT_CANTONS.has(d.data.canton)
+              ? HIGHLIGHT_COLOR
+              : "currentColor",
           )
           .attr("opacity", HIGHLIGHT_CANTONS.has(d.data.canton) ? 1 : 0.5)
           .text(`${d.data.canton} · ${d.value}`);
@@ -170,49 +178,86 @@ const CantonBubbleChart = ({ data: raw = [] }: CantonBubbleChartProps) => {
           tooltip.style("opacity", "0");
         });
 
-      node
-        .append("circle")
-        .attr("r", 0)
-        .attr("fill", (d: any) =>
-          HIGHLIGHT_CANTONS.has(d.data.canton) ? HIGHLIGHT_COLOR : "currentColor",
-        )
-        .attr("opacity", (d: any) =>
-          HIGHLIGHT_CANTONS.has(d.data.canton) ? 0.85 : 0.18,
-        )
-        .transition()
-        .duration(600)
-        .delay((_: any, i: number) => i * 2)
-        .ease(d3.easeCubicOut)
-        .attr("r", (d: any) => d.r);
+      // Gray municipality bubbles are already there — only GR and VS, the
+      // two cantons the section is actually about, animate in on scroll.
+      const highlighted = (d: any) => HIGHLIGHT_CANTONS.has(d.data.canton);
 
       node
-        .filter((d: any) => d.r > 13)
+        .filter((d: any) => !highlighted(d))
+        .append("circle")
+        .attr("r", (d: any) => d.r)
+        .attr("fill", "currentColor")
+        .attr("opacity", 0.18);
+
+      const highlightCircles = node
+        .filter(highlighted)
+        .append("circle")
+        .attr("r", 0)
+        .attr("fill", HIGHLIGHT_COLOR)
+        .attr("opacity", 0.85);
+
+      node
+        .filter((d: any) => !highlighted(d) && d.r > 13)
         .append("text")
         .attr("text-anchor", "middle")
         .attr("dy", "0.32em")
         .attr("font-size", (d: any) => Math.min(11, d.r * 0.3))
         .attr("font-weight", 600)
-        .attr("fill", (d: any) =>
-          HIGHLIGHT_CANTONS.has(d.data.canton) ? "#ffffff" : "currentColor",
-        )
+        .attr("fill", "currentColor")
+        .attr("opacity", 0.6)
+        .text((d: any) =>
+          d.data.municipality.length > 12
+            ? `${d.data.municipality.slice(0, 11)}…`
+            : d.data.municipality,
+        );
+
+      const highlightLabels = node
+        .filter((d: any) => highlighted(d) && d.r > 13)
+        .append("text")
+        .attr("text-anchor", "middle")
+        .attr("dy", "0.32em")
+        .attr("font-size", (d: any) => Math.min(11, d.r * 0.3))
+        .attr("font-weight", 600)
+        .attr("fill", "#ffffff")
         .attr("opacity", 0)
         .text((d: any) =>
           d.data.municipality.length > 12
             ? `${d.data.municipality.slice(0, 11)}…`
             : d.data.municipality,
-        )
-        .transition()
-        .delay(450)
-        .duration(400)
-        .attr("opacity", (d: any) =>
-          HIGHLIGHT_CANTONS.has(d.data.canton) ? 1 : 0.6,
         );
+
+      playIn = () => {
+        highlightCircles
+          .transition()
+          .duration(500)
+          .delay((_: any, i: number) => i * 5)
+          .ease(d3.easeBackOut.overshoot(1.4))
+          .attr("r", (d: any) => d.r);
+
+        highlightLabels
+          .transition()
+          .delay(350)
+          .duration(400)
+          .attr("opacity", 1);
+      };
     }
 
     render();
 
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          playIn?.();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3, rootMargin: "0px 0px -25% 0px" },
+    );
+    observer.observe(containerRef.current);
+
     return () => {
       cancelled = true;
+      observer.disconnect();
       if (containerRef.current) {
         d3.select(containerRef.current).selectAll("[role='tooltip']").remove();
       }
