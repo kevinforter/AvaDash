@@ -94,29 +94,51 @@ export default function Dashboard() {
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
       {/* Home button – vertically centered on the left edge */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
-        <Button
-          variant="outline"
-          size="sm"
+        <button
+          type="button"
           aria-label="Go to home"
           onClick={() => {
             setNavDirection("back");
             router.push(getLastSectionPath());
           }}
+          className="relative flex w-36 aspect-[476/236] text-sm font-medium text-white transition-opacity hover:opacity-80"
         >
-          <ChevronUp /> Home
-        </Button>
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
+          />
+          <span className="relative flex h-full w-full">
+            <span className="flex flex-[4] translate-x-2 items-center justify-center">
+              Home
+            </span>
+            <span className="flex flex-[3] -translate-x-1 items-center justify-center">
+              <ChevronUp className="h-4 w-4" />
+            </span>
+          </span>
+        </button>
       </div>
 
       {/* Report button – vertically centered on the right edge */}
-      <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
-        <Button
-          variant="outline"
-          size="sm"
+      <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 rotate-90">
+        <button
+          type="button"
           aria-label="Open report"
           onClick={() => router.push("/report")}
+          className="relative flex w-36 aspect-[476/236] text-sm font-medium text-white transition-opacity hover:opacity-80"
         >
-          <FileText /> Report
-        </Button>
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
+          />
+          <span className="relative flex h-full w-full">
+            <span className="flex flex-[4] translate-x-2 items-center justify-center">
+              Report
+            </span>
+            <span className="flex flex-[3] -translate-x-1 items-center justify-center">
+              <FileText className="h-4 w-4" />
+            </span>
+          </span>
+        </button>
       </div>
       <div className="mx-auto h-full w-full max-w-7xl flex flex-col">
         {/* Bento grid: 6 cols × 5 rows
