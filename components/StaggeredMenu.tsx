@@ -599,12 +599,20 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                 )}
               </ul>
 
-              <Button
-                variant="default"
-                className="w-full py-6 text-lg font-semibold tracking-wide"
-              >
-                <Link href="/dashboard">Dashboard</Link>
-              </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  variant="default"
+                  className="w-full h-14 text-lg font-semibold tracking-wide"
+                >
+                  <Link href="/dashboard">Dashboard</Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full h-14 text-lg font-semibold tracking-wide"
+                >
+                  <Link href="/report">Report</Link>
+                </Button>
+              </div>
 
               {displaySocials && socialItems && socialItems.length > 0 && (
                 <div

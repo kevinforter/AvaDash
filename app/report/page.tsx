@@ -5,12 +5,14 @@ import * as d3 from "d3";
 import Lenis from "lenis";
 import { motion, Variants } from "motion/react";
 import { useRouter } from "next/navigation";
-import { ChevronUp } from "lucide-react";
+import Link from "next/link";
+import { ChevronUp, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import BlurText from "@/components/BlurText";
 import DispatchMeta from "@/components/sections/DispatchMeta";
 import SectionEyebrow from "@/components/sections/SectionEyebrow";
+import Footer from "@/components/Footer";
 import TrendLineChart from "@/components/report/TrendLineChart";
 import DotMatrixChart from "@/components/report/DotMatrixChart";
 import ContextBarChart from "@/components/report/ContextBarChart";
@@ -240,6 +242,18 @@ export default function ReportPage() {
           <ChevronUp /> Back
         </Button>
       </div>
+
+      <Button
+        variant="default"
+        size="lg"
+        className="fixed bottom-6 right-6 z-40 rounded-full px-6 h-12 text-base shadow-2xl"
+        asChild
+      >
+        <Link href="/dashboard">
+          <LayoutDashboard className="mr-2 h-4 w-4" />
+          Dashboard
+        </Link>
+      </Button>
 
       <main className="flex flex-col items-center px-8 pb-16 text-center">
         <div className="flex w-full max-w-4xl flex-col items-center space-y-10 2xl:max-w-6xl">
@@ -796,6 +810,8 @@ export default function ReportPage() {
           </div>
         </div>
       </main>
+
+      <Footer />
     </div>
   );
 }
