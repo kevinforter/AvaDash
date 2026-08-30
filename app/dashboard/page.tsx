@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronUp, Building2, House, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
+import { getLastSectionPath } from "@/lib/lastSection";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
 import BeeswarmChart from "@/components/dashboard/beeswarm";
@@ -91,18 +92,18 @@ export default function Dashboard() {
 
   return (
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
-      {/* Back button – vertically centered on the left edge */}
+      {/* Home button – vertically centered on the left edge */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
         <Button
           variant="outline"
           size="sm"
-          aria-label="Go back"
+          aria-label="Go to home"
           onClick={() => {
             setNavDirection("back");
-            router.back();
+            router.push(getLastSectionPath());
           }}
         >
-          <ChevronUp /> Back
+          <ChevronUp /> Home
         </Button>
       </div>
 

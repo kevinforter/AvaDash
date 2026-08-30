@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import Lenis from "lenis";
 import { sectionIndexForPath, sections } from "@/lib/sections";
+import { setLastSectionPath } from "@/lib/lastSection";
 import { Button } from "@/components/ui/button";
 import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 import HomeSection from "@/components/sections/HomeSection";
@@ -43,6 +44,7 @@ export default function SectionsScroller({
     const index = sections.findIndex((s) => s.id === targetSection);
     if (index !== -1) {
       setActiveIndex(index);
+      setLastSectionPath(sections[index].path);
     }
     // Deferred a frame: Next.js can settle the restored route in two quick
     // successive commits when returning from outside the group (its own
@@ -106,6 +108,7 @@ export default function SectionsScroller({
 
           setActiveIndex(index);
           const path = sections[index].path;
+          setLastSectionPath(path);
           if (window.location.pathname !== path) {
             window.history.replaceState(null, "", path);
           }

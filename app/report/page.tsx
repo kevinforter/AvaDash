@@ -4,11 +4,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import Lenis from "lenis";
 import { motion, Variants } from "motion/react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ChevronUp, LayoutDashboard } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { setNavDirection } from "@/lib/navDirection";
 import BlurText from "@/components/BlurText";
 import DispatchMeta from "@/components/sections/DispatchMeta";
 import SectionEyebrow from "@/components/sections/SectionEyebrow";
@@ -51,7 +49,6 @@ const scaleIn: Variants = {
 
 
 export default function ReportPage() {
-  const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [rawData, setRawData] = useState<any[]>([]);
   const [skiData, setSkiData] = useState<any[]>([]);
@@ -228,21 +225,6 @@ export default function ReportPage() {
 
   return (
     <div ref={rootRef} className="relative min-h-screen w-full bg-background">
-      {/* Back button – vertically centered on the left edge, matches dashboard */}
-      <div className="fixed left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
-        <Button
-          variant="outline"
-          size="sm"
-          aria-label="Go back"
-          onClick={() => {
-            setNavDirection("back");
-            router.back();
-          }}
-        >
-          <ChevronUp /> Back
-        </Button>
-      </div>
-
       <Button
         variant="default"
         size="lg"
