@@ -603,12 +603,14 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                 <Button
                   variant="default"
                   className="w-full h-14 text-lg font-semibold tracking-wide"
+                  asChild
                 >
                   <Link href="/dashboard">Dashboard</Link>
                 </Button>
                 <Button
                   variant="outline"
                   className="w-full h-14 text-lg font-semibold tracking-wide"
+                  asChild
                 >
                   <Link href="/report">Report</Link>
                 </Button>
