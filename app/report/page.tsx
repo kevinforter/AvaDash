@@ -25,6 +25,7 @@ import SwitzerlandMountainMap, {
 import ActivityCompositionChart from "@/components/report/ActivityCompositionChart";
 import DangerLevelChart from "@/components/report/DangerLevelChart";
 import BlueBirdRiskChart from "@/components/report/BlueBirdRiskChart";
+import HeroStatCycler from "@/components/report/HeroStatCycler";
 import { CANTON_NAMES } from "@/lib/cantons";
 
 const fadeUp: Variants = {
@@ -46,10 +47,6 @@ const scaleIn: Variants = {
   },
 };
 
-const staggerContainer: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
-};
 
 export default function ReportPage() {
   const router = useRouter();
@@ -94,6 +91,16 @@ export default function ReportPage() {
       avgDeathsPerYear: dead / yearSpan,
     };
   }, [rawData]);
+
+  const heroStats = useMemo(
+    () => [
+      { label: "Recorded accidents", value: stats.totalAccidents },
+      { label: "Total fatalities", value: stats.totalDead },
+      { label: "Avg. deaths / year", value: stats.avgDeathsPerYear.toFixed(1) },
+      { label: "Years covered", value: stats.yearRange },
+    ],
+    [stats],
+  );
 
   const elevationConclusion = useMemo(() => {
     const elevations: number[] = [];
@@ -234,65 +241,44 @@ export default function ReportPage() {
         </Button>
       </div>
 
-      <main className="flex flex-col items-center px-8 py-16 text-center">
+      <main className="flex flex-col items-center px-8 pb-16 text-center">
         <div className="flex w-full max-w-4xl flex-col items-center space-y-10 2xl:max-w-6xl">
           {/* Masthead */}
-          <div className="flex w-full max-w-4xl flex-col items-center space-y-6 px-4 pt-4">
-            <DispatchMeta edition="Vol. I / No. 03" section="Report" />
-            <BlurText
-              text="The Findings."
-              delay={40}
-              animateBy="words"
-              direction="bottom"
-              className="text-5xl font-extrabold uppercase tracking-tight sm:text-7xl font-playfair-display"
-            />
-            <BlurText
-              text="Ninety years of avalanche fatalities, read against Switzerland's wider winter-sport risk."
-              delay={50}
-              animateBy="words"
-              direction="bottom"
-              className="mx-auto max-w-2xl text-center text-xl leading-tight text-muted-foreground sm:text-3xl"
-              segmentClassName={(segment) =>
-                segment === "wider" || segment === "risk."
-                  ? "font-playfair-display italic tracking-tight text-foreground"
-                  : ""
-              }
-            />
-          </div>
+          <ScrollFreezeSection heightVh={220} align="top" className="w-full">
+            {(progress) => (
+              <div className="flex w-full flex-col gap-6 border-y border-foreground/20 px-4 py-8">
+                <DispatchMeta edition="Vol. I / No. 03" section="Report" />
+                <div className="grid w-full grid-cols-1 gap-8 md:grid-cols-[1.5fr_auto_1fr] md:gap-10">
+                  <BlurText
+                    text="The Findings."
+                    delay={40}
+                    animateBy="words"
+                    direction="bottom"
+                    className="text-5xl font-extrabold uppercase tracking-tight sm:text-7xl font-playfair-display"
+                  />
 
-          {/* Stat row */}
-          <motion.div
-            className="grid w-full grid-cols-2 divide-x divide-foreground/15 border-y border-foreground/20 py-6 sm:grid-cols-4"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.4, margin: "0px 0px -20% 0px" }}
-            variants={staggerContainer}
-          >
-            {[
-              { label: "Recorded accidents", value: stats.totalAccidents },
-              { label: "Total fatalities", value: stats.totalDead },
-              {
-                label: "Avg. deaths / year",
-                value: stats.avgDeathsPerYear.toFixed(1),
-              },
-              { label: "Years covered", value: stats.yearRange },
-            ].map((s) => (
-              <motion.div
-                key={s.label}
-                className="flex flex-col items-center gap-1 px-2"
-                variants={fadeUp}
-              >
-                <span className="text-3xl font-bold tracking-tight font-playfair-display text-foreground sm:text-4xl">
-                  {typeof s.value === "number"
-                    ? s.value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "'")
-                    : s.value}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  {s.label}
-                </span>
-              </motion.div>
-            ))}
-          </motion.div>
+                  <div className="hidden h-full w-px bg-foreground/15 md:block" />
+
+                  <div className="w-full self-center">
+                    <HeroStatCycler stats={heroStats} progress={progress} />
+                  </div>
+                </div>
+
+                <BlurText
+                  text="Ninety years of avalanche fatalities, read against Switzerland's wider winter-sport risk."
+                  delay={50}
+                  animateBy="words"
+                  direction="bottom"
+                  className="max-w-2xl text-left text-xl leading-tight text-muted-foreground sm:text-3xl"
+                  segmentClassName={(segment) =>
+                    segment === "wider" || segment === "risk."
+                      ? "font-playfair-display italic tracking-tight text-foreground"
+                      : ""
+                  }
+                />
+              </div>
+            )}
+          </ScrollFreezeSection>
 
           {/* Section 01 — The Trend */}
           <div className="w-full space-y-3 text-left">

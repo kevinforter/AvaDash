@@ -22,13 +22,19 @@ interface ScrollFreezeSectionProps {
    * stays pinned for (heightVh - 100)vh of extra scroll before releasing. */
   heightVh?: number;
   className?: string;
+  /** "center" (default) vertically centers the focal element in the
+   * viewport while pinned — see the focalRef note below. "top" pins the
+   * block flush to the top of the viewport instead, like a masthead, and
+   * ignores focalRef entirely. */
+  align?: "center" | "top";
   /** `focalRef` should be attached to whichever child is the actual
    * graphic (the map, the chart) — the thing that should end up centered
    * in the viewport while pinned. Heading/paragraph text usually sits
    * above it in the same frozen block; centering the *block* as a whole
    * would drag the graphic below center along with that text. Centering
    * on the focal element instead keeps the graphic where the user expects
-   * it regardless of how much text rides along above it. */
+   * it regardless of how much text rides along above it. Unused when
+   * `align="top"`. */
   children: (
     progress: MotionValue<number>,
     focalRef: React.RefObject<HTMLDivElement | null>,
@@ -38,6 +44,7 @@ interface ScrollFreezeSectionProps {
 export default function ScrollFreezeSection({
   heightVh = 260,
   className,
+  align = "center",
   children,
 }: ScrollFreezeSectionProps) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -62,6 +69,11 @@ export default function ScrollFreezeSection({
   // genuinely pinned, so the approach/release phases render at their real
   // flow position instead.
   useLayoutEffect(() => {
+    if (align === "top") {
+      setTopOffset(0);
+      return;
+    }
+
     const contentEl = contentRef.current;
     if (!contentEl) return;
 
@@ -84,7 +96,7 @@ export default function ScrollFreezeSection({
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [align]);
 
   const { scrollYProgress } = useScroll({
     target: trackRef,
