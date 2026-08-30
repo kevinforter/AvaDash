@@ -180,7 +180,7 @@ const ParallaxImage = memo(function ParallaxImage({
         loading="lazy"
         decoding="async"
         className={cn(
-          "aspect-4/3 h-20 w-32 rounded-lg object-cover shadow-sm ring-1 ring-black/10 sm:h-40 sm:w-56 md:h-52 md:w-80 lg:h-60 lg:w-[26rem] xl:h-64 xl:w-[28rem] 2xl:h-72 2xl:w-[32rem] dark:ring-white/10",
+          "aspect-4/3 h-20 w-32 rounded-lg object-cover shadow-sm ring-1 ring-black/10 sm:h-36 sm:w-52 md:h-44 md:w-64 lg:h-48 lg:w-72 xl:h-52 xl:w-80 2xl:h-60 2xl:w-96 dark:ring-white/10",
           imageClassName,
         )}
       />
