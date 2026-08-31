@@ -25,7 +25,7 @@ export default function AboutSection() {
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-5xl font-extrabold uppercase tracking-tight sm:text-7xl font-playfair-display"
+              className="text-6xl font-extrabold uppercase tracking-tight sm:text-8xl font-playfair-display"
             />
             <div className="flex flex-row justify-center items-center">
               <BlurText
@@ -33,7 +33,7 @@ export default function AboutSection() {
                 delay={50}
                 animateBy="words"
                 direction="bottom"
-                className="text-xl text-muted-foreground sm:text-3xl text-center max-w-2xl mx-auto leading-tight"
+                className="text-2xl text-muted-foreground sm:text-4xl text-center max-w-2xl mx-auto leading-tight"
                 segmentClassName={(segment) =>
                   segment === "enhance" || segment === "safety."
                     ? "font-playfair-display italic tracking-tight text-foreground"
@@ -49,10 +49,10 @@ export default function AboutSection() {
             <div className="flex flex-col justify-center space-y-10 order-2 md:order-1 h-full md:border-r md:border-foreground/15 md:pr-10">
               <div className="flex flex-col space-y-3">
                 <SectionEyebrow index="01" label="The Vision" />
-                <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+                <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                   The Vision
                 </h2>
-                <p className="text-muted-foreground leading-relaxed text-base first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.8] first-letter:pr-2 first-letter:pt-1">
+                <p className="text-muted-foreground leading-relaxed text-lg first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:text-foreground first-letter:float-left first-letter:leading-[0.8] first-letter:pr-2 first-letter:pt-1">
                   AVA Dash is an interactive platform built to shed light on
                   avalanche accidents in Switzerland. It turns decades of
                   complex incident data into clear, visual stories and factual
@@ -62,10 +62,10 @@ export default function AboutSection() {
 
               <div className="flex flex-col space-y-3">
                 <SectionEyebrow index="02" label="The Data" />
-                <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+                <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                   The Data
                 </h2>
-                <p className="text-muted-foreground leading-relaxed text-base">
+                <p className="text-muted-foreground leading-relaxed text-lg">
                   Dive into a geographical map of incidents, analyze outcomes by
                   danger levels, examine severity distributions, and filter by
                   cantons or activities. The unvarnished facts at your

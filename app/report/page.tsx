@@ -250,7 +250,7 @@ export default function ReportPage() {
                     delay={40}
                     animateBy="words"
                     direction="bottom"
-                    className="text-5xl font-extrabold uppercase tracking-tight sm:text-7xl font-playfair-display"
+                    className="text-6xl font-extrabold uppercase tracking-tight sm:text-8xl font-playfair-display"
                   />
 
                   <div className="hidden h-full w-px bg-foreground/15 md:block" />
@@ -265,7 +265,7 @@ export default function ReportPage() {
                   delay={50}
                   animateBy="words"
                   direction="bottom"
-                  className="max-w-2xl text-left text-xl leading-tight text-muted-foreground sm:text-3xl"
+                  className="max-w-2xl text-left text-2xl leading-tight text-muted-foreground sm:text-4xl"
                   segmentClassName={(segment) =>
                     segment === "wider" || segment === "risk."
                       ? "font-playfair-display italic tracking-tight text-foreground"
@@ -280,7 +280,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="01" label="The Trend" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -288,7 +288,7 @@ export default function ReportPage() {
             >
               Fatalities Over Time
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               Since 1936, {stats.totalDead} people have died in avalanches
               across Switzerland &mdash; an average of{" "}
               {stats.avgDeathsPerYear.toFixed(1)} lives per year. The
@@ -306,7 +306,7 @@ export default function ReportPage() {
             >
               <TrendLineChart data={rawData} />
             </motion.div>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               No year in the record comes close to 1951. The dataset counts{" "}
               {year1951.dead} deaths that calendar year alone &mdash; nearly
               double the next-worst year on record ({year1951.runnerUp}) and
@@ -317,7 +317,7 @@ export default function ReportPage() {
               cycles just three weeks apart, each driven by a completely
               different weather pattern.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The first hit south of the Zermatt&ndash;Furka&ndash;Erstfeld
               &ndash;Glarus&ndash;Sargans line, where January 1951 alone brought
               over 200% of the usual monthly precipitation &mdash; locally
@@ -342,7 +342,7 @@ export default function ReportPage() {
               had to be resupplied by aircraft dropping cargo, since Switzerland
               had no helicopters yet.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Three weeks later, the same mountains were hit again from the
               opposite direction. A south-föhn pattern from 4 to 13 February
               pushed over four metres of new snow into the Ticino valleys
@@ -367,7 +367,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="02" label="Every Life" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -375,7 +375,7 @@ export default function ReportPage() {
             >
               A Small Part of a Larger Toll
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Switzerland records an estimated 2&apos;500 non-occupational
               deaths every year. Below, each dot stands in for a fixed number of
               those deaths, with the {stats.totalDead} avalanche fatalities
@@ -391,7 +391,7 @@ export default function ReportPage() {
             >
               <DotMatrixChart data={rawData} skiData={skiData} />
             </motion.div>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Most of that wider toll is unremarkable in the statistical sense
               &mdash; traffic, falls, drowning, illness at home, spread fairly
               evenly across the population and rarely making the news. Avalanche
@@ -407,7 +407,7 @@ export default function ReportPage() {
               the more vivid and memorable an event, the more frequent we assume
               it to be, independent of its actual base rate.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               None of this makes the {stats.totalDead} recorded fatalities less
               significant &mdash; it simply means avalanche risk has to be read
               on its own terms rather than benchmarked against everyday
@@ -423,7 +423,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="03" label="In Context" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -431,7 +431,7 @@ export default function ReportPage() {
             >
               A Small Share of a Bigger Risk
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               Weighed against Switzerland&apos;s wider winter-sport accident
               record, avalanches are rare: the BFU estimates{" "}
               {skiInjured > 0
@@ -445,7 +445,7 @@ export default function ReportPage() {
             </p>
 
             <div className="grid w-full grid-cols-1 items-center gap-8 pt-2 md:grid-cols-2">
-              <p className="text-base leading-relaxed text-muted-foreground">
+              <p className="text-lg leading-relaxed text-muted-foreground">
                 The asymmetry comes down to mechanism. A ski injury is typically
                 a twisting fall on a groomed run &mdash; painful, sometimes
                 season-ending, almost never fatal. A full burial is an airway
@@ -473,7 +473,7 @@ export default function ReportPage() {
               </motion.div>
             </div>
 
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               That is the real gap this chart is trying to show: ski injuries
               are a volume problem, addressed with equipment, terrain grooming
               and patrol response. Avalanche deaths are a margin-for-error
@@ -486,7 +486,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="04" label="The Altitude" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -494,13 +494,13 @@ export default function ReportPage() {
             >
               Where It Happens
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               {elevationConclusion
                 ? `Plotting the elevation of every recorded start zone shows a clear peak between ${elevationConclusion.range}, home to ${elevationConclusion.share}% of all accidents. This band sits right around and above treeline, where open, wind-loaded slopes meet the terrain skiers and tourers are drawn to.`
                 : "Plotting the elevation of every recorded start zone reveals where danger concentrates most."}
             </p>
             <AltitudeOverlay data={rawData} />
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Below treeline, trees anchor the snowpack and break up wind flow,
               so slabs rarely get the uninterrupted length or the wind-loading
               needed to release at scale. Above it, the terrain opens into
@@ -513,7 +513,7 @@ export default function ReportPage() {
               default elevation for a day tour and the most heavily trafficked
               stretch of avalanche terrain in the country.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Elevation also governs temperature, and temperature governs how a
               snowpack bonds. Near and above treeline, the daily swing between
               sun and shade is sharper, encouraging the faceted, poorly bonded
@@ -529,7 +529,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="05" label="Where It Concentrates" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -537,7 +537,7 @@ export default function ReportPage() {
             >
               A Map Without a Map
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               {cantonStats.top2.length === 2
                 ? `Every recorded accident carries a canton, and a municipality within it. Sized by count and clustered by canton, the pattern below is unmistakable: ${CANTON_NAMES[cantonStats.top2[0][0]] ?? cantonStats.top2[0][0]} (${cantonStats.top2[0][0]}) and ${CANTON_NAMES[cantonStats.top2[1][0]] ?? cantonStats.top2[1][0]} (${cantonStats.top2[1][0]}) together account for ${cantonStats.top2Share}% of all ${stats.totalAccidents} accidents nationwide, dwarfing every other canton.`
                 : "Every recorded accident carries a canton and a municipality. Sized by count and clustered by canton, a small handful of regions dominate the total."}
@@ -546,7 +546,7 @@ export default function ReportPage() {
               <CantonBubbleChart data={rawData} />
             </div>
 
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               {muniStats.top.length === 3
                 ? `Zoom in further and the concentration sharpens again: ${muniStats.top
                     .map(
@@ -559,7 +559,7 @@ export default function ReportPage() {
                 : `Each bubble below is one municipality, grouped inside its canton — hover any of them for the exact count.`}
             </p>
 
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               Call it a map without a map on purpose: there is no basemap here,
               no roads or ridgelines, yet the shape of Switzerland&apos;s
               avalanche geography still comes through. Canton groupings do the
@@ -569,7 +569,7 @@ export default function ReportPage() {
               else &mdash; every row was reported, recorded and archived under a
               named municipality, long before any of it became a chart.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The distribution inside each canton is as skewed as the
               distribution between them. Of {muniStats.total} municipalities
               with at least one recorded accident, the overwhelming majority
@@ -589,10 +589,10 @@ export default function ReportPage() {
               {(progress, focalRef) => (
                 <div className="flex w-full flex-col gap-2">
                   <SectionEyebrow index="06" label="Why GR & VS" />
-                  <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+                  <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Where the Mountains Are
                   </h2>
-                  <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+                  <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
                     Graubünden and Valais are not just the two cantons with the
                     most accidents &mdash; they are the two cantons with the
                     most mountain. Valais holds the vast majority of
@@ -602,7 +602,7 @@ export default function ReportPage() {
                     hold far more terrain above 2&apos;000&nbsp;m than the
                     rest of Switzerland combined.
                   </p>
-                  <p className="text-base leading-relaxed text-muted-foreground">
+                  <p className="text-lg leading-relaxed text-muted-foreground">
                     That lines up directly with Section 04: the elevation
                     band that produces the most accidents,{" "}
                     {elevationConclusion?.range ?? "2000–2500 m"}, is simply
@@ -617,7 +617,7 @@ export default function ReportPage() {
                     className="grid w-full grid-cols-1 gap-6 md:grid-cols-[1.1fr_minmax(320px,1.8fr)_1.1fr] md:items-center md:gap-4"
                   >
                     <div className="flex flex-col items-start gap-4 md:items-end md:text-right">
-                      <p className="text-base leading-relaxed text-muted-foreground">
+                      <p className="text-lg leading-relaxed text-muted-foreground">
                         Valais alone carries the vast majority of the
                         country&apos;s 4&apos;000&nbsp;m peaks, including the
                         Dufourspitze (4&apos;634&nbsp;m, Switzerland&apos;s
@@ -643,7 +643,7 @@ export default function ReportPage() {
                         progress={progress}
                         range={PEAK_CARD_RANGE[PEAKS[1].id]}
                       />
-                      <p className="text-base leading-relaxed text-muted-foreground">
+                      <p className="text-lg leading-relaxed text-muted-foreground">
                         Graubünden is both the largest and, on average, the
                         highest-lying canton in the country. Its own high
                         point, Piz Bernina (4&apos;049&nbsp;m), is the only
@@ -663,7 +663,7 @@ export default function ReportPage() {
             <ScrollFreezeSection heightVh={200}>
               {(progress, focalRef) => (
                 <div className="flex w-full flex-col gap-3">
-                  <p className="text-base leading-relaxed text-muted-foreground">
+                  <p className="text-lg leading-relaxed text-muted-foreground">
                     Neither canton is an outlier because its skiers behave
                     differently &mdash; both simply offer far more access to
                     this terrain than anywhere else in Switzerland. Of the 48
@@ -676,10 +676,10 @@ export default function ReportPage() {
                     reflects.
                   </p>
                   <SectionEyebrow index="07" label="Why Ski Touring" />
-                  <h2 className="text-2xl font-bold tracking-tight font-playfair-display">
+                  <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Earning Your Turns, at a Cost
                   </h2>
-                  <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+                  <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
                     Ski touring is behind {activityStats.tourShare}% of all
                     recorded accidents &mdash; more than every other activity
                     combined. Unlike resort skiing, touring has no avalanche
@@ -688,7 +688,7 @@ export default function ReportPage() {
                     terrain, roughly doubling the time spent exposed compared
                     with a single lift-served run.
                   </p>
-                  <p className="text-base leading-relaxed text-muted-foreground">
+                  <p className="text-lg leading-relaxed text-muted-foreground">
                     Touring also self-selects for exposure: the whole appeal
                     is untouched snow away from prepared pistes &mdash;
                     precisely the terrain most likely to hide an unstable
@@ -711,7 +711,7 @@ export default function ReportPage() {
           <div className="w-full space-y-3 text-left">
             <SectionEyebrow index="08" label="Human Factors" />
             <motion.h2
-              className="text-2xl font-bold tracking-tight font-playfair-display"
+              className="text-4xl font-bold tracking-tight font-playfair-display"
               initial="hidden"
               whileInView="visible"
               viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
@@ -719,7 +719,7 @@ export default function ReportPage() {
             >
               The Hidden Bird
             </motion.h2>
-            <p className="text-base leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
               &ldquo;Bluebird&rdquo; is backcountry slang for a clear, windless
               morning that follows a storm cycle &mdash; the sky scrubbed clean,
               the slopes freshly loaded with untouched snow. It is also, by the
@@ -731,7 +731,7 @@ export default function ReportPage() {
               announce itself through a clear sky. The blue is a lagging
               indicator; the snow underneath hasn&apos;t caught up.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The human factors research around this pattern &mdash; most
               notably Ian McCammon&apos;s work on heuristic traps &mdash; points
               to a specific mix of biases that peaks on exactly these days.
@@ -745,7 +745,7 @@ export default function ReportPage() {
               version of social proof that has nothing to do with what the
               snowpack is actually doing underfoot.
             </p>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The forecast record backs this up more directly than intuition
               alone. Of the {dangerLevelStats.rated} recorded accidents with a
               documented avalanche bulletin rating,{" "}
@@ -779,7 +779,7 @@ export default function ReportPage() {
                 </p>
               </div>
             </div>
-            <p className="text-base leading-relaxed text-muted-foreground">
+            <p className="text-lg leading-relaxed text-muted-foreground">
               The chart on the right is deliberately marked provisional: it
               sketches the shape forecasters and guides describe &mdash; a sharp
               rise in involvement the first one to two days after a storm, then

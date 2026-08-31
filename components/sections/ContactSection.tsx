@@ -24,7 +24,7 @@ export default function ContactSection() {
               delay={40}
               animateBy="words"
               direction="bottom"
-              className="text-5xl font-extrabold tracking-tight sm:text-7xl text-center font-playfair-display"
+              className="text-6xl font-extrabold tracking-tight sm:text-8xl text-center font-playfair-display"
             />
             <div className="flex flex-row justify-center items-center pt-2">
               <BlurText
@@ -32,7 +32,7 @@ export default function ContactSection() {
                 delay={50}
                 animateBy="words"
                 direction="bottom"
-                className="text-xl text-muted-foreground sm:text-2xl text-center max-w-2xl mx-auto leading-tight"
+                className="text-2xl text-muted-foreground sm:text-4xl text-center max-w-2xl mx-auto leading-tight"
                 segmentClassName={(segment) =>
                   segment === "latine" || segment === "callidum."
                     ? "font-playfair-display italic tracking-tight text-foreground"
@@ -55,7 +55,7 @@ export default function ContactSection() {
               </div>
               <div className="text-center flex flex-col items-center w-full">
                 <div className="space-y-1 mb-4">
-                  <h2 className="text-3xl font-bold tracking-tight font-playfair-display">
+                  <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Kevin Forter
                   </h2>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-[#1B5C85] font-medium">
@@ -64,7 +64,7 @@ export default function ContactSection() {
                 </div>
                 <div className="h-px w-12 bg-foreground/20 mb-4"></div>
                 <div className="flex-1 flex items-center justify-center">
-                  <p className="text-base italic text-muted-foreground leading-relaxed max-w-xs font-playfair-display">
+                  <p className="text-lg italic text-muted-foreground leading-relaxed max-w-xs font-playfair-display">
                     &quot;Artificial Intelligence usually beats natural
                     stupidity.&quot;
                   </p>
@@ -83,7 +83,7 @@ export default function ContactSection() {
               </div>
               <div className="text-center flex flex-col items-center w-full">
                 <div className="space-y-1 mb-4">
-                  <h2 className="text-3xl font-bold tracking-tight font-playfair-display">
+                  <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Fabrice von J&uuml;chen
                   </h2>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-[#1B5C85] font-medium">
@@ -92,7 +92,7 @@ export default function ContactSection() {
                 </div>
                 <div className="h-px w-12 bg-foreground/20 mb-4"></div>
                 <div className="flex-1 flex items-center justify-center">
-                  <p className="text-base italic text-muted-foreground leading-relaxed max-w-xs font-playfair-display">
+                  <p className="text-lg italic text-muted-foreground leading-relaxed max-w-xs font-playfair-display">
                     &quot;If at first you don&apos;t succeed; call it version
                     1.0&quot;
                   </p>
