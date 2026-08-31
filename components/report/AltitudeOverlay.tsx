@@ -77,14 +77,16 @@ export default function AltitudeOverlay({
 
   return (
     <div className="w-full">
-      <div className="relative w-full aspect-3/2 overflow-hidden">
-        <Image
-          src="/mountain_nbg.png"
-          alt="Winter mountain terrain"
-          fill
-          className="object-cover grayscale"
-          priority={false}
-        />
+      <div className="relative w-full aspect-3/2">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src="/mountain_nbg.png"
+            alt="Winter mountain terrain"
+            fill
+            className="object-cover"
+            priority={false}
+          />
+        </div>
 
         {/* The photo is already there — only the elevation overlay draws in
             as the reader scrolls to it. */}
@@ -107,8 +109,9 @@ export default function AltitudeOverlay({
             }}
           />
 
-          {/* Elevation grid lines */}
-          {lines.map((elevation) => (
+          {/* Elevation grid lines — the topmost line (maxE) is dropped since
+              it sits flush with the image edge and its label gets clipped */}
+          {lines.slice(0, -1).map((elevation) => (
             <motion.div
               key={elevation}
               variants={fadeVariant}
