@@ -26,6 +26,7 @@ import ActivityCompositionChart from "@/components/report/ActivityCompositionCha
 import DangerLevelChart from "@/components/report/DangerLevelChart";
 import BlueBirdRiskChart from "@/components/report/BlueBirdRiskChart";
 import HeroStatCycler from "@/components/report/HeroStatCycler";
+import SectionNav from "@/components/report/SectionNav";
 import { CANTON_NAMES } from "@/lib/cantons";
 
 const fadeUp: Variants = {
@@ -48,8 +49,20 @@ const scaleIn: Variants = {
 };
 
 
+const REPORT_SECTIONS = [
+  { id: "section-01", index: "01", label: "The Trend" },
+  { id: "section-02", index: "02", label: "Every Life" },
+  { id: "section-03", index: "03", label: "In Context" },
+  { id: "section-04", index: "04", label: "The Altitude" },
+  { id: "section-05", index: "05", label: "Where It Concentrates" },
+  { id: "section-06", index: "06", label: "Why GR & VS" },
+  { id: "section-07", index: "07", label: "Why Ski Touring" },
+  { id: "section-08", index: "08", label: "Human Factors" },
+] as const;
+
 export default function ReportPage() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
   const [rawData, setRawData] = useState<any[]>([]);
   const [skiData, setSkiData] = useState<any[]>([]);
 
@@ -70,7 +83,11 @@ export default function ReportPage() {
     if (!wrapper || !content) return;
 
     const lenis = new Lenis({ wrapper, content, autoRaf: true, lerp: 0.1 });
-    return () => lenis.destroy();
+    lenisRef.current = lenis;
+    return () => {
+      lenisRef.current = null;
+      lenis.destroy();
+    };
   }, []);
 
   const stats = useMemo(() => {
@@ -237,6 +254,12 @@ export default function ReportPage() {
         </Link>
       </Button>
 
+      <SectionNav
+        sections={REPORT_SECTIONS}
+        scrollRootRef={rootRef}
+        lenisRef={lenisRef}
+      />
+
       <main className="flex flex-col items-center px-8 pb-16 text-center">
         <div className="flex w-full max-w-4xl flex-col items-center space-y-10 2xl:max-w-6xl">
           {/* Masthead */}
@@ -278,6 +301,7 @@ export default function ReportPage() {
 
           {/* Section 01 — The Trend */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-01" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="01" label="The Trend" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
@@ -365,6 +389,7 @@ export default function ReportPage() {
 
           {/* Section 02 — Every Life */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-02" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="02" label="Every Life" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
@@ -421,6 +446,7 @@ export default function ReportPage() {
 
           {/* Section 03 — In Context */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-03" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="03" label="In Context" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
@@ -484,6 +510,7 @@ export default function ReportPage() {
 
           {/* Section 04 — The Altitude */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-04" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="04" label="The Altitude" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
@@ -527,6 +554,7 @@ export default function ReportPage() {
 
           {/* Section 05 — Where It Concentrates */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-05" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="05" label="Where It Concentrates" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
@@ -588,6 +616,7 @@ export default function ReportPage() {
             <ScrollFreezeSection heightVh={280}>
               {(progress, focalRef) => (
                 <div className="flex w-full flex-col gap-2">
+                  <div id="section-06" className="h-px scroll-mt-24" aria-hidden />
                   <SectionEyebrow index="06" label="Why GR & VS" />
                   <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Where the Mountains Are
@@ -675,6 +704,7 @@ export default function ReportPage() {
                     the exposure the accident record in Sections 04 and 05
                     reflects.
                   </p>
+                  <div id="section-07" className="h-px scroll-mt-24" aria-hidden />
                   <SectionEyebrow index="07" label="Why Ski Touring" />
                   <h2 className="text-4xl font-bold tracking-tight font-playfair-display">
                     Earning Your Turns, at a Cost
@@ -709,6 +739,7 @@ export default function ReportPage() {
 
           {/* Section 08 — The Hidden Bird */}
           <div className="w-full space-y-3 text-left">
+            <div id="section-08" className="h-px scroll-mt-24" aria-hidden />
             <SectionEyebrow index="08" label="Human Factors" />
             <motion.h2
               className="text-4xl font-bold tracking-tight font-playfair-display"
