@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { isSectionRoute, sections } from "@/lib/sections";
@@ -20,6 +21,11 @@ export default function PageIndicator({
   const router = useRouter();
   const { activeIndex, scrollToIndex } = useSectionScroll();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [tooltip, setTooltip] = useState<{
+    label: string;
+    x: number;
+    y: number;
+  } | null>(null);
 
   const inGroup = isSectionRoute(pathname);
 
@@ -70,49 +76,84 @@ export default function PageIndicator({
     }
   };
 
-  return (
-    <div className="fixed -left-4 lg:-left-4 top-1/2 z-40 -translate-y-1/2 -rotate-90 font-mono text-sm tracking-[0.2em] font-medium text-foreground/60 hidden lg:flex items-center gap-3">
-      {/* Arrow Up — navigates to previous page */}
-      <button
-        onClick={goToNext}
-        disabled={currentIndex === items.length - 1}
-        aria-label="Next page"
-        className="rotate-90 pointer-events-auto cursor-pointer transition-opacity duration-200 disabled:opacity-20 hover:text-foreground hover:opacity-100"
-      >
-        <ArrowDown size={14} strokeWidth={2} />
-      </button>
+  const showTooltip = (label: string) => (e: React.MouseEvent) => {
+    setTooltip({ label, x: e.clientX, y: e.clientY });
+  };
+  const hideTooltip = () => setTooltip(null);
 
-      {/* Page counter */}
-      <div className="pointer-events-none flex items-center gap-1">
-        {/* Remove explicit width to prevent cutting off the leading zero due to font metrics or letter spacing */}
-        <div className="h-[1.2em] overflow-hidden relative min-w-[1.6em]">
-          <div
-            ref={containerRef}
-            className="flex flex-col absolute top-0 left-0 w-full"
-          >
-            {items.map((_, i) => (
-              <span
-                key={i}
-                className="h-[1.2em] flex items-center justify-center shrink-0"
+  return (
+    <>
+      <div className="fixed left-4 lg:left-6 top-1/2 z-40 -translate-y-1/2 flex-col font-mono text-sm tracking-[0.2em] font-light text-black hidden lg:flex items-center gap-4 antialiased">
+        {/* Previous page */}
+        <button
+          onClick={goToPrev}
+          onMouseEnter={showTooltip("Previous")}
+          onMouseMove={showTooltip("Previous")}
+          onMouseLeave={hideTooltip}
+          disabled={currentIndex === 0}
+          aria-label="Previous page"
+          className="group relative pointer-events-auto cursor-pointer flex items-center justify-center w-7 h-7 rounded-full border border-black bg-black transition-colors duration-200 disabled:opacity-20 disabled:pointer-events-none hover:bg-white"
+        >
+          <ArrowUp
+            size={14}
+            strokeWidth={1.5}
+            className="text-white transition-colors duration-200 group-hover:text-black"
+          />
+        </button>
+
+        {/* Page counter */}
+        <div className="pointer-events-none w-8 h-24 flex items-center justify-center">
+          <div className="-rotate-90 flex items-center gap-1 text-lg font-normal text-black">
+            {/* Remove explicit width to prevent cutting off the leading zero due to font metrics or letter spacing */}
+            <div className="h-[1.2em] overflow-hidden relative min-w-[1.8em]">
+              <div
+                ref={containerRef}
+                className="flex flex-col absolute top-0 left-0 w-full"
               >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-            ))}
+                {items.map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-[1.2em] flex items-center justify-center shrink-0"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <span>.</span>
+            <span>{totalNum}</span>
           </div>
         </div>
-        <span>.</span>
-        <span>{totalNum}</span>
+
+        {/* Next page */}
+        <button
+          onClick={goToNext}
+          onMouseEnter={showTooltip("Next")}
+          onMouseMove={showTooltip("Next")}
+          onMouseLeave={hideTooltip}
+          disabled={currentIndex === items.length - 1}
+          aria-label="Next page"
+          className="group relative pointer-events-auto cursor-pointer flex items-center justify-center w-7 h-7 rounded-full border border-black bg-black transition-colors duration-200 disabled:opacity-20 disabled:pointer-events-none hover:bg-white"
+        >
+          <ArrowDown
+            size={14}
+            strokeWidth={1.5}
+            className="text-white transition-colors duration-200 group-hover:text-black"
+          />
+        </button>
       </div>
 
-      {/* Arrow Down — navigates to next page */}
-      <button
-        onClick={goToPrev}
-        disabled={currentIndex === 0}
-        aria-label="Previous page"
-        className="rotate-90 pointer-events-auto cursor-pointer transition-opacity duration-200 disabled:opacity-20 hover:text-foreground hover:opacity-100"
-      >
-        <ArrowUp size={14} strokeWidth={2} />
-      </button>
-    </div>
+      {tooltip &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs font-medium text-white"
+            style={{ left: tooltip.x + 28, top: tooltip.y }}
+          >
+            {tooltip.label}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

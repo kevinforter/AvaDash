@@ -41,7 +41,7 @@ function MouseFollowTooltip({
           <span
             aria-hidden
             className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs font-medium text-white"
-            style={{ left: pos.x + 16, top: pos.y }}
+            style={{ left: pos.x + 28, top: pos.y }}
           >
             {label}
           </span>,
