@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import * as d3 from "d3";
 import { useRouter } from "next/navigation";
 import { ChevronUp, Building2, House, FileText } from "lucide-react";
@@ -18,6 +19,37 @@ import {
   DEFAULT_FILTERS,
   type MapFilters,
 } from "@/components/dashboard/mapFilterPanel";
+
+function MouseFollowTooltip({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
+  return (
+    <div
+      onMouseMove={(e) => setPos({ x: e.clientX, y: e.clientY })}
+      onMouseLeave={() => setPos(null)}
+    >
+      {children}
+      {pos &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <span
+            aria-hidden
+            className="pointer-events-none fixed z-50 -translate-y-1/2 whitespace-nowrap rounded bg-black px-2 py-1 text-xs font-medium text-white"
+            style={{ left: pos.x + 16, top: pos.y }}
+          >
+            {label}
+          </span>,
+          document.body,
+        )}
+    </div>
+  );
+}
 
 function filterData(rows: any[], f: MapFilters) {
   return rows.filter((r) => {
@@ -94,51 +126,55 @@ export default function Dashboard() {
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
       {/* Home button – vertically centered on the left edge */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
-        <button
-          type="button"
-          aria-label="Go to home"
-          onClick={() => {
-            setNavDirection("back");
-            router.push(getLastSectionPath());
-          }}
-          className="relative flex w-36 aspect-[476/236] text-sm font-medium text-white transition-opacity hover:opacity-80"
-        >
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
-          />
-          <span className="relative flex h-full w-full">
-            <span className="flex flex-[4] translate-x-2 items-center justify-center">
-              Home
+        <MouseFollowTooltip label="Home">
+          <button
+            type="button"
+            aria-label="Go to home"
+            onClick={() => {
+              setNavDirection("back");
+              router.push(getLastSectionPath());
+            }}
+            className="group relative flex w-36 aspect-[476/236] text-sm font-medium text-white"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
+            />
+            <span className="relative flex h-full w-full">
+              <span className="flex flex-[4] translate-x-2 items-center justify-center transition-colors group-hover:text-black">
+                Home
+              </span>
+              <span className="flex flex-[3] -translate-x-1 items-center justify-center transition-colors group-hover:text-black">
+                <ChevronUp className="h-4 w-4" />
+              </span>
             </span>
-            <span className="flex flex-[3] -translate-x-1 items-center justify-center">
-              <ChevronUp className="h-4 w-4" />
-            </span>
-          </span>
-        </button>
+          </button>
+        </MouseFollowTooltip>
       </div>
 
       {/* Report button – vertically centered on the right edge */}
       <div className="absolute right-4 top-1/2 -translate-y-1/2 z-10 rotate-90">
-        <button
-          type="button"
-          aria-label="Open report"
-          onClick={() => router.push("/report")}
-          className="relative flex w-36 aspect-[476/236] text-sm font-medium text-white transition-opacity hover:opacity-80"
-        >
-          <span
-            aria-hidden
-            className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
-          />
-          <span className="relative flex h-full w-full">
-            <span className="flex flex-[4] translate-x-2 items-center justify-center">
-              Report
+        <MouseFollowTooltip label="Report">
+          <button
+            type="button"
+            aria-label="Open report"
+            onClick={() => router.push("/report")}
+            className="group relative flex w-36 aspect-[476/236] text-sm font-medium text-white"
+          >
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-[url('/merged-shape_black.svg')] bg-contain bg-center bg-no-repeat"
+            />
+            <span className="relative flex h-full w-full">
+              <span className="flex flex-[4] translate-x-2 items-center justify-center transition-colors group-hover:text-black">
+                Report
+              </span>
+              <span className="flex flex-[3] -translate-x-1 items-center justify-center transition-colors group-hover:text-black">
+                <FileText className="h-4 w-4" />
+              </span>
             </span>
-            <span className="flex flex-[3] -translate-x-1 items-center justify-center">
-              <FileText className="h-4 w-4" />
-            </span>
-          </span>
-        </button>
+          </button>
+        </MouseFollowTooltip>
       </div>
       <div className="mx-auto h-full w-full max-w-7xl flex flex-col">
         {/* Bento grid: 6 cols × 5 rows
@@ -146,7 +182,9 @@ export default function Dashboard() {
               col 3-6 → right section (4 equal cols split into 2+2 for cells 7 & 8) */}
         <div className="grid grid-cols-12 grid-rows-[1fr_80px_0.02fr_5.5fr_3fr] gap-4 flex-1 min-h-0">
           {/* Cell 1 – left tall panel (cols 1-6, rows 1-4) — 50% width */}
-          <div className="relative col-span-6 row-span-4">
+          {/* isolate: contains Leaflet's internal pane z-indexes (up to 700) so they can't
+              stack above page-level elements like the Home/Report buttons */}
+          <div className="relative col-span-6 row-span-4 isolate">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
               <Map
