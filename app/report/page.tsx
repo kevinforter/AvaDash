@@ -27,6 +27,7 @@ import DangerLevelChart from "@/components/report/DangerLevelChart";
 import BlueBirdRiskChart from "@/components/report/BlueBirdRiskChart";
 import HeroStatCycler from "@/components/report/HeroStatCycler";
 import SectionNav from "@/components/report/SectionNav";
+import AvalancheTimeline from "@/components/report/AvalancheTimeline";
 import { CANTON_NAMES } from "@/lib/cantons";
 
 const fadeUp: Variants = {
@@ -58,6 +59,7 @@ const REPORT_SECTIONS = [
   { id: "section-06", index: "06", label: "Why GR & VS" },
   { id: "section-07", index: "07", label: "Why Ski Touring" },
   { id: "section-08", index: "08", label: "Human Factors" },
+  { id: "section-09", index: "09", label: "The Archive" },
 ] as const;
 
 export default function ReportPage() {
@@ -819,6 +821,55 @@ export default function ReportPage() {
               Pairing that weather history against the accident dates already in
               this dataset would turn a widely held field observation into a
               measured one, and is the natural next step for this section.
+            </p>
+          </div>
+
+          {/* Section 09 — The Archive */}
+          <div className="w-full space-y-3 text-left">
+            <div id="section-09" className="h-px scroll-mt-24" aria-hidden />
+            <SectionEyebrow index="09" label="The Archive" />
+            <motion.h2
+              className="text-4xl font-bold tracking-tight font-playfair-display"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
+              variants={fadeUp}
+            >
+              Ninety Years, in Pictures
+            </motion.h2>
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              Every chart above this line is built from rows in a spreadsheet
+              &mdash; a date, a canton, an elevation, a body count. Behind each
+              row sits an institution nobody plotted: the researchers who
+              founded it, the winters that nearly broke it, and the photographs
+              some of those winters left behind. The timeline below moves
+              sideways through ninety years of them &mdash; drag it, or use the
+              arrows &mdash; from the wooden hut that started it all to where
+              the institute stands today.
+            </p>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.1, margin: "0px 0px -10% 0px" }}
+              variants={scaleIn}
+            >
+              <AvalancheTimeline />
+            </motion.div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              The shape of the story repeats more than it changes. 1936 opens
+              this dataset's record inside a hut buried by its own subject;
+              1945 turns that research into a weekly public bulletin. 1951
+              arrives anyway, twice in one winter, and forces snow science from
+              a curiosity into routine fieldwork. 1968 arrives again in the
+              same valley below the same institute, cutting it off for three
+              weeks &mdash; a reminder that better science narrows the gaps in
+              the forecast without ever closing them. By 1993, the Alps finally
+              agree on one shared language for danger, the same five levels
+              behind every rating in Section 08. Where we are now looks calm in
+              comparison &mdash; not because the mountains changed, but because{" "}
+              {stats.totalAccidents} rows of data, and ninety years of
+              watching behind them, are the reason a bluebird morning gets a
+              bulletin rating before anyone straps on skis.
             </p>
           </div>
         </div>
