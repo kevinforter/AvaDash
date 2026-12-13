@@ -17,9 +17,12 @@ type StatementResponse = {
 };
 
 function config() {
-  const host = process.env.DATABRICKS_HOST?.replace(/\/$/, "");
-  const token = process.env.DATABRICKS_TOKEN;
-  const warehouseId = process.env.DATABRICKS_WAREHOUSE_ID;
+  // Accept the host with or without scheme ("dbc-….cloud.databricks.com").
+  const rawHost = process.env.DATABRICKS_HOST?.trim().replace(/\/+$/, "");
+  const host =
+    rawHost && !/^https?:\/\//i.test(rawHost) ? `https://${rawHost}` : rawHost;
+  const token = process.env.DATABRICKS_TOKEN?.trim();
+  const warehouseId = process.env.DATABRICKS_WAREHOUSE_ID?.trim();
   if (!host || !token || !warehouseId) {
     throw new Error(
       "Databricks is not configured: set DATABRICKS_HOST, DATABRICKS_TOKEN and DATABRICKS_WAREHOUSE_ID",
