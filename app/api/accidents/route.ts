@@ -1,7 +1,12 @@
+import { unstable_cache } from "next/cache";
 import { queryDatabricks } from "@/lib/databricks";
 
-// Mart is rebuilt by dbt at most daily: cache the response for a day.
-export const revalidate = 86400;
+// Query Databricks at request time, never during `next build`: a build-time
+// prerender would bake a failed or stale response into the static output.
+export const dynamic = "force-dynamic";
+
+// Mart is rebuilt by dbt at most daily: cache the result for a day.
+const ONE_DAY = 86400;
 
 /**
  * Fatal avalanche accidents from slf.mart.fct_avalanche_accident, returned with
@@ -35,13 +40,26 @@ where is_fatal
 order by accident_date, avalanche_id
 `;
 
-export async function GET() {
-  try {
+// Errors are thrown, so a failed query is never cached.
+const loadAccidents = unstable_cache(
+  async () => {
     const rows = await queryDatabricks(SQL);
-    const data = rows.map((r) =>
+    return rows.map((r) =>
       Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ""])),
     );
-    return Response.json(data);
+  },
+  ["slf-fatal-accidents-v1"],
+  { revalidate: ONE_DAY, tags: ["accidents"] },
+);
+
+export async function GET() {
+  try {
+    const data = await loadAccidents();
+    return Response.json(data, {
+      headers: {
+        "Cache-Control": `public, s-maxage=${ONE_DAY}, stale-while-revalidate=${ONE_DAY}`,
+      },
+    });
   } catch (err) {
     console.error("[api/accidents]", err);
     return Response.json(
