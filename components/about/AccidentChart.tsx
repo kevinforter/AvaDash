@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import * as d3 from "d3";
 import { useInView } from "motion/react";
 import { TrendingUp } from "lucide-react";
 import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { NumberTicker } from "@/components/ui/number-ticker";
 import CountUp from "@/components/CountUp";
+import { fetchAccidents } from "@/lib/accidents";
 
 import {
   ChartConfig,
@@ -32,9 +32,7 @@ export default function AccidentChart() {
     let cancelled = false;
 
     async function loadData() {
-      const raw = await d3.csv(
-        "/avalanche_accidents_fatal_switzerland_since_1936.csv",
-      );
+      const raw = await fetchAccidents();
       if (cancelled) return;
 
       setTotalAccidents(raw.length);

@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import * as d3 from "d3";
 import { useRouter } from "next/navigation";
 import { ChevronUp, Building2, House, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import { getLastSectionPath } from "@/lib/lastSection";
+import { fetchAccidents } from "@/lib/accidents";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
 import BeeswarmChart from "@/components/dashboard/beeswarm";
@@ -93,9 +93,7 @@ export default function Dashboard() {
   const [rawData, setRawData] = useState<any[]>([]);
 
   useEffect(() => {
-    d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
-      setRawData,
-    );
+    fetchAccidents().then(setRawData).catch(console.error);
   }, []);
 
   const filteredData = React.useMemo(() => {

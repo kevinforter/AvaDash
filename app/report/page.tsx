@@ -29,6 +29,7 @@ import HeroStatCycler from "@/components/report/HeroStatCycler";
 import SectionNav from "@/components/report/SectionNav";
 import AvalancheTimeline from "@/components/report/AvalancheTimeline";
 import { CANTON_NAMES } from "@/lib/cantons";
+import { fetchAccidents } from "@/lib/accidents";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 28 },
@@ -69,9 +70,7 @@ export default function ReportPage() {
   const [skiData, setSkiData] = useState<any[]>([]);
 
   useEffect(() => {
-    d3.csv("/avalanche_accidents_fatal_switzerland_since_1936.csv").then(
-      setRawData,
-    );
+    fetchAccidents().then(setRawData).catch(console.error);
     d3.csv("/schweiz_bevoelkerung_ski_sportunfaelle.csv").then(setSkiData);
   }, []);
 
