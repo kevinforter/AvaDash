@@ -1,11 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MaptilerLayer } from "@maptiler/leaflet-maptilersdk";
-import { Flame, SlidersHorizontal } from "lucide-react";
+import { Flame, History, Pause, Play, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -48,6 +48,7 @@ function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
       type: "Feature",
       geometry: { type: "Point", coordinates: [lng, lat] },
       properties: {
+        time: r["date"] ? Date.parse(r["date"]) : NaN,
         dangerLevel:
           parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10) || 0,
         date: r["date"] || "Unknown date",
@@ -95,6 +96,165 @@ function buildPopupHtml(props: {
         : ""
     }
   `;
+}
+
+// ─── Timeline helpers ─────────────────────────────────────────────────────────
+
+const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
+  month: "short",
+  year: "numeric",
+});
+/** Milliseconds per month step at 1× speed. */
+const STEP_MS = 60;
+const SPEEDS = [1, 2, 4, 8];
+/** Accidents within this many months before the cursor are highlighted. */
+const RECENT_MONTHS = 12;
+
+const DOT_STYLE = { radius: 5, fillColor: "#355872", fillOpacity: 0.75 };
+const RECENT_STYLE = { radius: 6, fillColor: "#e11d48", fillOpacity: 0.9 };
+const PAST_STYLE = { radius: 4, fillColor: "#355872", fillOpacity: 0.35 };
+
+/** First day of each month from the month of `fromTime` up to the current month. */
+function buildMonths(fromTime: number): number[] {
+  const start = new Date(fromTime);
+  const now = new Date();
+  const out: number[] = [];
+  let y = start.getFullYear();
+  let m = start.getMonth();
+  while (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth())) {
+    out.push(new Date(y, m, 1).getTime());
+    m += 1;
+    if (m === 12) {
+      m = 0;
+      y += 1;
+    }
+  }
+  return out;
+}
+
+/** End (exclusive) of the month that starts at `monthStart`. */
+function monthEnd(monthStart: number): number {
+  const d = new Date(monthStart);
+  return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+}
+
+function TimelineBar({
+  months,
+  cursor,
+  onCursorChange,
+  playing,
+  onPlayingChange,
+  speed,
+  onSpeedChange,
+  shownCount,
+  onClose,
+}: {
+  months: number[];
+  cursor: number;
+  onCursorChange: (i: number) => void;
+  playing: boolean;
+  onPlayingChange: (p: boolean) => void;
+  speed: number;
+  onSpeedChange: (s: number) => void;
+  shownCount: number;
+  onClose: () => void;
+}) {
+  const atEnd = cursor >= months.length - 1;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progress = months.length > 1 ? cursor / (months.length - 1) : 1;
+
+  // Click or drag on the bar to jump to a month
+  const seek = (clientX: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const { left, width } = el.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientX - left) / width));
+    onCursorChange(Math.round(ratio * (months.length - 1)));
+  };
+
+  return (
+    <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-black/10 bg-white/90 pl-1 pr-1 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90">
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        aria-label={playing ? "Pause timeline" : atEnd ? "Replay timeline" : "Play timeline"}
+        title={playing ? "Pause" : atEnd ? "Replay" : "Play"}
+        onClick={() => {
+          if (playing) {
+            onPlayingChange(false);
+          } else {
+            if (atEnd) onCursorChange(0);
+            onPlayingChange(true);
+          }
+        }}
+      >
+        {playing ? <Pause /> : atEnd ? <RotateCcw /> : <Play />}
+      </Button>
+
+      <div
+        ref={trackRef}
+        role="slider"
+        tabIndex={0}
+        aria-label="Timeline position"
+        aria-valuemin={0}
+        aria-valuemax={months.length - 1}
+        aria-valuenow={cursor}
+        aria-valuetext={MONTH_LABEL.format(months[cursor])}
+        className="relative h-1.5 min-w-16 flex-1 cursor-pointer touch-none overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          onPlayingChange(false);
+          seek(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e.clientX);
+        }}
+        onKeyDown={(e) => {
+          const step = e.shiftKey ? 12 : 1;
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            onPlayingChange(false);
+            const next = cursor + (e.key === "ArrowRight" ? step : -step);
+            onCursorChange(Math.min(months.length - 1, Math.max(0, next)));
+          }
+        }}
+      >
+        <div
+          className="absolute inset-y-0 left-0 rounded-full bg-[#355872]"
+          style={{ width: `${progress * 100}%` }}
+        />
+      </div>
+
+      <span className="whitespace-nowrap text-xs tabular-nums text-gray-900 dark:text-gray-50">
+        <span className="font-semibold">{MONTH_LABEL.format(months[cursor])}</span>
+        <span className="text-gray-500 dark:text-gray-400">
+          {" "}
+          · {shownCount.toLocaleString("en-GB")}
+        </span>
+      </span>
+
+      <Button
+        size="xs"
+        variant="ghost"
+        className="w-8 tabular-nums"
+        title="Playback speed"
+        onClick={() =>
+          onSpeedChange(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])
+        }
+      >
+        {speed}×
+      </Button>
+      <Button
+        size="icon-xs"
+        variant="ghost"
+        aria-label="Close timeline"
+        title="Close timeline"
+        onClick={onClose}
+      >
+        <X />
+      </Button>
+    </div>
+  );
 }
 
 // ─── Filter trigger (responsive dialog / drawer) ──────────────────────────────
@@ -194,8 +354,57 @@ export default function Map({
   const dotLayerRef = useRef<L.LayerGroup | null>(null);
   const tooltipElRef = useRef<HTMLDivElement | null>(null);
 
+  const markersRef = useRef<{ marker: L.CircleMarker; time: number }[]>([]);
+
   const [viewMode, setViewMode] = useState<ViewMode>("dots");
   const [sdkReady, setSdkReady] = useState(false);
+
+  // Timeline: steps month by month from the earliest accident to today
+  const [timelineOn, setTimelineOn] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [cursor, setCursor] = useState(0);
+  const [speed, setSpeed] = useState(1);
+
+  const features = useMemo(() => buildFeatures(rawData), [rawData]);
+  const months = useMemo(() => {
+    let min = Infinity;
+    for (const f of features) {
+      const t = (f.properties as { time: number }).time;
+      if (t < min) min = t;
+    }
+    return Number.isFinite(min) ? buildMonths(min) : [];
+  }, [features]);
+
+  // Advance the timeline while playing
+  useEffect(() => {
+    if (!timelineOn || !playing) return;
+    const id = window.setInterval(() => {
+      setCursor((c) => {
+        if (c >= months.length - 1) {
+          setPlaying(false);
+          return c;
+        }
+        return c + 1;
+      });
+    }, STEP_MS / speed);
+    return () => window.clearInterval(id);
+  }, [timelineOn, playing, speed, months.length]);
+
+  // Visible window: everything up to the end of the cursor month
+  const timeWindow = useMemo(() => {
+    if (!timelineOn || months.length === 0) return null;
+    const i = Math.min(cursor, months.length - 1);
+    const end = monthEnd(months[i]);
+    const recentStart = months[Math.max(0, i - RECENT_MONTHS + 1)];
+    return { end, recentStart };
+  }, [timelineOn, cursor, months]);
+
+  const shownCount = useMemo(() => {
+    if (!timeWindow) return features.length;
+    return features.filter(
+      (f) => (f.properties as { time: number }).time < timeWindow.end,
+    ).length;
+  }, [features, timeWindow]);
 
   // Initial map setup
   useEffect(() => {
@@ -325,26 +534,21 @@ export default function Map({
     };
   }, []);
 
-  // Update dots and heatmap source when data or viewMode changes
+  // Build one marker per accident when data or viewMode changes
   useEffect(() => {
     const dotLayer = dotLayerRef.current;
     const lmap = leafletMapRef.current;
 
-    if (sdkReady && sdkMapRef.current) {
-      (sdkMapRef.current.getSource("avalanches") as any)?.setData({
-        type: "FeatureCollection",
-        features: buildFeatures(rawData),
-      });
-    }
-
     dotLayer?.clearLayers();
+    markersRef.current = [];
 
     if (viewMode !== "dots" || !dotLayer || !lmap) return;
 
-    buildFeatures(rawData).forEach((f) => {
+    features.forEach((f) => {
       if (f.geometry.type !== "Point") return;
       const [lng, lat] = f.geometry.coordinates as [number, number];
       const p = f.properties as {
+        time: number;
         dangerLevel: number;
         date: string;
         canton: string;
@@ -353,12 +557,10 @@ export default function Map({
       };
 
       const marker = L.circleMarker([lat, lng], {
-        radius: 5,
-        fillColor: "#355872",
+        ...DOT_STYLE,
         color: "#ffffff",
         weight: 0.5,
         opacity: 1,
-        fillOpacity: 0.75,
       });
 
       marker.on("mouseover", () => {
@@ -398,9 +600,43 @@ export default function Map({
         if (tooltipElRef.current) tooltipElRef.current.style.opacity = "0";
       });
 
-      dotLayer.addLayer(marker);
+      markersRef.current.push({ marker, time: p.time });
     });
-  }, [rawData, viewMode, sdkReady]);
+  }, [features, viewMode, sdkReady]);
+
+  // Show the markers (and heatmap points) that fall inside the timeline window
+  useEffect(() => {
+    const dotLayer = dotLayerRef.current;
+
+    if (dotLayer) {
+      for (const { marker, time } of markersRef.current) {
+        const visible = !timeWindow || time < timeWindow.end;
+        if (!visible) {
+          if (dotLayer.hasLayer(marker)) dotLayer.removeLayer(marker);
+          continue;
+        }
+        marker.setStyle(
+          !timeWindow
+            ? DOT_STYLE
+            : time >= timeWindow.recentStart
+              ? RECENT_STYLE
+              : PAST_STYLE,
+        );
+        if (!dotLayer.hasLayer(marker)) dotLayer.addLayer(marker);
+      }
+    }
+
+    if (sdkReady && sdkMapRef.current) {
+      (sdkMapRef.current.getSource("avalanches") as any)?.setData({
+        type: "FeatureCollection",
+        features: timeWindow
+          ? features.filter(
+              (f) => (f.properties as { time: number }).time < timeWindow.end,
+            )
+          : features,
+      });
+    }
+  }, [features, viewMode, sdkReady, timeWindow]);
 
   // Toggle heatmap layer visibility
   useEffect(() => {
@@ -418,7 +654,43 @@ export default function Map({
         ref={mapContainerRef}
         className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
       />
-      <div className="absolute top-3 right-3 z-[1001] flex items-center gap-2">
+      <div className="absolute top-3 right-3 left-14 z-[1001] flex items-center justify-end gap-2 pointer-events-none [&>*]:pointer-events-auto">
+        {timelineOn && months.length > 0 && (
+          <TimelineBar
+            months={months}
+            cursor={Math.min(cursor, months.length - 1)}
+            onCursorChange={setCursor}
+            playing={playing}
+            onPlayingChange={setPlaying}
+            speed={speed}
+            onSpeedChange={setSpeed}
+            shownCount={shownCount}
+            onClose={() => {
+              setTimelineOn(false);
+              setPlaying(false);
+            }}
+          />
+        )}
+        <Button
+          size="sm"
+          variant={timelineOn ? "default" : "secondary"}
+          disabled={months.length === 0}
+          onClick={() => {
+            if (timelineOn) {
+              setTimelineOn(false);
+              setPlaying(false);
+            } else {
+              setCursor(0);
+              setTimelineOn(true);
+              setPlaying(true);
+            }
+          }}
+          className="shadow-md gap-1.5 backdrop-blur-sm border border-black/10 dark:border-white/10"
+          title={timelineOn ? "Close timeline" : "Play accidents over time"}
+          aria-pressed={timelineOn}
+        >
+          <History className="size-3.5" />
+        </Button>
         <Button
           size="sm"
           variant={viewMode === "heatmap" ? "default" : "secondary"}
