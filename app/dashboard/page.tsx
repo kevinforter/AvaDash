@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ChevronUp, Building2, House, FileText } from "lucide-react";
+import { ChevronUp, Building2, House, FileText, Snowflake, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import { getLastSectionPath } from "@/lib/lastSection";
@@ -51,6 +51,30 @@ function MouseFollowTooltip({
   );
 }
 
+// New snow in the 3 days before the accident (Open-Meteo), in cm
+const NEW_SNOW_BINS = [
+  { label: "0–10", max: 10 },
+  { label: "10–30", max: 30 },
+  { label: "30–50", max: 50 },
+  { label: "50–80", max: 80 },
+  { label: "80+", max: Infinity },
+];
+
+function newSnowSeries(rows: any[]) {
+  const counts = NEW_SNOW_BINS.map(() => 0);
+  let withWeather = 0;
+  for (const r of rows) {
+    const v = parseFloat(r["weather.snowfall.3d.cm"] ?? "");
+    if (isNaN(v)) continue;
+    withWeather++;
+    counts[NEW_SNOW_BINS.findIndex((b) => v < b.max)]++;
+  }
+  return {
+    series: NEW_SNOW_BINS.map((b, i) => ({ category: b.label, value: counts[i] })),
+    withWeather,
+  };
+}
+
 function filterData(rows: any[], f: MapFilters) {
   return rows.filter((r) => {
     if (f.cantons.length && !f.cantons.some((c) => r.canton?.includes(c)))
@@ -89,6 +113,7 @@ export default function Dashboard() {
   const [treeMapView, setTreeMapView] = useState<"municipality" | "canton">(
     "municipality",
   );
+  const [barView, setBarView] = useState<"activity" | "newSnow">("activity");
   const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
   const [rawData, setRawData] = useState<any[]>([]);
 
@@ -99,6 +124,8 @@ export default function Dashboard() {
   const filteredData = React.useMemo(() => {
     return filterData(rawData, filters);
   }, [rawData, filters]);
+
+  const newSnow = React.useMemo(() => newSnowSeries(filteredData), [filteredData]);
 
   const stats = React.useMemo(() => {
     let caught = 0;
@@ -269,13 +296,47 @@ export default function Dashboard() {
           <div className="relative col-span-3 col-start-7 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 pointer-events-none">
-                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
-                  Accidents by activity
-                </p>
+              <div className="flex justify-between items-start px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 w-full relative">
+                <div className="pointer-events-none">
+                  <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+                    {barView === "activity"
+                      ? "Accidents by activity"
+                      : "New snow 3 days before"}
+                  </p>
+                  {barView === "newSnow" && (
+                    <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                      Accidents by new snow (cm) ·{" "}
+                      {newSnow.withWeather.toLocaleString("en-GB")} with weather
+                      · Source: Open-Meteo (ERA5)
+                    </p>
+                  )}
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-sm shrink-0 -mt-1 -mr-1"
+                  onClick={() =>
+                    setBarView((v) => (v === "activity" ? "newSnow" : "activity"))
+                  }
+                  title={
+                    barView === "activity"
+                      ? "Switch to new snow before accident"
+                      : "Switch to activity"
+                  }
+                  disabled={barView === "activity" && newSnow.withWeather === 0}
+                >
+                  {barView === "activity" ? (
+                    <Snowflake className="h-4 w-4 text-gray-500" />
+                  ) : (
+                    <Users className="h-4 w-4 text-gray-500" />
+                  )}
+                </Button>
               </div>
               <div className="relative w-full grow flex items-center justify-center">
-                <BarChart data={filteredData} />
+                <BarChart
+                  data={filteredData}
+                  series={barView === "newSnow" ? newSnow.series : undefined}
+                />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
