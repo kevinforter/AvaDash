@@ -8,12 +8,12 @@ import { MaptilerLayer } from "@maptiler/leaflet-maptilersdk";
 import { Flame, History, Pause, Play, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Drawer,
   DrawerClose,
@@ -303,15 +303,23 @@ function FilterTrigger({
 
   if (isDesktop) {
     return (
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>{trigger}</DialogTrigger>
-        <DialogContent className="sm:max-w-[480px] max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Filter avalanches</DialogTitle>
-          </DialogHeader>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        {/* align="end": right edge of the panel lines up with the Filter button */}
+        <PopoverContent
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          className="w-[480px] max-w-[calc(100vw-24px)] max-h-[calc(var(--radix-popover-content-available-height)-12px)] overflow-y-auto"
+        >
+          <PopoverHeader className="mb-4">
+            <PopoverTitle className="text-lg font-semibold leading-none">
+              Filter avalanches
+            </PopoverTitle>
+          </PopoverHeader>
           {content}
-        </DialogContent>
-      </Dialog>
+        </PopoverContent>
+      </Popover>
     );
   }
 
