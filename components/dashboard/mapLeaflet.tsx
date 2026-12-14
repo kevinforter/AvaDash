@@ -55,6 +55,10 @@ function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
         canton: r["canton"] || "",
         municipality: r["municipality"] || "Unknown location",
         activity: r["activity"] || "",
+        newSnow3d: r["weather.snowfall.3d.cm"] || "",
+        newSnowD0: r["weather.snowfall.d0.cm"] || "",
+        warming: r["weather.warming.c"] || "",
+        gust: r["weather.wind.gust.max.kmh"] || "",
       },
     });
   }
@@ -67,6 +71,10 @@ function buildPopupHtml(props: {
   municipality: string;
   canton: string;
   activity: string;
+  newSnow3d?: string;
+  newSnowD0?: string;
+  warming?: string;
+  gust?: string;
 }): string {
   const dangerLevel =
     typeof props.dangerLevel === "number"
@@ -95,7 +103,46 @@ function buildPopupHtml(props: {
     `
         : ""
     }
+    ${props.newSnow3d ? buildWeatherHtml(props) : ""}
   `;
+}
+
+function weatherRow(label: string, value: string): string {
+  return `
+    <div class="flex items-center justify-between gap-6">
+      <span class="text-gray-400">${label}</span>
+      <strong class="text-gray-100">${value}</strong>
+    </div>`;
+}
+
+/** Weather before the accident (Open-Meteo reanalysis), shown below the location. */
+function buildWeatherHtml(p: {
+  newSnow3d?: string;
+  newSnowD0?: string;
+  warming?: string;
+  gust?: string;
+}): string {
+  const num = (v?: string) => (v ? parseFloat(v) : NaN);
+  const warming = num(p.warming);
+  const rows = [
+    weatherRow("New snow 3 days before:", `${Math.round(num(p.newSnow3d))} cm`),
+  ];
+  if (!isNaN(num(p.newSnowD0)))
+    rows.push(weatherRow("New snow on the day:", `${Math.round(num(p.newSnowD0))} cm`));
+  if (!isNaN(warming))
+    rows.push(
+      weatherRow(
+        "Temp. vs. 3 days before:",
+        `${warming > 0 ? "+" : ""}${warming.toFixed(1)} °C`,
+      ),
+    );
+  if (!isNaN(num(p.gust)))
+    rows.push(weatherRow("Max. gust:", `${Math.round(num(p.gust))} km/h`));
+  return `
+    <div class="mt-2 border-t border-gray-600/50 pt-2">
+      ${rows.join("")}
+      <div class="mt-1 text-[10px] text-gray-500">Weather: Open-Meteo (ERA5)</div>
+    </div>`;
 }
 
 // ─── Map view ─────────────────────────────────────────────────────────────────
@@ -570,6 +617,10 @@ export default function Map({
         canton: string;
         municipality: string;
         activity: string;
+        newSnow3d: string;
+        newSnowD0: string;
+        warming: string;
+        gust: string;
       };
 
       const marker = L.circleMarker([lat, lng], {

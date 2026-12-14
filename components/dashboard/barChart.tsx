@@ -18,11 +18,21 @@ type BucketKey = (typeof BUCKETS)[number]["key"];
 const BAR_COLOR = "#4a8fb5";
 
 // ─── Component ────────────────────────────────────────────────────────────────
-const BarChart = ({ data: chartRawData = [] }: { data?: any[] }) => {
+export type BarSeries = { category: string; value: number }[];
+
+const BarChart = ({
+  data: chartRawData = [],
+  series,
+}: {
+  data?: any[];
+  /** Precomputed bars; when given, the activity aggregation is skipped. */
+  series?: BarSeries;
+}) => {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current || chartRawData.length === 0) return;
+    if (!chartRef.current) return;
+    if (!series && chartRawData.length === 0) return;
     let cancelled = false;
 
     async function render() {
@@ -49,10 +59,12 @@ const BarChart = ({ data: chartRawData = [] }: { data?: any[] }) => {
         }
       }
 
-      const chartData = BUCKETS.map((b) => ({
-        category: b.label,
-        value: counts[b.key],
-      }));
+      const chartData =
+        series ??
+        BUCKETS.map((b) => ({
+          category: b.label,
+          value: counts[b.key],
+        }));
 
       // ── Draw ────────────────────────────────────────────────────────────────
       d3.select(chartRef.current).selectAll("*").remove();
@@ -184,7 +196,7 @@ const BarChart = ({ data: chartRawData = [] }: { data?: any[] }) => {
     return () => {
       cancelled = true;
     };
-  }, [chartRawData]);
+  }, [chartRawData, series]);
 
   return (
     <div
