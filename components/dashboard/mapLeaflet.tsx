@@ -98,6 +98,14 @@ function buildPopupHtml(props: {
   `;
 }
 
+// ─── Map view ─────────────────────────────────────────────────────────────────
+
+const INITIAL_CENTER: L.LatLngTuple = [46.800663464, 8.222665776];
+const INITIAL_ZOOM = 7.5;
+/** Closest zoom when flying to a selected canton or municipality. */
+const PLACE_MAX_ZOOM = 11;
+const FLY_DURATION = 1.2;
+
 // ─── Timeline helpers ─────────────────────────────────────────────────────────
 
 const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
@@ -421,8 +429,8 @@ export default function Map({
     let mounted = true;
 
     const lmap = L.map(mapContainerRef.current, {
-      center: [46.800663464, 8.222665776],
-      zoom: 7.5,
+      center: INITIAL_CENTER,
+      zoom: INITIAL_ZOOM,
       zoomSnap: 0,
       zoomControl: false,
     });
@@ -645,6 +653,38 @@ export default function Map({
       });
     }
   }, [features, viewMode, sdkReady, timeWindow]);
+
+  // Zoom to the selected cantons/municipalities, and back out when cleared.
+  // Several places: fit all their accidents, so the view centres between them.
+  const placeKey = [...filters.cantons, ...filters.municipalities]
+    .sort()
+    .join("|");
+  const prevPlaceKeyRef = useRef("");
+  useEffect(() => {
+    const lmap = leafletMapRef.current;
+    if (!lmap || placeKey === prevPlaceKeyRef.current) return;
+    prevPlaceKeyRef.current = placeKey;
+
+    if (!placeKey) {
+      lmap.flyTo(INITIAL_CENTER, INITIAL_ZOOM, { duration: FLY_DURATION });
+      return;
+    }
+
+    const points: L.LatLngTuple[] = [];
+    for (const f of features) {
+      if (f.geometry.type !== "Point") continue;
+      const [lng, lat] = f.geometry.coordinates as [number, number];
+      points.push([lat, lng]);
+    }
+    if (points.length === 0) return;
+
+    lmap.flyToBounds(L.latLngBounds(points), {
+      paddingTopLeft: [40, 70], // keep clear of the buttons at the top
+      paddingBottomRight: [40, 40],
+      maxZoom: PLACE_MAX_ZOOM,
+      duration: FLY_DURATION,
+    });
+  }, [placeKey, features]);
 
   // Toggle heatmap layer visibility
   useEffect(() => {
