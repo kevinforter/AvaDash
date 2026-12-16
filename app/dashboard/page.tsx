@@ -125,14 +125,26 @@ export default function Dashboard() {
     return filterData(rawData, filters);
   }, [rawData, filters]);
 
-  const newSnow = React.useMemo(() => newSnowSeries(filteredData), [filteredData]);
+  // While the map timeline runs, the charts show only the accidents up to
+  // its current month; the map itself gets all filtered data and handles the
+  // timeline on its own
+  const [timelineEnd, setTimelineEnd] = useState<number | null>(null);
+  const chartData = React.useMemo(() => {
+    if (timelineEnd === null) return filteredData;
+    return filteredData.filter((r) => {
+      const t = r.date ? Date.parse(r.date) : NaN;
+      return t < timelineEnd;
+    });
+  }, [filteredData, timelineEnd]);
+
+  const newSnow = React.useMemo(() => newSnowSeries(chartData), [chartData]);
 
   const stats = React.useMemo(() => {
     let caught = 0;
     let buried = 0;
     let dead = 0;
 
-    filteredData.forEach((row) => {
+    chartData.forEach((row) => {
       caught += parseInt(row["number.caught"] || "0", 10) || 0;
       buried += parseInt(row["number.fully.buried"] || "0", 10) || 0;
       dead += parseInt(row["number.dead"] || "0", 10) || 0;
@@ -145,7 +157,7 @@ export default function Dashboard() {
       buriedPercentage: caught > 0 ? (buried / caught) * 100 : 0,
       deadPercentage: caught > 0 ? (dead / caught) * 100 : 0,
     };
-  }, [filteredData]);
+  }, [chartData]);
 
   return (
     <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
@@ -216,6 +228,7 @@ export default function Dashboard() {
                 filters={filters}
                 onFiltersChange={setFilters}
                 data={filteredData}
+                onTimelineEndChange={setTimelineEnd}
               />
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -286,7 +299,7 @@ export default function Dashboard() {
               </p>
               {/* overflow-visible lets tooltip float above the bar without clipping */}
               <div className="flex flex-1 items-center overflow-visible w-full px-3">
-                <StackedBarChart data={filteredData} />
+                <StackedBarChart data={chartData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -334,7 +347,7 @@ export default function Dashboard() {
               </div>
               <div className="relative w-full grow flex items-center justify-center">
                 <BarChart
-                  data={filteredData}
+                  data={chartData}
                   series={barView === "newSnow" ? newSnow.series : undefined}
                 />
               </div>
@@ -374,7 +387,7 @@ export default function Dashboard() {
                 </Button>
               </div>
               <div className="relative w-full grow flex items-center justify-center p-2">
-                <TreeMapChart viewType={treeMapView} data={filteredData} />
+                <TreeMapChart viewType={treeMapView} data={chartData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
@@ -419,7 +432,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex-1 min-h-0 px-4">
-                <BeeswarmChart data={filteredData} />
+                <BeeswarmChart data={chartData} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
