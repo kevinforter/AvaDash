@@ -650,10 +650,13 @@ export default function Map({
   filters,
   onFiltersChange,
   data: rawData = [],
+  onTimelineEndChange,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   data?: any[];
+  /** End of the visible timeline window (ms, exclusive), or null when the timeline is off */
+  onTimelineEndChange?: (end: number | null) => void;
 }) {
   const outerRef = useRef<HTMLDivElement>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -737,6 +740,12 @@ export default function Map({
     const recentStart = months[Math.max(0, i - RECENT_MONTHS + 1)];
     return { end, recentStart };
   }, [timelineOn, cursor, months]);
+
+  // Let the page move the charts along with the timeline
+  const timelineEnd = timeWindow?.end ?? null;
+  useEffect(() => {
+    onTimelineEndChange?.(timelineEnd);
+  }, [timelineEnd, onTimelineEndChange]);
 
   const shownCount = useMemo(() => {
     if (!timeWindow) return features.length;
