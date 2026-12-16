@@ -579,9 +579,11 @@ function TimelineBar({
 function FilterTrigger({
   filters,
   onFiltersChange,
+  accidentDays,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
+  accidentDays?: Set<string>;
 }) {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -614,6 +616,7 @@ function FilterTrigger({
     <MapFilterPanel
       filters={filters}
       onChange={onFiltersChange}
+      accidentDays={accidentDays}
       className="px-1"
     />
   );
@@ -725,6 +728,14 @@ export default function Map({
   const [speed, setSpeed] = useState(1);
 
   const features = useMemo(() => buildFeatures(rawData), [rawData]);
+  // Days (YYYY-MM-DD) with at least one accident, for the single-day picker
+  const accidentDays = useMemo(() => {
+    const days = new Set<string>();
+    for (const r of rawData) {
+      if (typeof r.date === "string" && r.date.length >= 10) days.add(r.date.slice(0, 10));
+    }
+    return days;
+  }, [rawData]);
   const stepUnit: StepUnit = filters.dateFrom || filters.dateTo ? "month" : "year";
   const dateFromTime = filters.dateFrom?.getTime();
   const dateToTime = filters.dateTo?.getTime();
@@ -1325,7 +1336,11 @@ export default function Map({
         >
           <Flame className="size-3.5" />
         </Button>
-        <FilterTrigger filters={filters} onFiltersChange={handleFiltersChange} />
+        <FilterTrigger
+          filters={filters}
+          onFiltersChange={handleFiltersChange}
+          accidentDays={accidentDays}
+        />
       </div>
       {liveOn && (
         <LiveLegend
