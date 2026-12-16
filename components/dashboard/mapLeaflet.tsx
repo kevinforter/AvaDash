@@ -405,24 +405,36 @@ const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
   month: "short",
   year: "numeric",
 });
-/** Milliseconds per month step at 1× speed. */
-const STEP_MS = 60;
+
+/** Without a date filter the timeline steps by year, with one by month. */
+type StepUnit = "year" | "month";
+
+/** Milliseconds per step at 1× speed. */
+const STEP_MS: Record<StepUnit, number> = { year: 500, month: 250 };
 const SPEEDS = [1, 2, 4, 8];
-/** Accidents within this many months before the cursor are highlighted. */
-const RECENT_MONTHS = 12;
+/** Accidents within this many steps before the cursor are highlighted (the current year, or the last 12 months). */
+const RECENT_STEPS: Record<StepUnit, number> = { year: 1, month: 12 };
+
+function stepLabel(start: number, unit: StepUnit): string {
+  return unit === "year" ? String(new Date(start).getFullYear()) : MONTH_LABEL.format(start);
+}
 
 const DOT_STYLE = { radius: 5, fillColor: "#355872", fillOpacity: 0.75 };
 const RECENT_STYLE = { radius: 6, fillColor: "#e11d48", fillOpacity: 0.9 };
 const PAST_STYLE = { radius: 4, fillColor: "#355872", fillOpacity: 0.35 };
 
-/** First day of each month from the month of `fromTime` up to the current month. */
-function buildMonths(fromTime: number): number[] {
+/** Start of each year or month from the one containing `fromTime` up to the one containing `toTime`. */
+function buildSteps(fromTime: number, toTime: number, unit: StepUnit): number[] {
   const start = new Date(fromTime);
-  const now = new Date();
+  const end = new Date(toTime);
   const out: number[] = [];
+  if (unit === "year") {
+    for (let y = start.getFullYear(); y <= end.getFullYear(); y++) out.push(new Date(y, 0, 1).getTime());
+    return out;
+  }
   let y = start.getFullYear();
   let m = start.getMonth();
-  while (y < now.getFullYear() || (y === now.getFullYear() && m <= now.getMonth())) {
+  while (y < end.getFullYear() || (y === end.getFullYear() && m <= end.getMonth())) {
     out.push(new Date(y, m, 1).getTime());
     m += 1;
     if (m === 12) {
@@ -433,14 +445,17 @@ function buildMonths(fromTime: number): number[] {
   return out;
 }
 
-/** End (exclusive) of the month that starts at `monthStart`. */
-function monthEnd(monthStart: number): number {
-  const d = new Date(monthStart);
-  return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+/** End (exclusive) of the year or month that starts at `stepStart`. */
+function stepEnd(stepStart: number, unit: StepUnit): number {
+  const d = new Date(stepStart);
+  return unit === "year"
+    ? new Date(d.getFullYear() + 1, 0, 1).getTime()
+    : new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
 }
 
 function TimelineBar({
   months,
+  unit,
   cursor,
   onCursorChange,
   playing,
@@ -451,6 +466,7 @@ function TimelineBar({
   onClose,
 }: {
   months: number[];
+  unit: StepUnit;
   cursor: number;
   onCursorChange: (i: number) => void;
   playing: boolean;
@@ -500,7 +516,7 @@ function TimelineBar({
         aria-valuemin={0}
         aria-valuemax={months.length - 1}
         aria-valuenow={cursor}
-        aria-valuetext={MONTH_LABEL.format(months[cursor])}
+        aria-valuetext={stepLabel(months[cursor], unit)}
         className="relative h-1.5 min-w-16 flex-1 cursor-pointer touch-none overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -511,7 +527,7 @@ function TimelineBar({
           if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e.clientX);
         }}
         onKeyDown={(e) => {
-          const step = e.shiftKey ? 12 : 1;
+          const step = e.shiftKey ? (unit === "year" ? 10 : 12) : 1;
           if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
             e.preventDefault();
             onPlayingChange(false);
@@ -527,7 +543,7 @@ function TimelineBar({
       </div>
 
       <span className="whitespace-nowrap text-xs tabular-nums text-gray-900 dark:text-gray-50">
-        <span className="font-semibold">{MONTH_LABEL.format(months[cursor])}</span>
+        <span className="font-semibold">{stepLabel(months[cursor], unit)}</span>
         <span className="text-gray-500 dark:text-gray-400">
           {" "}
           · {shownCount.toLocaleString("en-GB")}
@@ -701,21 +717,28 @@ export default function Map({
   const [viewMode, setViewMode] = useState<ViewMode>("dots");
   const [sdkReady, setSdkReady] = useState(false);
 
-  // Timeline: steps month by month from the earliest accident to today
+  // Timeline: steps year by year from the earliest accident to today, or
+  // month by month through the date filter's range when one is set
   const [timelineOn, setTimelineOn] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [cursor, setCursor] = useState(0);
   const [speed, setSpeed] = useState(1);
 
   const features = useMemo(() => buildFeatures(rawData), [rawData]);
+  const stepUnit: StepUnit = filters.dateFrom || filters.dateTo ? "month" : "year";
+  const dateFromTime = filters.dateFrom?.getTime();
+  const dateToTime = filters.dateTo?.getTime();
+  const [now] = useState(() => Date.now());
   const months = useMemo(() => {
     let min = Infinity;
     for (const f of features) {
       const t = (f.properties as { time: number }).time;
       if (t < min) min = t;
     }
-    return Number.isFinite(min) ? buildMonths(min) : [];
-  }, [features]);
+    const from = dateFromTime ?? min;
+    const to = Math.min(dateToTime ?? now, now);
+    return Number.isFinite(from) && from <= to ? buildSteps(from, to, stepUnit) : [];
+  }, [features, stepUnit, dateFromTime, dateToTime, now]);
 
   // Advance the timeline while playing
   useEffect(() => {
@@ -728,18 +751,18 @@ export default function Map({
         }
         return c + 1;
       });
-    }, STEP_MS / speed);
+    }, STEP_MS[stepUnit] / speed);
     return () => window.clearInterval(id);
-  }, [timelineOn, playing, speed, months.length]);
+  }, [timelineOn, playing, speed, months.length, stepUnit]);
 
   // Visible window: everything up to the end of the cursor month
   const timeWindow = useMemo(() => {
     if (!timelineOn || months.length === 0) return null;
     const i = Math.min(cursor, months.length - 1);
-    const end = monthEnd(months[i]);
-    const recentStart = months[Math.max(0, i - RECENT_MONTHS + 1)];
+    const end = stepEnd(months[i], stepUnit);
+    const recentStart = months[Math.max(0, i - RECENT_STEPS[stepUnit] + 1)];
     return { end, recentStart };
-  }, [timelineOn, cursor, months]);
+  }, [timelineOn, cursor, months, stepUnit]);
 
   // Let the page move the charts along with the timeline
   const timelineEnd = timeWindow?.end ?? null;
@@ -1211,6 +1234,7 @@ export default function Map({
         {timelineOn && months.length > 0 && (
           <TimelineBar
             months={months}
+            unit={stepUnit}
             cursor={Math.min(cursor, months.length - 1)}
             onCursorChange={setCursor}
             playing={playing}
