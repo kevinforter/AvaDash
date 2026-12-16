@@ -34,6 +34,8 @@ type ColorScale = { unit: string; steps: { color: string; start: number }[] };
 
 export type SnowMap = {
   kind: SnowMapKind;
+  /** Requested day (YYYY-MM-DD), null for the current map */
+  date: string | null;
   /** Rendered PNG data URL */
   url: string;
   bounds: [[number, number], [number, number]];
@@ -69,12 +71,17 @@ function buildPalette(scale: ColorScale): [number, number, number][] {
  * (0–255 over the colour scale range) and data presence in the blue channel;
  * the extent comes in EPSG:3857 in a response header.
  */
-export async function loadSnowMap(kind: SnowMapKind): Promise<SnowMap> {
+export class SnowMapUnavailable extends Error {}
+
+/** Current snow map, or the one of a past day when `date` (YYYY-MM-DD) is given. */
+export async function loadSnowMap(kind: SnowMapKind, date?: string | null): Promise<SnowMap> {
   // Loaded through /api/snow-map (SLF only allows CORS for some origins)
   const [imgRes, scaleRes] = await Promise.all([
-    fetch(`/api/snow-map?kind=${kind}`),
+    fetch(`/api/snow-map?kind=${kind}${date ? `&date=${date}` : ""}`),
     fetch(`/api/snow-map?kind=${kind}&part=scale`),
   ]);
+  // 404: SLF has no map for that day, 400: the day is outside the archive
+  if (imgRes.status === 404 || imgRes.status === 400) throw new SnowMapUnavailable(kind);
   if (!imgRes.ok || !scaleRes.ok) throw new Error(`snow map ${kind}: ${imgRes.status}/${scaleRes.status}`);
   const scale = (await scaleRes.json()) as ColorScale;
   const extent = JSON.parse(imgRes.headers.get("ch.slf.snow-maps.extent") ?? "null") as number[] | null;
@@ -108,6 +115,7 @@ export async function loadSnowMap(kind: SnowMapKind): Promise<SnowMap> {
   const [x0, y0, x1, y1] = extent;
   return {
     kind,
+    date: date ?? null,
     url: canvas.toDataURL(),
     bounds: [
       [fromMercY(y0), fromMercX(x0)],

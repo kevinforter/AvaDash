@@ -34,12 +34,14 @@ import {
   LIVE_BOUNDS,
   loadCloudFrames,
   loadSnowMap,
+  SnowMapUnavailable,
   type CloudFrame,
   type SnowMap,
   type SnowMapKind,
 } from "@/components/dashboard/liveOverlays";
 import {
   fetchLiveConditions,
+  isoDate,
   WEATHER_LABEL,
   weatherKind,
   type LiveConditions,
@@ -244,6 +246,12 @@ function formatTime(iso: string, utc: boolean): string {
   return d.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" });
 }
 
+/** YYYY-MM-DD as dd.mm.yyyy */
+function formatDay(date: string): string {
+  const [y, m, d] = date.split("-");
+  return `${d}.${m}.${y}`;
+}
+
 function buildSnowHtml(s: SnowStation): string {
   return `
     <div class="mb-2 border-b border-gray-600/50 pb-2 font-semibold text-gray-50 flex items-center justify-between gap-4">
@@ -263,11 +271,15 @@ function buildWeatherPointHtml(w: WeatherPoint): string {
       <span class="truncate">${w.name}</span>
       <span class="text-[10px] font-medium text-gray-400">${WEATHER_LABEL[kind]}</span>
     </div>
-    ${weatherRow("Temperature:", `${w.temperature.toFixed(1)} °C`)}
-    ${w.snowfall > 0 ? weatherRow("Snowfall:", `${w.snowfall.toFixed(1)} cm/h`) : ""}
-    ${w.precipitation > 0 ? weatherRow("Precipitation:", `${w.precipitation.toFixed(1)} mm/h`) : ""}
-    ${weatherRow("Wind:", `${Math.round(w.windSpeed)} km/h`)}
-    <div class="mt-1 text-[10px] text-gray-500">MeteoSwiss ICON-CH1 via Open-Meteo · ${w.time.slice(11, 16)}</div>`;
+    ${weatherRow(w.daily ? "Mean temperature:" : "Temperature:", `${w.temperature.toFixed(1)} °C`)}
+    ${w.snowfall > 0 ? weatherRow("Snowfall:", `${w.snowfall.toFixed(1)} ${w.daily ? "cm" : "cm/h"}`) : ""}
+    ${w.precipitation > 0 ? weatherRow("Precipitation:", `${w.precipitation.toFixed(1)} ${w.daily ? "mm" : "mm/h"}`) : ""}
+    ${weatherRow(w.daily ? "Max wind:" : "Wind:", `${Math.round(w.windSpeed)} km/h`)}
+    <div class="mt-1 text-[10px] text-gray-500">${
+      w.daily
+        ? `Open-Meteo (ERA5) · ${formatDay(w.time)}`
+        : `MeteoSwiss ICON-CH1 via Open-Meteo · ${w.time.slice(11, 16)}`
+    }</div>`;
 }
 
 const SNOW_MAP_TITLE: Record<SnowMapKind, string> = {
@@ -276,78 +288,112 @@ const SNOW_MAP_TITLE: Record<SnowMapKind, string> = {
 };
 
 function LiveLegend({
+  snowOn,
+  weatherOn,
   live,
   error,
   cloudTime,
   snowMap,
+  snowMapMissing,
   snowKind,
   onSnowKind,
+  date,
 }: {
+  snowOn: boolean;
+  weatherOn: boolean;
   live: LiveConditions | null;
   error: boolean;
   cloudTime: Date | null;
   snowMap: SnowMap | null;
+  snowMapMissing: boolean;
   snowKind: SnowMapKind;
   onSnowKind: (k: SnowMapKind) => void;
+  /** Past day of the date filter (YYYY-MM-DD), null for live */
+  date: string | null;
 }) {
-  const steps = snowMap?.kind === snowKind ? snowMap.scale.steps : [];
-  const unit = snowMap?.kind === snowKind ? snowMap.scale.unit : "";
+  const current = snowMap?.kind === snowKind ? snowMap : null;
+  const steps = current?.scale.steps ?? [];
   const clock = (d: Date) =>
-    d.toLocaleString("de-CH", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" });
+    d.toLocaleString("de-CH", { day: "2-digit", month: "2-digit", year: date ? "numeric" : undefined, hour: date ? undefined : "2-digit", minute: date ? undefined : "2-digit", timeZone: "Europe/Zurich" });
+  const sources = [
+    snowOn && "Snow: SLF",
+    weatherOn && (date ? "Weather: Open-Meteo (ERA5)" : "Weather: MeteoSwiss via Open-Meteo · Clouds: © EUMETSAT"),
+  ].filter(Boolean);
   return (
     <div className="absolute bottom-3 left-3 z-[1001] w-[250px] rounded-md border border-black/10 bg-white/90 px-3 py-2 text-[10px] text-gray-600 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90 dark:text-gray-300">
-      <div className="mb-1.5 flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
-        {(["depth", "relative"] as const).map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => onSnowKind(k)}
-            aria-pressed={snowKind === k}
-            className={`flex-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium transition-colors ${
-              snowKind === k
-                ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50"
-                : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"
-            }`}
-          >
-            {SNOW_MAP_TITLE[k]}
-          </button>
-        ))}
-      </div>
-      {steps.length > 0 ? (
-        <>
-          <div className="flex h-2 w-full overflow-hidden rounded-full">
-            {steps.map((st) => (
-              <span key={st.start} className="flex-1" style={{ background: st.color }} />
-            ))}
-          </div>
-          <div className="mt-0.5 flex tabular-nums">
-            {steps.map((st) => (
-              <span key={st.start} className="flex-1">
-                {st.start}
-              </span>
-            ))}
-            <span>{unit}</span>
-          </div>
-        </>
-      ) : (
-        <div className="h-[22px]">Loading snow map…</div>
+      {date && (
+        <div className="mb-1.5 font-semibold text-gray-900 dark:text-gray-50">
+          {formatDay(date)} (date filter)
+        </div>
       )}
-      <div className="mt-1.5 leading-tight">
-        {snowMap?.validAt && <>Snow map {clock(snowMap.validAt)} · </>}
-        {error
-          ? "Live data unavailable."
-          : live
-            ? `${live.snow.length} SLF stations`
-            : "Loading live data…"}
-        {cloudTime && (
+      {snowOn && (
+        <>
+          <div className="mb-1.5 flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
+            {(["depth", "relative"] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => onSnowKind(k)}
+                aria-pressed={snowKind === k}
+                className={`flex-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium transition-colors ${
+                  snowKind === k
+                    ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"
+                }`}
+              >
+                {SNOW_MAP_TITLE[k]}
+              </button>
+            ))}
+          </div>
+          {snowMapMissing ? (
+            <div className="leading-tight text-gray-900 dark:text-gray-50">
+              No SLF {snowKind === "depth" ? "snow depth" : "relative snow depth"} map for this day.
+              {snowKind === "depth" ? " The archive starts in 2024." : " Only the last 12 months are available."}
+            </div>
+          ) : steps.length > 0 ? (
+            <>
+              <div className="flex h-2 w-full overflow-hidden rounded-full">
+                {steps.map((st) => (
+                  <span key={st.start} className="flex-1" style={{ background: st.color }} />
+                ))}
+              </div>
+              <div className="mt-0.5 flex tabular-nums">
+                {steps.map((st) => (
+                  <span key={st.start} className="flex-1">
+                    {st.start}
+                  </span>
+                ))}
+                <span>{current?.scale.unit}</span>
+              </div>
+            </>
+          ) : (
+            <div className="h-[22px]">Loading snow map…</div>
+          )}
+        </>
+      )}
+      <div className={`leading-tight ${snowOn ? "mt-1.5" : ""}`}>
+        {snowOn && current?.validAt && !snowMapMissing && (
           <>
+            Snow map {clock(current.validAt)}
+            {!date && live ? ` · ${live.snow.length} SLF stations` : ""}
             <br />
-            Clouds {cloudTime.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" })}{" "}
-            (last 3 h)
           </>
         )}
-        <br />
-        Snow: SLF · Weather: MeteoSwiss via Open-Meteo · Clouds: © EUMETSAT
+        {weatherOn && (
+          <>
+            {error
+              ? "Weather unavailable."
+              : !live
+                ? "Loading weather…"
+                : date
+                  ? "Weather: daily values of the day"
+                  : cloudTime
+                    ? `Weather now · Clouds ${cloudTime.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Zurich" })} (last 3 h)`
+                    : "Weather now"}
+            <br />
+          </>
+        )}
+        {sources.join(" · ")}
       </div>
     </div>
   );
@@ -621,13 +667,31 @@ export default function Map({
   const liveLayerRef = useRef<L.LayerGroup | null>(null);
 
   // Live snow depth (SLF) and current weather (MeteoSwiss model)
-  const [liveOn, setLiveOn] = useState(false);
+  // Snow map (SLF) and weather (icons + clouds) are separate layers
+  const [snowOn, setSnowOn] = useState(false);
+  const [weatherOn, setWeatherOn] = useState(false);
+  const liveOn = snowOn || weatherOn;
+
+  // With a date filter, show the snow and weather of that day (the end of the
+  // range, or the start if only that is set); today or later means live
+  const filterDay = filters.dateTo ?? filters.dateFrom;
+  const historyDate =
+    filterDay && isoDate(filterDay) < isoDate(new Date()) ? isoDate(filterDay) : null;
   const [live, setLive] = useState<LiveConditions | null>(null);
   const [liveError, setLiveError] = useState(false);
   const [cloudFrames, setCloudFrames] = useState<CloudFrame[]>([]);
   const [snowKind, setSnowKind] = useState<SnowMapKind>("depth");
   const [snowMap, setSnowMap] = useState<SnowMap | null>(null);
+  // `${kind}|${date}` of a snow map SLF does not have
+  const [snowMissingKey, setSnowMissingKey] = useState<string | null>(null);
   const snowOverlayRef = useRef<L.ImageOverlay | null>(null);
+
+  // Only show data that belongs to the current day / map choice (older
+  // responses stay in state until the new ones arrive)
+  const liveData = live && live.date === historyDate ? live : null;
+  const shownSnowMap =
+    snowMap && snowMap.kind === snowKind && snowMap.date === historyDate ? snowMap : null;
+  const snowMapMissing = snowMissingKey === `${snowKind}|${historyDate}`;
   const [cloudIndex, setCloudIndex] = useState(0);
   const cloudOverlaysRef = useRef<L.ImageOverlay[]>([]);
 
@@ -858,11 +922,12 @@ export default function Map({
   }
 
   // Load live conditions while the layer is on, refresh every 30 minutes
+  // (stations for the snow tooltips, weather points; a past day has weather only)
   useEffect(() => {
     if (!liveOn) return;
     let cancelled = false;
     const load = () =>
-      fetchLiveConditions()
+      fetchLiveConditions(historyDate)
         .then((d) => {
           if (cancelled) return;
           setLive(d);
@@ -872,6 +937,19 @@ export default function Map({
           console.error(err);
           if (!cancelled) setLiveError(true);
         });
+    load();
+    if (historyDate) return () => void (cancelled = true);
+    const id = window.setInterval(load, LIVE_REFRESH_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, [liveOn, historyDate]);
+
+  // Moving clouds of the last 3 hours, only for live weather
+  useEffect(() => {
+    if (!weatherOn || historyDate) return;
+    let cancelled = false;
     const loadClouds = () =>
       loadCloudFrames()
         .then((frames) => {
@@ -880,59 +958,60 @@ export default function Map({
           setCloudIndex(Math.max(0, frames.length - 1));
         })
         .catch(console.error);
-    load();
     loadClouds();
-    const id = window.setInterval(() => {
-      load();
-      loadClouds();
-    }, LIVE_REFRESH_MS);
+    const id = window.setInterval(loadClouds, LIVE_REFRESH_MS);
     return () => {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [liveOn]);
+  }, [weatherOn, historyDate]);
 
   // SLF snow map (absolute or relative), reloaded every 30 minutes
   useEffect(() => {
-    if (!liveOn) return;
+    if (!snowOn) return;
     let cancelled = false;
     const load = () =>
-      loadSnowMap(snowKind)
+      loadSnowMap(snowKind, historyDate)
         .then((m) => {
           if (!cancelled) setSnowMap(m);
         })
-        .catch(console.error);
+        .catch((err) => {
+          if (cancelled) return;
+          if (err instanceof SnowMapUnavailable) setSnowMissingKey(`${snowKind}|${historyDate}`);
+          else console.error(err);
+        });
     load();
+    if (historyDate) return () => void (cancelled = true);
     const id = window.setInterval(load, LIVE_REFRESH_MS);
     return () => {
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [liveOn, snowKind]);
+  }, [snowOn, snowKind, historyDate]);
 
   useEffect(() => {
     const lmap = leafletMapRef.current;
     snowOverlayRef.current?.remove();
     snowOverlayRef.current = null;
-    if (!lmap || !liveOn || !snowMap || snowMap.kind !== snowKind) return;
-    snowOverlayRef.current = L.imageOverlay(snowMap.url, snowMap.bounds, {
+    if (!lmap || !snowOn || !shownSnowMap) return;
+    snowOverlayRef.current = L.imageOverlay(shownSnowMap.url, shownSnowMap.bounds, {
       pane: "liveSnow",
       opacity: 0.85,
       interactive: false,
     }).addTo(lmap);
-  }, [liveOn, snowMap, snowKind]);
+  }, [snowOn, shownSnowMap]);
 
-  // Hide the accident dots while the live layer is on
+  // Hide the accident dots while the snow map is on
   useEffect(() => {
     const pane = leafletMapRef.current?.getPane("overlayPane");
-    if (pane) pane.style.display = liveOn ? "none" : "";
-  }, [liveOn]);
+    if (pane) pane.style.display = snowOn ? "none" : "";
+  }, [snowOn]);
 
   // Cloud animation: one image overlay per frame, only the current one visible
   useEffect(() => {
     const lmap = leafletMapRef.current;
     if (!lmap) return;
-    const overlays = liveOn
+    const overlays = weatherOn && !historyDate
       ? cloudFrames.map((f) =>
           L.imageOverlay(f.url, LIVE_BOUNDS, {
             pane: "liveClouds",
@@ -946,32 +1025,32 @@ export default function Map({
       overlays.forEach((o) => o.remove());
       cloudOverlaysRef.current = [];
     };
-  }, [liveOn, cloudFrames]);
+  }, [weatherOn, historyDate, cloudFrames]);
 
   // Step through the frames; the newest one stays a little longer
   useEffect(() => {
-    if (!liveOn || cloudFrames.length < 2) return;
+    if (!weatherOn || cloudFrames.length < 2) return;
     const last = cloudFrames.length - 1;
     const id = window.setTimeout(
       () => setCloudIndex((i) => (i >= last ? 0 : i + 1)),
       cloudIndex === last ? 2000 : 450,
     );
     return () => window.clearTimeout(id);
-  }, [liveOn, cloudFrames, cloudIndex]);
+  }, [weatherOn, cloudFrames, cloudIndex]);
 
   useEffect(() => {
     cloudOverlaysRef.current.forEach((o, i) => o.setOpacity(i === cloudIndex ? 1 : 0));
-  }, [cloudIndex, cloudFrames, liveOn]);
+  }, [cloudIndex, cloudFrames, weatherOn]);
 
   // Draw snow stations and weather icons
   useEffect(() => {
     const layer = liveLayerRef.current;
     if (!layer) return;
     layer.clearLayers();
-    if (!liveOn || !live) return;
+    if (!liveOn || !liveData) return;
 
     // Invisible hover targets at the stations for the tooltip
-    for (const s of live.snow) {
+    for (const s of snowOn ? liveData.snow : []) {
       const m = L.circleMarker([s.lat, s.lon], {
         pane: "liveSnow",
         radius: 7,
@@ -984,7 +1063,7 @@ export default function Map({
       layer.addLayer(m);
     }
 
-    for (const w of live.weather) {
+    for (const w of weatherOn ? liveData.weather : []) {
       const m = L.marker([w.lat, w.lon], {
         pane: "liveWeather",
         icon: weatherDivIcon(w),
@@ -995,7 +1074,7 @@ export default function Map({
       layer.addLayer(m);
     }
     // showTooltip/hideTooltip only read refs
-  }, [liveOn, live]);
+  }, [liveOn, snowOn, weatherOn, liveData]);
 
   // Build one marker per accident when data or viewMode changes
   useEffect(() => {
@@ -1138,18 +1217,36 @@ export default function Map({
         )}
         <Button
           size="sm"
-          variant={liveOn ? "default" : "secondary"}
-          onClick={() => setLiveOn((v) => !v)}
+          variant={weatherOn ? "default" : "secondary"}
+          onClick={() => setWeatherOn((v) => !v)}
           className="shadow-md gap-1.5 backdrop-blur-sm border border-black/10 dark:border-white/10"
-          title={liveOn ? "Hide live weather and snow" : "Show live weather and snow"}
-          aria-pressed={liveOn}
+          title={weatherOn ? "Hide weather" : historyDate ? "Show weather of the filtered day" : "Show current weather"}
+          aria-pressed={weatherOn}
         >
-          <CloudSnow className="size-3.5" />
+          <CloudSun className="size-3.5" />
+        </Button>
+        <Button
+          size="sm"
+          variant={snowOn ? "default" : "secondary"}
+          onClick={() => {
+            if (!snowOn) {
+              // The snow map replaces the accidents: close heatmap and timeline
+              setViewMode("dots");
+              setTimelineOn(false);
+              setPlaying(false);
+            }
+            setSnowOn((v) => !v);
+          }}
+          className="shadow-md gap-1.5 backdrop-blur-sm border border-black/10 dark:border-white/10"
+          title={snowOn ? "Hide snow depth" : historyDate ? "Show snow depth of the filtered day" : "Show current snow depth"}
+          aria-pressed={snowOn}
+        >
+          <Snowflake className="size-3.5" />
         </Button>
         <Button
           size="sm"
           variant={timelineOn ? "default" : "secondary"}
-          disabled={months.length === 0}
+          disabled={months.length === 0 || snowOn}
           onClick={() => {
             if (timelineOn) {
               setTimelineOn(false);
@@ -1169,6 +1266,7 @@ export default function Map({
         <Button
           size="sm"
           variant={viewMode === "heatmap" ? "default" : "secondary"}
+          disabled={snowOn}
           onClick={() =>
             setViewMode((m) => (m === "dots" ? "heatmap" : "dots"))
           }
@@ -1185,12 +1283,16 @@ export default function Map({
       </div>
       {liveOn && (
         <LiveLegend
-          live={live}
+          snowOn={snowOn}
+          weatherOn={weatherOn}
+          live={liveData}
           error={liveError}
-          cloudTime={cloudFrames[cloudIndex]?.time ?? null}
-          snowMap={snowMap}
+          cloudTime={historyDate ? null : (cloudFrames[cloudIndex]?.time ?? null)}
+          snowMap={shownSnowMap}
+          snowMapMissing={snowMapMissing}
           snowKind={snowKind}
           onSnowKind={setSnowKind}
+          date={historyDate}
         />
       )}
     </div>

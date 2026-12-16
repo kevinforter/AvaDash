@@ -12,6 +12,10 @@ const HALF_HOUR = 1800;
 
 const SLF_API = "https://measurement-api.slf.ch/public/api/imis";
 const OPEN_METEO = "https://api.open-meteo.com/v1/forecast";
+const OPEN_METEO_ARCHIVE = "https://archive-api.open-meteo.com/v1/archive";
+const WEEK = 7 * 24 * 3600;
+/** ERA5 in the archive lags a few days; younger days come from the forecast API. */
+const ARCHIVE_LAG_DAYS = 7;
 const HEADERS = { "User-Agent": "ava-dash" };
 
 /** Places across Switzerland for the current weather (name, lat, lon). */
@@ -182,10 +186,73 @@ async function loadWeather(): Promise<WeatherPoint[]> {
         windSpeed: c.wind_speed_10m,
         isDay: c.is_day === 1,
         time: c.time,
+        daily: false,
       },
     ];
   });
 }
+
+type OpenMeteoDaily = {
+  elevation: number;
+  daily?: {
+    time: string[];
+    weather_code: (number | null)[];
+    temperature_2m_mean: (number | null)[];
+    precipitation_sum: (number | null)[];
+    snowfall_sum: (number | null)[];
+    wind_speed_10m_max: (number | null)[];
+  };
+};
+
+/** Daily weather of a past day (YYYY-MM-DD) at the same places. */
+async function loadWeatherOn(date: string): Promise<WeatherPoint[]> {
+  const ageDays = (Date.now() - Date.parse(`${date}T00:00:00Z`)) / 86_400_000;
+  const base = ageDays > ARCHIVE_LAG_DAYS ? OPEN_METEO_ARCHIVE : OPEN_METEO;
+  const params = new URLSearchParams({
+    latitude: PLACES.map((p) => p[1]).join(","),
+    longitude: PLACES.map((p) => p[2]).join(","),
+    start_date: date,
+    end_date: date,
+    daily:
+      "weather_code,temperature_2m_mean,precipitation_sum,snowfall_sum,wind_speed_10m_max",
+    timezone: "Europe/Zurich",
+  });
+  const data = await getJson<OpenMeteoDaily[] | OpenMeteoDaily>(`${base}?${params}`);
+  const list = Array.isArray(data) ? data : [data];
+  return list.flatMap((d, i) => {
+    const day = d.daily;
+    const code = day?.weather_code[0];
+    if (!day || code == null) return [];
+    return [
+      {
+        name: PLACES[i][0],
+        lat: PLACES[i][1],
+        lon: PLACES[i][2],
+        elevation: d.elevation,
+        weatherCode: code,
+        temperature: day.temperature_2m_mean[0] ?? 0,
+        precipitation: day.precipitation_sum[0] ?? 0,
+        snowfall: day.snowfall_sum[0] ?? 0,
+        windSpeed: day.wind_speed_10m_max[0] ?? 0,
+        isDay: true,
+        time: date,
+        daily: true,
+      },
+    ];
+  });
+}
+
+// A past day does not change any more: cache it for a week
+const loadDay = unstable_cache(
+  async (date: string): Promise<LiveConditions> => ({
+    snow: [],
+    weather: await loadWeatherOn(date),
+    fetchedAt: new Date().toISOString(),
+    date,
+  }),
+  ["weather-day-v1"],
+  { revalidate: WEEK },
+);
 
 // One source failing must not hide the other: each part falls back to [].
 // If both fail, throw so the error is not cached.
@@ -201,18 +268,28 @@ const loadLive = unstable_cache(
       snow: snow.status === "fulfilled" ? snow.value : [],
       weather: weather.status === "fulfilled" ? weather.value : [],
       fetchedAt: new Date().toISOString(),
+      date: null,
     };
   },
-  ["live-conditions-v1"],
+  ["live-conditions-v2"],
   { revalidate: HALF_HOUR, tags: ["live-conditions"] },
 );
 
-export async function GET() {
+export async function GET(req: Request) {
+  // ?date=YYYY-MM-DD: weather of that past day (date filter); otherwise live
+  const date = new URL(req.url).searchParams.get("date");
+  if (date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return Response.json({ error: "date must be YYYY-MM-DD" }, { status: 400 });
+  }
+  if (date !== null && (date < "1940-01-01" || Date.parse(date) > Date.now())) {
+    return Response.json({ error: "date must be between 1940 and today" }, { status: 400 });
+  }
   try {
-    const data = await loadLive();
+    const data = date ? await loadDay(date) : await loadLive();
+    const maxAge = date ? WEEK : HALF_HOUR;
     return Response.json(data, {
       headers: {
-        "Cache-Control": `public, s-maxage=${HALF_HOUR}, stale-while-revalidate=${HALF_HOUR}`,
+        "Cache-Control": `public, s-maxage=${maxAge}, stale-while-revalidate=${maxAge}`,
       },
     });
   } catch (err) {
