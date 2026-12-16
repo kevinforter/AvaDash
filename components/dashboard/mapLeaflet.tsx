@@ -410,7 +410,7 @@ const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
 type StepUnit = "year" | "month";
 
 /** Milliseconds per step at 1× speed. */
-const STEP_MS: Record<StepUnit, number> = { year: 1000, month: 500 };
+const STEP_MS: Record<StepUnit, number> = { year: 2000, month: 1000 };
 const SPEEDS = [1, 2, 4, 8];
 /** Accidents within this many steps before the cursor are highlighted (the current year, or the last 12 months). */
 const RECENT_STEPS: Record<StepUnit, number> = { year: 1, month: 12 };
