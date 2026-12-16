@@ -410,7 +410,7 @@ const MONTH_LABEL = new Intl.DateTimeFormat("en-GB", {
 type StepUnit = "year" | "month";
 
 /** Milliseconds per step at 1× speed. */
-const STEP_MS: Record<StepUnit, number> = { year: 500, month: 250 };
+const STEP_MS: Record<StepUnit, number> = { year: 1000, month: 500 };
 const SPEEDS = [1, 2, 4, 8];
 /** Accidents within this many steps before the cursor are highlighted (the current year, or the last 12 months). */
 const RECENT_STEPS: Record<StepUnit, number> = { year: 1, month: 12 };
@@ -763,6 +763,19 @@ export default function Map({
     const recentStart = months[Math.max(0, i - RECENT_STEPS[stepUnit] + 1)];
     return { end, recentStart };
   }, [timelineOn, cursor, months, stepUnit]);
+
+  // A new date range gives the timeline new steps: pause it on the last step,
+  // so map and charts show the whole filtered range until play is pressed
+  function handleFiltersChange(next: MapFilters) {
+    const datesChanged =
+      next.dateFrom?.getTime() !== filters.dateFrom?.getTime() ||
+      next.dateTo?.getTime() !== filters.dateTo?.getTime();
+    if (datesChanged && timelineOn) {
+      setPlaying(false);
+      setCursor(Number.MAX_SAFE_INTEGER); // clamped to the last step
+    }
+    onFiltersChange(next);
+  }
 
   // Let the page move the charts along with the timeline
   const timelineEnd = timeWindow?.end ?? null;
@@ -1312,7 +1325,7 @@ export default function Map({
         >
           <Flame className="size-3.5" />
         </Button>
-        <FilterTrigger filters={filters} onFiltersChange={onFiltersChange} />
+        <FilterTrigger filters={filters} onFiltersChange={handleFiltersChange} />
       </div>
       {liveOn && (
         <LiveLegend
