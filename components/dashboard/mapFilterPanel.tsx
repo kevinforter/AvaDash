@@ -356,6 +356,13 @@ export function MapFilterPanel({
   const cantonAnchor = useComboboxAnchor();
   const activityAnchor = useComboboxAnchor();
 
+  // "Single day": one picker that sets From and To to the same day
+  const sameDay =
+    !!filters.dateFrom &&
+    !!filters.dateTo &&
+    filters.dateFrom.toDateString() === filters.dateTo.toDateString();
+  const [singleDay, setSingleDay] = React.useState(sameDay);
+
   /** Build municipality groups filtered to selected cantons (or all if none) */
   const municipalityGroups = React.useMemo(() => {
     const cantonsToShow =
@@ -512,18 +519,48 @@ export function MapFilterPanel({
 
       {/* ── Date range ── */}
       <div className="grid gap-2">
-        <Label className="text-sm font-medium">Date range</Label>
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-medium">
+            {singleDay ? "Date" : "Date range"}
+          </Label>
+          <label className="flex items-center gap-2 cursor-pointer text-sm select-none">
+            <Checkbox
+              checked={singleDay}
+              onCheckedChange={(checked) => {
+                const on = checked === true;
+                setSingleDay(on);
+                // Switching to a single day keeps the start date as that day
+                if (on && filters.dateFrom) {
+                  onChange({ ...filters, dateTo: filters.dateFrom });
+                } else if (on && filters.dateTo) {
+                  onChange({ ...filters, dateFrom: filters.dateTo });
+                }
+              }}
+            />
+            Single day
+          </label>
+        </div>
         <div className="flex gap-2 flex-wrap">
-          <DatePickerButton
-            label="From"
-            date={filters.dateFrom}
-            onSelect={(d) => onChange({ ...filters, dateFrom: d })}
-          />
-          <DatePickerButton
-            label="To"
-            date={filters.dateTo}
-            onSelect={(d) => onChange({ ...filters, dateTo: d })}
-          />
+          {singleDay ? (
+            <DatePickerButton
+              label="Day"
+              date={filters.dateFrom}
+              onSelect={(d) => onChange({ ...filters, dateFrom: d, dateTo: d })}
+            />
+          ) : (
+            <>
+              <DatePickerButton
+                label="From"
+                date={filters.dateFrom}
+                onSelect={(d) => onChange({ ...filters, dateFrom: d })}
+              />
+              <DatePickerButton
+                label="To"
+                date={filters.dateTo}
+                onSelect={(d) => onChange({ ...filters, dateTo: d })}
+              />
+            </>
+          )}
         </div>
       </div>
 

@@ -40,7 +40,12 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!svgRef.current || !containerRef.current || raw.length === 0) return;
+    if (!svgRef.current || !containerRef.current) return;
+    if (raw.length === 0) {
+      // Empty the SVG; the "no data" note is rendered next to it
+      while (svgRef.current.firstChild) svgRef.current.removeChild(svgRef.current.firstChild);
+      return;
+    }
 
     let cancelled = false;
     let simulation: d3.Simulation<YearData, undefined>;
@@ -266,6 +271,11 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
         ref={svgRef}
         className="w-full h-full text-gray-700 dark:text-gray-300"
       />
+      {raw.length === 0 && (
+        <div className="absolute inset-0 flex items-center justify-center text-[13px] text-gray-400">
+          No accidents for this filter
+        </div>
+      )}
     </div>
   );
 }

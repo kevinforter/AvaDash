@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { showNoData } from "@/lib/chartEmpty";
 import * as d3 from "d3";
 
 interface DataNode {
@@ -25,7 +26,11 @@ const TreeMapChart = ({
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current || data.length === 0) return;
+    if (!chartRef.current) return;
+    if (data.length === 0) {
+      showNoData(chartRef.current);
+      return;
+    }
     let cancelled = false;
 
     async function render() {
