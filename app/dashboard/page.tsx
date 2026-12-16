@@ -160,7 +160,7 @@ export default function Dashboard() {
   }, [chartData]);
 
   return (
-    <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-8">
+    <div className="relative bg-gray-50 dark:bg-gray-900 py-6 px-6 md:h-screen md:w-screen md:overflow-hidden md:py-6 md:px-44">
       {/* Home button – vertically centered on the left edge */}
       <div className="absolute left-4 top-1/2 -translate-y-1/2 z-10 -rotate-90">
         <MouseFollowTooltip label="Home">
@@ -213,7 +213,10 @@ export default function Dashboard() {
           </button>
         </MouseFollowTooltip>
       </div>
-      <div className="mx-auto h-full w-full max-w-7xl flex flex-col">
+      {/* Full width: md:px-44 (176px) leaves the same gap between dashboard and
+          the Home/Report buttons as between the buttons and the window edge:
+          the rotated 144×71px buttons sit 52px from the edge, 52 + 71 + 52 ≈ 176 */}
+      <div className="h-full w-full flex flex-col">
         {/* Bento grid: 6 cols × 5 rows
               col 1-2 → left panel (cell 1)
               col 3-6 → right section (4 equal cols split into 2+2 for cells 7 & 8) */}
