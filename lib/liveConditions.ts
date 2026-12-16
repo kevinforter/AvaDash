@@ -4,7 +4,8 @@
  * - Snow: SLF IMIS stations (measurement-api.slf.ch), latest half-hourly snow
  *   depth and air temperature, new snow of the last day.
  * - Weather: MeteoSwiss ICON-CH1 model via Open-Meteo, current conditions at a
- *   fixed set of places across Switzerland.
+ *   fixed set of places across Switzerland. For a past day (date filter) the
+ *   daily weather of that day comes from the Open-Meteo archive (ERA5).
  */
 
 export type SnowStation = {
@@ -34,12 +35,16 @@ export type WeatherPoint = {
   windSpeed: number;
   isDay: boolean;
   time: string;
+  /** true for a past day: precipitation and snowfall are day sums, wind the day maximum */
+  daily: boolean;
 };
 
 export type LiveConditions = {
   snow: SnowStation[];
   weather: WeatherPoint[];
   fetchedAt: string;
+  /** The past day shown (YYYY-MM-DD), or null for live conditions */
+  date: string | null;
 };
 
 export type WeatherKind =
@@ -85,8 +90,15 @@ export const WEATHER_LABEL: Record<WeatherKind, string> = {
   thunder: "Thunderstorm",
 };
 
-export async function fetchLiveConditions(): Promise<LiveConditions> {
-  const res = await fetch("/api/live-conditions");
+/** Local calendar date as YYYY-MM-DD. */
+export function isoDate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** Live conditions, or the weather of a past day when `date` (YYYY-MM-DD) is given. */
+export async function fetchLiveConditions(date?: string | null): Promise<LiveConditions> {
+  const res = await fetch(date ? `/api/live-conditions?date=${date}` : "/api/live-conditions");
   if (!res.ok) throw new Error(`Failed to load live conditions (${res.status})`);
   return res.json();
 }
