@@ -30,6 +30,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { useDayPicker, type DropdownOption } from "react-day-picker";
+import { isoDate } from "@/lib/liveConditions";
 
 // ─── Static data derived from the CSV ─────────────────────────────────────────
 
@@ -343,12 +345,15 @@ interface MapFilterPanelProps {
   filters: MapFilters;
   onChange: (filters: MapFilters) => void;
   className?: string;
+  /** Days (YYYY-MM-DD) with accidents; the single-day picker greys out the rest */
+  accidentDays?: Set<string>;
 }
 
 export function MapFilterPanel({
   filters,
   onChange,
   className,
+  accidentDays,
 }: MapFilterPanelProps) {
   const [portalContainer, setPortalContainer] =
     React.useState<HTMLElement | null>(null);
@@ -544,6 +549,7 @@ export function MapFilterPanel({
           {singleDay ? (
             <DatePickerButton
               label="Day"
+              availableDays={accidentDays}
               date={filters.dateFrom}
               onSelect={(d) => onChange({ ...filters, dateFrom: d, dateTo: d })}
             />
@@ -606,15 +612,61 @@ export function MapFilterPanel({
 
 // ─── Small helpers ─────────────────────────────────────────────────────────────
 
+/** Years and months (YYYY-MM) that contain at least one of `days`. */
+function daySpans(days: Set<string> | undefined) {
+  if (!days) return null;
+  const years = new Set<number>();
+  const months = new Set<string>();
+  let latest = "";
+  for (const d of days) {
+    years.add(Number(d.slice(0, 4)));
+    months.add(d.slice(0, 7));
+    if (d > latest) latest = d;
+  }
+  return { years, months, latest };
+}
+
+type DaySpans = NonNullable<ReturnType<typeof daySpans>>;
+const DaySpansContext = React.createContext<DaySpans | null>(null);
+
+/** Year dropdown that greys out years without accidents. */
+function DataYearsDropdown(props: React.ComponentProps<"select"> & { options?: DropdownOption[] }) {
+  const spans = React.useContext(DaySpansContext);
+  const { components } = useDayPicker();
+  const options = props.options?.map((o) => ({
+    ...o,
+    disabled: o.disabled || (!!spans && !spans.years.has(o.value)),
+  }));
+  return <components.Dropdown {...(props as React.ComponentProps<typeof components.Dropdown>)} options={options} />;
+}
+
+/** Month dropdown that greys out months without accidents in the shown year. */
+function DataMonthsDropdown(props: React.ComponentProps<"select"> & { options?: DropdownOption[] }) {
+  const spans = React.useContext(DaySpansContext);
+  const { components, months } = useDayPicker();
+  const year = months[0]?.date.getFullYear();
+  const options = props.options?.map((o) => ({
+    ...o,
+    disabled:
+      o.disabled ||
+      (!!spans && !spans.months.has(`${year}-${String(o.value + 1).padStart(2, "0")}`)),
+  }));
+  return <components.Dropdown {...(props as React.ComponentProps<typeof components.Dropdown>)} options={options} />;
+}
+
 function DatePickerButton({
   label,
   date,
   onSelect,
+  availableDays,
 }: {
   label: string;
   date: Date | undefined;
   onSelect: (d: Date | undefined) => void;
+  /** When given, only these days (YYYY-MM-DD) can be picked */
+  availableDays?: Set<string>;
 }) {
+  const spans = React.useMemo(() => daySpans(availableDays), [availableDays]);
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -631,15 +683,26 @@ function DatePickerButton({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={onSelect}
-          defaultMonth={date}
-          captionLayout="dropdown"
-          fromYear={1936}
-          toYear={new Date().getFullYear()}
-        />
+        <DaySpansContext.Provider value={spans}>
+          <Calendar
+            mode="single"
+            selected={date}
+            onSelect={onSelect}
+            defaultMonth={
+              date ?? (spans?.latest ? new Date(`${spans.latest}T00:00:00`) : undefined)
+            }
+            captionLayout="dropdown"
+            fromYear={1936}
+            toYear={new Date().getFullYear()}
+            {...(availableDays && {
+              disabled: (d: Date) => !availableDays.has(isoDate(d)),
+              components: {
+                YearsDropdown: DataYearsDropdown,
+                MonthsDropdown: DataMonthsDropdown,
+              },
+            })}
+          />
+        </DaySpansContext.Provider>
       </PopoverContent>
     </Popover>
   );
