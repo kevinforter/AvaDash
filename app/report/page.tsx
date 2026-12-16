@@ -28,6 +28,15 @@ import BlueBirdRiskChart from "@/components/report/BlueBirdRiskChart";
 import HeroStatCycler from "@/components/report/HeroStatCycler";
 import SectionNav from "@/components/report/SectionNav";
 import AvalancheTimeline from "@/components/report/AvalancheTimeline";
+import {
+  ClimateTrendResponse,
+  DecadeShiftChart,
+  SnowpackAccidentsChart,
+  WarmingDeathsChart,
+  climateSummary,
+  decadeRows,
+  mergeClimateWithAccidents,
+} from "@/components/report/ClimateTrendCharts";
 import { CANTON_NAMES } from "@/lib/cantons";
 import { fetchAccidents } from "@/lib/accidents";
 
@@ -61,6 +70,7 @@ const REPORT_SECTIONS = [
   { id: "section-07", index: "07", label: "Why Ski Touring" },
   { id: "section-08", index: "08", label: "Human Factors" },
   { id: "section-09", index: "09", label: "The Archive" },
+  { id: "section-10", index: "10", label: "Climate Trend" },
 ] as const;
 
 export default function ReportPage() {
@@ -68,9 +78,14 @@ export default function ReportPage() {
   const lenisRef = useRef<Lenis | null>(null);
   const [rawData, setRawData] = useState<any[]>([]);
   const [skiData, setSkiData] = useState<any[]>([]);
+  const [climate, setClimate] = useState<ClimateTrendResponse | null>(null);
 
   useEffect(() => {
     fetchAccidents().then(setRawData).catch(console.error);
+    fetch("/api/climate-trend")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
+      .then(setClimate)
+      .catch((err) => console.warn("Climate trend unavailable:", err));
     d3.csv("/schweiz_bevoelkerung_ski_sportunfaelle.csv").then(setSkiData);
   }, []);
 
@@ -108,6 +123,21 @@ export default function ReportPage() {
       avgDeathsPerYear: dead / yearSpan,
     };
   }, [rawData]);
+
+  const climateRows = useMemo(
+    () =>
+      climate && rawData.length > 0
+        ? mergeClimateWithAccidents(climate.winters, rawData)
+        : [],
+    [climate, rawData],
+  );
+  const climateDecades = useMemo(
+    () => (climate && rawData.length > 0 ? decadeRows(climate.winters, rawData) : []),
+    [climate, rawData],
+  );
+  const climateStats = useMemo(() => climateSummary(climateRows), [climateRows]);
+  const fmt = (v: number | null, digits = 0, unit = "") =>
+    v === null ? "…" : `${v.toFixed(digits)}${unit}`;
 
   const heroStats = useMemo(
     () => [
@@ -869,6 +899,139 @@ export default function ReportPage() {
               {stats.totalAccidents} rows of data, and ninety years of
               watching behind them, are the reason a bluebird morning gets a
               bulletin rating before anyone straps on skis.
+            </p>
+          </div>
+
+          {/* Section 10 — Climate Trend */}
+          <div className="w-full space-y-3 text-left">
+            <div id="section-10" className="h-px scroll-mt-24" aria-hidden />
+            <SectionEyebrow index="10" label="Climate Trend" />
+            <motion.h2
+              className="text-4xl font-bold tracking-tight font-playfair-display"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.6, margin: "0px 0px -20% 0px" }}
+              variants={fadeUp}
+            >
+              Warmer Winters, Thinner Snow
+            </motion.h2>
+            <p className="text-lg leading-relaxed text-muted-foreground first-letter:float-left first-letter:pr-2 first-letter:pt-1 first-letter:font-playfair-display first-letter:text-6xl first-letter:font-extrabold first-letter:leading-[0.8] first-letter:text-foreground">
+              Every section so far has asked where and why people die in
+              avalanches. This one asks what the ground under them is turning
+              into. MeteoSchweiz has measured temperature at mountain stations
+              since the 1860s and snow since the 1930s, and the SLF has kept its
+              own manual snow plots for almost as long. Laid next to the
+              accident record winter by winter, those series tell a clear
+              story about the climate, and a far less obvious one about risk.
+              Over the last ten winters ({climateStats.recentFrom}&ndash;
+              {climateStats.last}), the twelve homogeneous mountain stations
+              averaged{" "}
+              <span className="font-playfair-display italic text-foreground">
+                {fmt(climateStats.tempRecent, 1, " °C")}
+              </span>{" "}
+              warmer from November to April than in 1961&ndash;1990.
+            </p>
+            <div className="flex flex-col space-y-2 pt-2">
+              <div className="h-[340px] w-full sm:h-[380px]">
+                <WarmingDeathsChart rows={climateRows} />
+              </div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Winter (Nov&ndash;Apr) temperature anomaly vs 1961&ndash;1990,
+                12 MeteoSchweiz mountain stations (bars, left) &middot;
+                avalanche deaths per winter, 11-winter mean (dashed, right)
+              </p>
+            </div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              The two lines refuse to move together. Winters have warmed by
+              about two degrees against 1961&ndash;1990, while the death toll fell
+              from about {fmt(climateStats.deathsRef, 0)} a winter in
+              1961&ndash;1990 to about {fmt(climateStats.deathsRecent, 0)} in the
+              last decade &mdash; even as far more people now tour off-piste.
+              Better forecasts, rescue and training explain most of that fall,
+              not the weather. Warming does not switch avalanches off; it
+              changes the kind of snow they are made of.
+            </p>
+            <div className="flex flex-col space-y-2 pt-2">
+              <div className="h-[340px] w-full sm:h-[380px]">
+                <SnowpackAccidentsChart rows={climateRows} />
+              </div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Mean snow depth Dec&ndash;Mar in % of 1961&ndash;1990, SLF
+                manual study plots by elevation &middot; new snow Nov&ndash;Apr,
+                MeteoSchweiz (dashed) &middot; all 11-winter means &middot;
+                fatal accidents per winter (bars, right)
+              </p>
+            </div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              The snow is where the warming shows. At the SLF plots between 800
+              and 1&apos;500&nbsp;m, the snowpack of the last ten winters
+              reached only{" "}
+              <span className="font-playfair-display italic text-foreground">
+                {fmt(climateStats.depthLowRecent, 0, "%")}
+              </span>{" "}
+              of its 1961&ndash;1990 depth, and lay on the ground about{" "}
+              {fmt(
+                climateStats.snowDaysLowRecent === null
+                  ? null
+                  : -climateStats.snowDaysLowRecent,
+                0,
+              )}{" "}
+              fewer days per winter. Above 1&apos;500&nbsp;m the loss is
+              smaller, at {fmt(climateStats.depthHighRecent, 0, "%")} of the old
+              depth, but it has accelerated since the turn of the 1990s. The
+              fatal-accident bars hardly react: thin-snow winters are not
+              safe winters. A shallow snowpack turns into weak, sugary
+              depth hoar more easily, and a later dump of fresh snow on top of
+              it builds exactly the persistent weak layer that catches ski
+              tourers.
+            </p>
+            <div className="flex flex-col space-y-2 pt-2">
+              <div className="h-[320px] w-full sm:h-[340px]">
+                <DecadeShiftChart rows={climateDecades} />
+              </div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Snow-cover days per winter vs 1961&ndash;1990, SLF (bars, left)
+                &middot; median start-zone elevation of fatal ski-touring and
+                off-piste accidents (line, right), per decade
+              </p>
+            </div>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              Per decade, the pattern sharpens: as the snow cover below
+              1&apos;500&nbsp;m retreats, the fatal touring and off-piste
+              accidents climb, their median start zone moving from{" "}
+              {fmt(climateDecades[0]?.medianElevation ?? null, 0, " m")} in the{" "}
+              {climateDecades[0]?.decade ?? "…"} to{" "}
+              {fmt(climateDecades.at(-1)?.medianElevation ?? null, 0, " m")} in
+              the {climateDecades.at(-1)?.decade ?? "…"}. Part of that is
+              people chasing the snow higher, part of it is better gear. But
+              the lesson from Section 04 holds: risk sits where skiable snow
+              and steep terrain meet, and that belt is moving uphill.
+            </p>
+            <p className="text-lg leading-relaxed text-muted-foreground">
+              The outlook follows the same line. The Swiss climate scenarios
+              CH2025 expect the winter freezing level to rise by roughly
+              550&nbsp;m, to around 1&apos;450&nbsp;m, with slightly more winter
+              precipitation that increasingly falls as rain. SLF modelling
+              (Mayer et al., 2024) finds that fewer dry-snow avalanches above
+              the treeline are largely replaced by wet-snow avalanches, which
+              increasingly reach into the high-season weeks
+              and are almost impossible to release artificially. Only in a
+              high-emission world does total avalanche activity drop
+              noticeably. For the people in this dataset, that means the risk
+              does not disappear: it moves higher, gets wetter and becomes
+              more dependent on the time of day &mdash; a warm afternoon will
+              matter as much as yesterday&apos;s new snow.
+            </p>
+            {climate?.errors?.length ? (
+              <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                Partial data: {climate.errors.join(", ")} unavailable right now.
+              </p>
+            ) : null}
+            <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Sources: MeteoSchweiz Open Data (homogeneous series NBCN, manual
+              precipitation stations), SLF manual snow study plots, SLF
+              avalanche accident database. Each station is compared with its
+              own 1961&ndash;1990 mean before averaging.
             </p>
           </div>
         </div>
