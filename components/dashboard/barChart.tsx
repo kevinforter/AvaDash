@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { showNoData } from "@/lib/chartEmpty";
 import * as d3 from "d3";
 
 // ─── Activity buckets ─────────────────────────────────────────────────────────
@@ -32,7 +33,10 @@ const BarChart = ({
 
   useEffect(() => {
     if (!chartRef.current) return;
-    if (!series && chartRawData.length === 0) return;
+    if (!series && chartRawData.length === 0) {
+      showNoData(chartRef.current);
+      return;
+    }
     let cancelled = false;
 
     async function render() {

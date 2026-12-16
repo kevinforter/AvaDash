@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import { getLastSectionPath } from "@/lib/lastSection";
 import { fetchAccidents } from "@/lib/accidents";
+import { isoDate } from "@/lib/liveConditions";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
 import BeeswarmChart from "@/components/dashboard/beeswarm";
@@ -93,15 +94,14 @@ function filterData(rows: any[], f: MapFilters) {
       const dl = parseInt(r["forecasted.dangerlevel.rating1"] || "0", 10);
       if (!f.dangerLevels.includes(dl)) return false;
     }
-    if (f.dateFrom) {
-      if (!r.date) return false;
-      const d = new Date(r.date);
-      if (d < f.dateFrom) return false;
-    }
-    if (f.dateTo) {
-      if (!r.date) return false;
-      const d = new Date(r.date);
-      if (d > f.dateTo) return false;
+    // Compare calendar days as YYYY-MM-DD: "2020-01-15" parsed as a Date is
+    // midnight UTC, which is after midnight of the picked (local) day, so a
+    // Date comparison dropped the To day itself (and a single day entirely)
+    if (f.dateFrom || f.dateTo) {
+      const day = typeof r.date === "string" ? r.date.slice(0, 10) : "";
+      if (!day) return false;
+      if (f.dateFrom && day < isoDate(f.dateFrom)) return false;
+      if (f.dateTo && day > isoDate(f.dateTo)) return false;
     }
     return true;
   });
@@ -243,7 +243,7 @@ export default function Dashboard() {
               </p>
               <div className="flex flex-1 items-center justify-center pb-3">
                 <span className="text-4xl font-bold tracking-tight text-gray-950 dark:text-white">
-                  {stats.totalCaught > 0
+                  {rawData.length > 0
                     ? stats.totalCaught
                         .toString()
                         .replace(/\B(?=(\d{3})+(?!\d))/g, "'")
