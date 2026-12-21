@@ -321,7 +321,16 @@ export const ALL_ACTIVITIES = [
 
 export const DANGER_LEVELS = [0, 1, 2, 3, 4, 5] as const;
 
+/** Countries of the data product lawinenunfaelle (CH: SLF, AT: Euregio, FR: ANENA) */
+export const ALL_COUNTRIES = [
+  { code: "CH", label: "Switzerland" },
+  { code: "AT", label: "Austria" },
+  { code: "FR", label: "France" },
+] as const;
+
 export interface MapFilters {
+  /** ISO country codes; empty = all */
+  countries: string[];
   cantons: string[];
   municipalities: string[];
   activities: string[];
@@ -331,6 +340,7 @@ export interface MapFilters {
 }
 
 export const DEFAULT_FILTERS: MapFilters = {
+  countries: ["CH"],
   cantons: [],
   municipalities: [],
   activities: [],
@@ -390,6 +400,36 @@ export function MapFilterPanel({
 
   return (
     <div className={cn("grid gap-6 py-2", className)} ref={setPortalContainer}>
+      {/* ── Countries ── */}
+      <div className="grid gap-2">
+        <Label className="text-sm font-medium">Country</Label>
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
+          {ALL_COUNTRIES.map(({ code, label }) => (
+            <label
+              key={code}
+              className="flex items-center gap-2 cursor-pointer text-sm select-none"
+            >
+              <Checkbox
+                checked={filters.countries.includes(code)}
+                onCheckedChange={(checked) => {
+                  const next = checked
+                    ? [...filters.countries, code]
+                    : filters.countries.filter((c) => c !== code);
+                  // Cantons and municipalities only exist in Switzerland
+                  const ch = next.length === 0 || next.includes("CH");
+                  onChange({
+                    ...filters,
+                    countries: next,
+                    ...(ch ? {} : { cantons: [], municipalities: [] }),
+                  });
+                }}
+              />
+              {label}
+            </label>
+          ))}
+        </div>
+      </div>
+
       {/* ── Cantons ── */}
       <div className="grid gap-2">
         <Label className="text-sm font-medium">Canton</Label>
