@@ -7,7 +7,8 @@ import { ChevronUp, Building2, House, FileText, Snowflake, Users } from "lucide-
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import { getLastSectionPath } from "@/lib/lastSection";
-import { fetchAccidents } from "@/lib/accidents";
+import { fetchAccidents, fetchUnlockState } from "@/lib/accidents";
+import { UnlockButton } from "@/components/dashboard/UnlockButton";
 import { isoDate } from "@/lib/liveConditions";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
@@ -78,6 +79,7 @@ function newSnowSeries(rows: any[]) {
 
 function filterData(rows: any[], f: MapFilters) {
   return rows.filter((r) => {
+    if (f.countries.length && !f.countries.includes(r.country)) return false;
     if (f.cantons.length && !f.cantons.some((c) => r.canton?.includes(c)))
       return false;
     if (
@@ -117,9 +119,23 @@ export default function Dashboard() {
   const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
   const [rawData, setRawData] = useState<any[]>([]);
 
+  // Openly licensed data by default; everything once this browser is unlocked
+  // (OTP to a registered address, see components/dashboard/UnlockButton.tsx)
+  const [unlock, setUnlock] = useState<{ unlocked: boolean; email: string | null }>({
+    unlocked: false,
+    email: null,
+  });
   useEffect(() => {
-    fetchAccidents().then(setRawData).catch(console.error);
+    fetchUnlockState().then(setUnlock);
   }, []);
+  useEffect(() => {
+    fetchAccidents({ scope: unlock.unlocked ? "all" : "public" })
+      .then(setRawData)
+      .catch((err) => {
+        console.error(err);
+        if (unlock.unlocked) setUnlock({ unlocked: false, email: null });
+      });
+  }, [unlock.unlocked]);
 
   const filteredData = React.useMemo(() => {
     return filterData(rawData, filters);
@@ -232,6 +248,17 @@ export default function Dashboard() {
                 onFiltersChange={setFilters}
                 data={filteredData}
                 onTimelineEndChange={setTimelineEnd}
+                extraControls={
+                  <UnlockButton
+                    unlocked={unlock.unlocked}
+                    email={unlock.email}
+                    onChange={(unlocked) =>
+                      unlocked
+                        ? fetchUnlockState().then(setUnlock)
+                        : setUnlock({ unlocked: false, email: null })
+                    }
+                  />
+                }
               />
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />

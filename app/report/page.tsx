@@ -81,7 +81,7 @@ export default function ReportPage() {
   const [climate, setClimate] = useState<ClimateTrendResponse | null>(null);
 
   useEffect(() => {
-    fetchAccidents().then(setRawData).catch(console.error);
+    fetchAccidents({ countries: ["CH"] }).then(setRawData).catch(console.error);
     fetch("/api/climate-trend")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
       .then(setClimate)

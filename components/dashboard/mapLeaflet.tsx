@@ -589,6 +589,7 @@ function FilterTrigger({
   const isDesktop = useMediaQuery("(min-width: 768px)");
 
   const activeCount =
+    (filters.countries.join() === "CH" ? 0 : 1) +
     filters.cantons.length +
     filters.municipalities.length +
     filters.activities.length +
@@ -670,10 +671,13 @@ export default function Map({
   onFiltersChange,
   data: rawData = [],
   onTimelineEndChange,
+  extraControls,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   data?: any[];
+  /** Extra buttons shown in the toolbar before the Filter button */
+  extraControls?: React.ReactNode;
   /** End of the visible timeline window (ms, exclusive), or null when the timeline is off */
   onTimelineEndChange?: (end: number | null) => void;
 }) {
@@ -1336,6 +1340,7 @@ export default function Map({
         >
           <Flame className="size-3.5" />
         </Button>
+        {extraControls}
         <FilterTrigger
           filters={filters}
           onFiltersChange={handleFiltersChange}

@@ -32,7 +32,7 @@ export default function AccidentChart() {
     let cancelled = false;
 
     async function loadData() {
-      const raw = await fetchAccidents();
+      const raw = await fetchAccidents({ countries: ["CH"] });
       if (cancelled) return;
 
       setTotalAccidents(raw.length);
