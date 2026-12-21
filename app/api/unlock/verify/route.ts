@@ -1,4 +1,5 @@
 import { verifyChallenge } from "@/lib/unlock";
+import { logUnlockEvent } from "@/lib/unlockLog";
 
 export const dynamic = "force-dynamic";
 
@@ -6,7 +7,13 @@ export const dynamic = "force-dynamic";
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   try {
-    const result = await verifyChallenge(body?.code);
+    const { result, email, unlockExpiresAt } = await verifyChallenge(body?.code);
+    logUnlockEvent(
+      req,
+      result === "ok" ? "unlocked" : result === "invalid" ? "code_invalid" : "code_expired",
+      email,
+      { unlockExpiresAt },
+    );
     const status = result === "ok" ? 200 : result === "invalid" ? 401 : 410;
     return Response.json({ result }, { status, headers: { "Cache-Control": "no-store" } });
   } catch (err) {

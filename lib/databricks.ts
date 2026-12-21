@@ -9,7 +9,7 @@ type Column = { name: string };
 type StatementResponse = {
   statement_id: string;
   status: { state: string; error?: { message?: string } };
-  manifest?: { schema: { columns: Column[] }; total_chunk_count?: number };
+  manifest?: { schema?: { columns?: Column[] }; total_chunk_count?: number };
   result?: {
     data_array?: (string | null)[][];
     next_chunk_internal_link?: string;
@@ -49,9 +49,18 @@ async function call<T>(url: string, token: string, init?: RequestInit) {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Runs a SQL statement and returns the rows as objects keyed by column name. */
+export type SqlParam = { name: string; value: string | null; type?: string };
+
 export async function queryDatabricks(
   statement: string,
-  { timeoutMs = 120_000 }: { timeoutMs?: number } = {},
+  {
+    timeoutMs = 120_000,
+    parameters,
+  }: {
+    timeoutMs?: number;
+    /** Named parameters (:name in the statement), sent separately: no SQL injection */
+    parameters?: SqlParam[];
+  } = {},
 ): Promise<Record<string, string | null>[]> {
   const { host, token, warehouseId } = config();
 
@@ -60,6 +69,7 @@ export async function queryDatabricks(
     body: JSON.stringify({
       warehouse_id: warehouseId,
       statement,
+      ...(parameters ? { parameters } : {}),
       wait_timeout: "50s",
       on_wait_timeout: "CONTINUE",
       disposition: "INLINE",
@@ -86,7 +96,7 @@ export async function queryDatabricks(
     );
   }
 
-  const columns = res.manifest?.schema.columns.map((c) => c.name) ?? [];
+  const columns = res.manifest?.schema?.columns?.map((c) => c.name) ?? [];
   const rows: (string | null)[][] = [...(res.result?.data_array ?? [])];
 
   let next = res.result?.next_chunk_internal_link;

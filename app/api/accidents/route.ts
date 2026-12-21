@@ -33,10 +33,13 @@ select
   a.source_accident_id                             as \`avalanche.id\`,
   cast(a.accident_date as string)                  as \`date\`,
   a.season                                         as \`hydrological.year\`,
-  a.country                                        as \`country\`,
+  -- Some Euregio rows carry the country name instead of the ISO code
+  case when a.country in ('Österreich', 'Austria') then 'AT'
+       when a.country in ('Italien', 'Italy') then 'IT'
+       else a.country end                        as \`country\`,
   a.source                                         as \`source\`,
   case when a.country = 'CH' then trim(a.region_name)
-       else coalesce(a.region_code, a.country) end   as \`canton\`,
+       else coalesce(a.region_code, a.region_name, a.country) end as \`canton\`,
   trim(a.region_name)                              as \`region\`,
   trim(a.location)                                 as \`municipality\`,
   cast(a.latitude as string)                       as \`start.zone.coordinates.latitude\`,
@@ -76,6 +79,36 @@ const PRIVATE_SQL = sql(
   "trim(a.activity_source_value)",
 );
 
+// Fallback while lawinenunfaelle.mart is missing or fails: SLF only (CH,
+// CC BY 4.0), same columns. Keeps the dashboard working instead of empty.
+const SLF_FALLBACK_SQL = `
+select
+  avalanche_id                                   as \`avalanche.id\`,
+  cast(accident_date as string)                  as \`date\`,
+  hydrological_year                              as \`hydrological.year\`,
+  'CH'                                           as \`country\`,
+  'slf'                                          as \`source\`,
+  trim(canton)                                   as \`canton\`,
+  trim(canton)                                   as \`region\`,
+  trim(municipality)                             as \`municipality\`,
+  cast(latitude as string)                       as \`start.zone.coordinates.latitude\`,
+  cast(longitude as string)                      as \`start.zone.coordinates.longitude\`,
+  cast(cast(round(start_zone_elevation_m) as int) as string) as \`start.zone.elevation\`,
+  start_zone_aspect                              as \`start.zone.slope.aspect\`,
+  cast(start_zone_inclination_deg as string)     as \`start.zone.inclination\`,
+  cast(danger_level as string)                   as \`forecasted.dangerlevel.rating1\`,
+  cast(number_dead as string)                    as \`number.dead\`,
+  cast(number_caught as string)                  as \`number.caught\`,
+  cast(number_fully_buried as string)            as \`number.fully.buried\`,
+  trim(activity)                                 as \`activity\`,
+  case when accident_date < date'1970-10-01' then 'fatal_only' else 'all' end as \`coverage.scope\`,
+  'CC BY 4.0'                                    as \`license\`,
+  'Quelle: SLF (www.slf.ch)'                     as \`attribution\`
+from slf.mart.fct_avalanche_accident
+where is_fatal
+order by accident_date, avalanche_id
+`;
+
 const clean = (rows: Record<string, string | null>[]) =>
   rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ""])));
 
@@ -84,6 +117,12 @@ const loadPublic = unstable_cache(
   async () => clean(await queryDatabricks(PUBLIC_SQL)),
   ["lawinenunfaelle-public-fatal-v1"],
   { revalidate: ONE_DAY, tags: ["accidents"] },
+);
+const loadSlfFallback = unstable_cache(
+  async () => clean(await queryDatabricks(SLF_FALLBACK_SQL)),
+  ["slf-fatal-fallback-v1"],
+  // Short: switch to lawinenunfaelle soon after its mart exists
+  { revalidate: 600, tags: ["accidents"] },
 );
 // Server-side data cache only (not the CDN); reached only after the cookie check.
 const loadPrivate = unstable_cache(
@@ -109,6 +148,21 @@ export async function GET(req: Request) {
         "Cache-Control": all
           ? "private, no-store"
           : `public, s-maxage=${ONE_DAY}, stale-while-revalidate=${ONE_DAY}`,
+        "X-Data-Source": "lawinenunfaelle",
+      },
+    });
+  } catch (err) {
+    console.error("[api/accidents] lawinenunfaelle failed, falling back to SLF", err);
+  }
+
+  try {
+    const data = await loadSlfFallback();
+    return Response.json(data, {
+      headers: {
+        "Cache-Control": all
+          ? "private, no-store"
+          : "public, s-maxage=600, stale-while-revalidate=600",
+        "X-Data-Source": "slf-fallback",
       },
     });
   } catch (err) {
