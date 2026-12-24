@@ -15,9 +15,9 @@ export type UnlockEvent =
   | "code_requested" // registered address, code sent
   | "code_send_failed" // registered address, mail failed
   | "not_registered" // address not in UNLOCK_EMAILS, nothing sent
-  | "unlocked" // correct code, session cookie set
-  | "code_invalid" // wrong code
-  | "code_expired" // expired, used or too many attempts
+  | "unlocked" // correct code, session started
+  | "code_invalid" // wrong code, or no valid code for this address
+  | "code_expired" // too many attempts or expired
   | "locked"; // locked again in the dashboard
 
 function table() {

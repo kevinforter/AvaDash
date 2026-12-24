@@ -17,8 +17,8 @@ import {
 /**
  * "Unlock all data": asks for an e-mail address, sends a one-time code to
  * registered addresses only (/api/unlock/request) and checks it
- * (/api/unlock/verify). The unlock itself is an httpOnly cookie set by the
- * server; this component only reports the result via onChange.
+ * (/api/unlock/verify). The unlock itself is an httpOnly session cookie set
+ * by the server; this component only reports the result via onChange.
  */
 export function UnlockButton({
   unlocked,
@@ -73,7 +73,7 @@ export function UnlockButton({
       const res = await fetch("/api/unlock/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ email: address, code }),
       });
       const body = await res.json().catch(() => ({}));
       if (body.result === "ok") {
@@ -81,7 +81,11 @@ export function UnlockButton({
         reset();
         onChange(true);
       } else if (body.result === "invalid") {
-        setError("Wrong code.");
+        setError("Wrong or expired code.");
+      } else if (res.status === 429) {
+        setError("Too many attempts. Try again in a minute.");
+      } else if (!res.ok && !body.result) {
+        throw new Error(body.error ?? "Could not check the code");
       } else {
         setError("The code has expired. Request a new one.");
         setStep("email");
@@ -94,8 +98,9 @@ export function UnlockButton({
   }
 
   async function lock() {
-    await fetch("/api/unlock", { method: "DELETE" }).catch(() => {});
-    onChange(false);
+    const res = await fetch("/api/unlock", { method: "DELETE" }).catch(() => null);
+    // Still unlocked on the server: don't show it as locked
+    if (res?.ok) onChange(false);
   }
 
   const buttonClass =
