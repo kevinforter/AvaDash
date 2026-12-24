@@ -1,3 +1,6 @@
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+overrides:
+  # @maptiler/sdk 3.x pins maplibre-gl 5.16.0, which has a critical XSS advisory.
+  maplibre-gl@5: ^5.24.2
