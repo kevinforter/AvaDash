@@ -10,6 +10,7 @@ import { getLastSectionPath } from "@/lib/lastSection";
 import { fetchAccidents, fetchUnlockState } from "@/lib/accidents";
 import { UnlockButton } from "@/components/dashboard/UnlockButton";
 import { isoDate } from "@/lib/liveConditions";
+import { isCanton, placeKey, placeNames, regionCodes } from "@/lib/regions";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
 import BeeswarmChart from "@/components/dashboard/beeswarm";
@@ -78,14 +79,12 @@ function newSnowSeries(rows: any[]) {
 }
 
 function filterData(rows: any[], f: MapFilters) {
+  const places = new Set(f.municipalities.map(placeKey));
   return rows.filter((r) => {
     if (f.countries.length && !f.countries.includes(r.country)) return false;
-    if (f.cantons.length && !f.cantons.some((c) => r.canton?.includes(c)))
+    if (f.cantons.length && !regionCodes(r).some((c) => f.cantons.includes(c)))
       return false;
-    if (
-      f.municipalities.length &&
-      !f.municipalities.some((m) => r.municipality?.includes(m))
-    )
+    if (places.size && !placeNames(r).some((p) => places.has(placeKey(p))))
       return false;
     if (
       f.activities.length &&
@@ -131,7 +130,16 @@ export default function Dashboard() {
   // Unlocking is about seeing the other countries: show all of them then,
   // and go back to Switzerland when locked again
   useEffect(() => {
-    setFilters((f) => ({ ...f, countries: unlock.unlocked ? ["CH", "AT", "FR"] : ["CH"] }));
+    setFilters((f) =>
+      unlock.unlocked
+        ? { ...f, countries: ["CH", "AT", "FR"] }
+        : {
+            ...f,
+            countries: ["CH"],
+            cantons: f.cantons.filter(isCanton),
+            municipalities: [],
+          },
+    );
   }, [unlock.unlocked]);
   useEffect(() => {
     fetchAccidents({ scope: unlock.unlocked ? "all" : "public" })
@@ -252,6 +260,7 @@ export default function Dashboard() {
                 filters={filters}
                 onFiltersChange={setFilters}
                 data={filteredData}
+                allData={rawData}
                 onTimelineEndChange={setTimelineEnd}
                 extraControls={
                   <UnlockButton

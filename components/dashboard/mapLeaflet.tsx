@@ -580,10 +580,12 @@ function FilterTrigger({
   filters,
   onFiltersChange,
   accidentDays,
+  rows,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   accidentDays?: Set<string>;
+  rows?: Record<string, string>[];
 }) {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -618,6 +620,7 @@ function FilterTrigger({
       filters={filters}
       onChange={onFiltersChange}
       accidentDays={accidentDays}
+      rows={rows}
       className="px-1"
     />
   );
@@ -670,12 +673,15 @@ export default function Map({
   filters,
   onFiltersChange,
   data: rawData = [],
+  allData,
   onTimelineEndChange,
   extraControls,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   data?: any[];
+  /** All loaded accidents, unfiltered: source of the filter's options */
+  allData?: any[];
   /** Extra buttons shown in the toolbar before the Filter button */
   extraControls?: React.ReactNode;
   /** End of the visible timeline window (ms, exclusive), or null when the timeline is off */
@@ -1345,6 +1351,7 @@ export default function Map({
           filters={filters}
           onFiltersChange={handleFiltersChange}
           accidentDays={accidentDays}
+          rows={allData}
         />
       </div>
       {liveOn && (
