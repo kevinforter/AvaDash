@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import { dash } from "@better-auth/infra";
 import { redisStorage } from "@better-auth/redis-storage";
 import { betterAuth } from "better-auth";
 import { emailOTP } from "better-auth/plugins";
@@ -16,8 +17,9 @@ import { logUnlockEvent } from "@/lib/unlockLog";
  * Redis (REDIS_URL) and expire there on their own. There is no user table:
  * UNLOCK_EMAILS decides who gets in, and is checked again on every request.
  *
- * Better Auth's own endpoints are not exposed. /api/unlock/* calls the ones that
- * are needed through callAuth(). Server only.
+ * /api/unlock/* calls the Better Auth endpoints it needs through callAuth().
+ * Publicly, only the read-only ones for the Better Auth dashboard are exposed
+ * (see handleDashboard()). Server only.
  */
 
 const CODE_DIGITS = 8;
@@ -28,6 +30,20 @@ const MAX_ATTEMPTS = 5;
 const MAX_REQUESTS_PER_MINUTE = 5;
 
 const AUTH_PATH = "/api/auth";
+
+/**
+ * What the Better Auth dashboard (dash.better-auth.com) may call. Reading only:
+ * its endpoints for creating, changing or impersonating users stay closed.
+ */
+const DASHBOARD_ENDPOINTS = new Set([
+  "/dash/validate",
+  "/dash/config",
+  "/dash/list-users",
+  "/dash/user",
+  "/dash/user-stats",
+  "/dash/user-graph-data",
+  "/dash/user-retention-data",
+]);
 
 export function normalizeEmail(email: unknown) {
   return typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -48,6 +64,8 @@ function createAuth() {
   }
   const redisUrl = process.env.REDIS_URL?.trim();
   if (!redisUrl) throw new Error("REDIS_URL is not set");
+
+  const dashApiKey = process.env.BETTER_AUTH_API_KEY?.trim();
 
   // Fail fast instead of hanging when Redis is unreachable
   const redis = new Redis(redisUrl, {
@@ -82,6 +100,10 @@ function createAuth() {
       disableSessionRefresh: true,
       // Always ask Redis, so that locking takes effect at once
       cookieCache: { enabled: false },
+      // dash() needs a session table, here only in memory. Redis stays the only
+      // source ("preserve" = never fall back to the table), else a locked
+      // session could live on in another server instance.
+      ...(dashApiKey ? { storeSessionInDatabase: true, preserveSessionInDatabase: true } : {}),
     },
     verification: { storeIdentifier: "hashed" },
     rateLimit: { enabled: true, storage: "secondary-storage" },
@@ -127,6 +149,8 @@ function createAuth() {
           }
         },
       }),
+      // Monitoring: reports sign-ins to the Better Auth dashboard, if configured
+      ...(dashApiKey ? [dash({ apiKey: dashApiKey })] : []),
     ],
   });
 }
@@ -213,4 +237,16 @@ export async function clearUnlock(req: Request) {
   const res = await callAuth(req, "/sign-out", {});
   if (!res.ok) throw new Error(`Better Auth ${res.status}: ${await res.text()}`);
   return withCookies(res);
+}
+
+/**
+ * Requests of the Better Auth dashboard to /api/auth/dash/*. Better Auth checks
+ * that they are signed for our BETTER_AUTH_API_KEY.
+ */
+export async function handleDashboard(req: Request) {
+  const path = new URL(req.url).pathname.slice(AUTH_PATH.length);
+  if (!process.env.BETTER_AUTH_API_KEY?.trim() || !DASHBOARD_ENDPOINTS.has(path)) {
+    return Response.json({ error: "Not found" }, { status: 404 });
+  }
+  return auth().handler(req);
 }
