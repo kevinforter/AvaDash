@@ -1,4 +1,5 @@
 import { clearUnlock, getUnlockedEmail } from "@/lib/unlock";
+import { logUnlockEvent } from "@/lib/unlockLog";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +12,9 @@ export async function GET() {
 }
 
 /** DELETE: lock again. */
-export async function DELETE() {
+export async function DELETE(req: Request) {
+  const email = await getUnlockedEmail();
   await clearUnlock();
+  if (email) logUnlockEvent(req, "locked", email);
   return Response.json({ unlocked: false }, { headers: noStore });
 }

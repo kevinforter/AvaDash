@@ -91,10 +91,16 @@ export async function createChallenge(email: string) {
     ...cookieBase,
     maxAge: CODE_TTL_S,
   });
-  return { code, ttlMinutes: CODE_TTL_S / 60 };
+  return { code, ttlMinutes: CODE_TTL_S / 60, expiresAt: challenge.exp };
 }
 
-export type VerifyResult = "ok" | "invalid" | "expired";
+export type VerifyResult = {
+  result: "ok" | "invalid" | "expired";
+  /** Address of the challenge, if there was a valid one */
+  email: string | null;
+  /** Unix seconds when the unlock ends (result "ok") */
+  unlockExpiresAt?: number;
+};
 
 /** Checks a code; on success replaces the challenge with a session cookie. */
 export async function verifyChallenge(code: unknown): Promise<VerifyResult> {
@@ -102,7 +108,7 @@ export async function verifyChallenge(code: unknown): Promise<VerifyResult> {
   const challenge = unsign<Challenge>(jar.get(CHALLENGE_COOKIE)?.value);
   if (!challenge || challenge.n >= MAX_ATTEMPTS) {
     jar.delete(CHALLENGE_COOKIE);
-    return "expired";
+    return { result: "expired", email: challenge?.e ?? null };
   }
 
   const clean = typeof code === "string" ? code.replace(/\D/g, "") : "";
@@ -113,19 +119,19 @@ export async function verifyChallenge(code: unknown): Promise<VerifyResult> {
       exp: Math.floor(Date.now() / 1000) + SESSION_TTL_S,
     };
     jar.set(SESSION_COOKIE, sign(session), { ...cookieBase, maxAge: SESSION_TTL_S });
-    return "ok";
+    return { result: "ok", email: challenge.e, unlockExpiresAt: session.exp };
   }
 
   const next = { ...challenge, n: challenge.n + 1 };
   if (next.n >= MAX_ATTEMPTS) {
     jar.delete(CHALLENGE_COOKIE);
-    return "expired";
+    return { result: "expired", email: challenge.e };
   }
   jar.set(CHALLENGE_COOKIE, sign(next), {
     ...cookieBase,
     maxAge: Math.max(1, challenge.exp - Math.floor(Date.now() / 1000)),
   });
-  return "invalid";
+  return { result: "invalid", email: challenge.e };
 }
 
 /** The unlocked address, or null. The address must still be on the allowlist. */

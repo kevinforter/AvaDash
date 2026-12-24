@@ -128,6 +128,11 @@ export default function Dashboard() {
   useEffect(() => {
     fetchUnlockState().then(setUnlock);
   }, []);
+  // Unlocking is about seeing the other countries: show all of them then,
+  // and go back to Switzerland when locked again
+  useEffect(() => {
+    setFilters((f) => ({ ...f, countries: unlock.unlocked ? ["CH", "AT", "FR"] : ["CH"] }));
+  }, [unlock.unlocked]);
   useEffect(() => {
     fetchAccidents({ scope: unlock.unlocked ? "all" : "public" })
       .then(setRawData)
