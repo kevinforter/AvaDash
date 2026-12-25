@@ -102,10 +102,28 @@ function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
         newSnowD0: r["weather.snowfall.d0.cm"] || "",
         warming: r["weather.warming.c"] || "",
         gust: r["weather.wind.gust.max.kmh"] || "",
+        approximate: r["location.approximate"] === "true",
       },
     });
   }
   return out;
+}
+
+/** Steps of ~250 m between accidents that share one approximate position. */
+const SPREAD_KM = 0.25;
+
+/**
+ * Accidents known only by municipality all sit on its centre. Fan them out in
+ * a spiral (100 accidents: 2.5 km) so each one can be seen and hovered; the
+ * true place is typically further from the centre than that.
+ */
+function spreadPoint(lat: number, lng: number, index: number): L.LatLngTuple {
+  const km = SPREAD_KM * Math.sqrt(index);
+  const angle = index * 2.39996; // golden angle: even spacing
+  return [
+    lat + (km * Math.sin(angle)) / 111.2,
+    lng + (km * Math.cos(angle)) / (111.2 * Math.cos((lat * Math.PI) / 180)),
+  ];
 }
 
 function buildPopupHtml(props: {
@@ -118,6 +136,7 @@ function buildPopupHtml(props: {
   newSnowD0?: string;
   warming?: string;
   gust?: string;
+  approximate?: boolean;
 }): string {
   const dangerLevel =
     typeof props.dangerLevel === "number"
@@ -136,6 +155,11 @@ function buildPopupHtml(props: {
       <span class="text-gray-400">Location:</span>
       <strong class="text-gray-100">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</strong>
     </div>
+    ${
+      props.approximate
+        ? `<div class="mb-1 text-right text-[10px] italic text-gray-400">approximate location (municipality centre)</div>`
+        : ""
+    }
     ${
       props.activity && props.activity !== "Unknown"
         ? `
@@ -422,6 +446,37 @@ function stepLabel(start: number, unit: StepUnit): string {
 const DOT_STYLE = { radius: 5, fillColor: "#355872", fillOpacity: 0.75 };
 const RECENT_STYLE = { radius: 6, fillColor: "#e11d48", fillOpacity: 0.9 };
 const PAST_STYLE = { radius: 4, fillColor: "#355872", fillOpacity: 0.35 };
+
+/** Approximate locations: dashed ring instead of a filled dot. */
+function dotStyle(base: typeof DOT_STYLE, approximate: boolean): L.CircleMarkerOptions {
+  return approximate
+    ? { ...base, fillOpacity: base.fillOpacity * 0.2, color: base.fillColor, weight: 1.5, opacity: base.fillOpacity, dashArray: "3 2" }
+    : { ...base, color: "#ffffff", weight: 0.5, opacity: 1 };
+}
+
+/** Explains the dashed rings, and says how many accidents are not on the map. */
+function LocationNote({ approximate, missing }: { approximate: number; missing: number }) {
+  if (approximate === 0 && missing === 0) return null;
+  return (
+    <div className="absolute bottom-3 left-3 z-[1001] max-w-[250px] rounded-md border border-black/10 bg-white/90 px-3 py-2 text-[10px] leading-tight text-gray-600 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90 dark:text-gray-300">
+      {approximate > 0 && (
+        <div className="flex items-start gap-2">
+          <span className="mt-px size-2.5 shrink-0 rounded-full border-[1.5px] border-dashed border-[#355872] bg-[#355872]/15 dark:border-sky-300" />
+          <span>
+            Approximate location ({approximate.toLocaleString("en-GB")}): placed around the
+            municipality centre
+          </span>
+        </div>
+      )}
+      {missing > 0 && (
+        <div className={approximate > 0 ? "mt-1.5" : ""}>
+          {missing.toLocaleString("en-GB")} {missing === 1 ? "accident" : "accidents"} without
+          location, not on the map
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** Start of each year or month from the one containing `fromTime` up to the one containing `toTime`. */
 function buildSteps(fromTime: number, toTime: number, unit: StepUnit): number[] {
@@ -798,6 +853,17 @@ export default function Map({
     onTimelineEndChange?.(timelineEnd);
   }, [timelineEnd, onTimelineEndChange]);
 
+  // Accidents drawn at an approximate place, and those that cannot be drawn
+  const locationCounts = useMemo(() => {
+    const shown = (time: number) => !timeWindow || time < timeWindow.end;
+    const located = features.filter((f) => shown(f.properties!.time));
+    const total = rawData.filter((r) => shown(r.date ? Date.parse(r.date) : NaN)).length;
+    return {
+      approximate: located.filter((f) => f.properties!.approximate).length,
+      missing: total - located.length,
+    };
+  }, [features, rawData, timeWindow]);
+
   const shownCount = useMemo(() => {
     if (!timeWindow) return features.length;
     return features.filter(
@@ -1146,9 +1212,10 @@ export default function Map({
 
     if (viewMode !== "dots" || !dotLayer || !lmap) return;
 
+    const perPlace: Record<string, number> = {};
     features.forEach((f) => {
       if (f.geometry.type !== "Point") return;
-      const [lng, lat] = f.geometry.coordinates as [number, number];
+      let [lng, lat] = f.geometry.coordinates as [number, number];
       const p = f.properties as {
         time: number;
         dangerLevel: number;
@@ -1160,13 +1227,17 @@ export default function Map({
         newSnowD0: string;
         warming: string;
         gust: string;
+        approximate: boolean;
       };
+      if (p.approximate) {
+        const place = `${lat},${lng}`;
+        const index = perPlace[place] ?? 0;
+        perPlace[place] = index + 1;
+        [lat, lng] = spreadPoint(lat, lng, index);
+      }
 
       const marker = L.circleMarker([lat, lng], {
-        ...DOT_STYLE,
-        color: "#ffffff",
-        weight: 0.5,
-        opacity: 1,
+        ...dotStyle(DOT_STYLE, p.approximate),
       });
 
       marker.on("mouseover", () => showTooltip(buildPopupHtml(p), lat, lng));
@@ -1181,18 +1252,22 @@ export default function Map({
     const dotLayer = dotLayerRef.current;
 
     if (dotLayer) {
-      for (const { marker, time } of markersRef.current) {
+      // One marker per feature, in the same order
+      for (const [i, { marker, time }] of markersRef.current.entries()) {
         const visible = !timeWindow || time < timeWindow.end;
         if (!visible) {
           if (dotLayer.hasLayer(marker)) dotLayer.removeLayer(marker);
           continue;
         }
         marker.setStyle(
-          !timeWindow
-            ? DOT_STYLE
-            : time >= timeWindow.recentStart
-              ? RECENT_STYLE
-              : PAST_STYLE,
+          dotStyle(
+            !timeWindow
+              ? DOT_STYLE
+              : time >= timeWindow.recentStart
+                ? RECENT_STYLE
+                : PAST_STYLE,
+            features[i].properties!.approximate,
+          ),
         );
         if (!dotLayer.hasLayer(marker)) dotLayer.addLayer(marker);
       }
@@ -1347,6 +1422,7 @@ export default function Map({
           accidentDays={accidentDays}
         />
       </div>
+      {!liveOn && <LocationNote {...locationCounts} />}
       {liveOn && (
         <LiveLegend
           snowOn={snowOn}
