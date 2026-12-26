@@ -24,10 +24,13 @@ const ONE_DAY = 86400;
  *                                  publicly. A separate URL so the CDN can
  *                                  never serve it to anyone else.
  *
+ * `location.approximate` is "true" where the source names only the municipality
+ * (ANENA before 2024/25): the coordinates are then the municipality's centre.
+ *
  * Activities keep the SLF vocabulary (tour, offpiste, transportation.corridor,
  * building) the dashboard filters on; other sources are mapped to it.
  */
-function sql(from: string, slfActivity: string) {
+function sql(from: string, slfActivity: string, approximate: string) {
   return `
 select
   a.source_accident_id                             as \`avalanche.id\`,
@@ -44,6 +47,7 @@ select
   trim(a.location)                                 as \`municipality\`,
   cast(a.latitude as string)                       as \`start.zone.coordinates.latitude\`,
   cast(a.longitude as string)                      as \`start.zone.coordinates.longitude\`,
+  ${approximate}                                   as \`location.approximate\`,
   cast(cast(round(a.elevation_m) as int) as string) as \`start.zone.elevation\`,
   a.aspect                                         as \`start.zone.slope.aspect\`,
   cast(a.incline_deg as string)                    as \`start.zone.inclination\`,
@@ -73,10 +77,13 @@ const PUBLIC_SQL = sql(
 left join slf.mart.fct_avalanche_accident s
   on a.source = 'slf' and s.avalanche_id = a.source_accident_id`,
   "trim(s.activity)",
+  // Only French rows are approximate, and those are never public
+  "''",
 );
 const PRIVATE_SQL = sql(
   "lawinenunfaelle.mart.fct_avalanche_accident a",
   "trim(a.activity_source_value)",
+  "case when a.location_quality = 'commune_centre' then 'true' else '' end",
 );
 
 // Fallback while lawinenunfaelle.mart is missing or fails: SLF only (CH,
@@ -127,7 +134,7 @@ const loadSlfFallback = unstable_cache(
 // Server-side data cache only (not the CDN); reached only after the cookie check.
 const loadPrivate = unstable_cache(
   async () => clean(await queryDatabricks(PRIVATE_SQL)),
-  ["lawinenunfaelle-private-fatal-v1"],
+  ["lawinenunfaelle-private-fatal-v2"],
   { revalidate: ONE_DAY, tags: ["accidents"] },
 );
 
