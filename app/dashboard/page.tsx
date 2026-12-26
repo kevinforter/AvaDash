@@ -3,18 +3,28 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ChevronUp, Building2, House, FileText, Snowflake, Users } from "lucide-react";
+import { ChevronUp, FileText, Snowflake, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { setNavDirection } from "@/lib/navDirection";
 import { getLastSectionPath } from "@/lib/lastSection";
 import { fetchAccidents, fetchUnlockState } from "@/lib/accidents";
+import { onlySwitzerland } from "@/lib/regions";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { UnlockButton } from "@/components/dashboard/UnlockButton";
 import { isoDate } from "@/lib/liveConditions";
 import dynamic from "next/dynamic";
 const Map = dynamic(() => import("@/components/dashboard/mapLeaflet"), { ssr: false });
 import BeeswarmChart from "@/components/dashboard/beeswarm";
 import BarChart from "@/components/dashboard/barChart";
-import TreeMapChart from "@/components/dashboard/treeMapChart";
+import TreeMapChart, {
+  type PlaceView,
+} from "@/components/dashboard/treeMapChart";
 import StackedBarChart from "@/components/dashboard/stackedBarChart";
 import DonutChart from "@/components/dashboard/donutChart";
 import {
@@ -112,9 +122,7 @@ function filterData(rows: any[], f: MapFilters) {
 export default function Dashboard() {
   const router = useRouter();
 
-  const [treeMapView, setTreeMapView] = useState<"municipality" | "canton">(
-    "municipality",
-  );
+  const [treeMapView, setTreeMapView] = useState<PlaceView>("municipality");
   const [barView, setBarView] = useState<"activity" | "newSnow">("activity");
   const [filters, setFilters] = useState<MapFilters>(DEFAULT_FILTERS);
   const [rawData, setRawData] = useState<any[]>([]);
@@ -390,36 +398,32 @@ export default function Dashboard() {
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />
           </div>
 
-          {/* Cell 8 – Accidents by municipality (cols 10-12, rows 3-4) – equal width with cell 7 */}
+          {/* Cell 8 – Accidents by municipality, region/canton or country (cols 10-12, rows 3-4) – equal width with cell 7 */}
           <div className="relative col-span-3 col-start-10 row-span-2 row-start-3">
             <div className="absolute inset-px rounded-lg bg-white dark:bg-gray-800" />
             <div className="relative flex h-full flex-col overflow-hidden rounded-[calc(var(--radius-lg)+1px)]">
-              <div className="flex justify-between items-start px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 w-full relative">
-                <p className="text-lg font-medium tracking-tight text-gray-950 dark:text-white pointer-events-none">
-                  Accidents by{" "}
-                  {treeMapView === "municipality" ? "municipality" : "cantons"}
-                </p>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 rounded-sm shrink-0 -mt-1 -mr-1"
-                  onClick={() =>
-                    setTreeMapView((prev) =>
-                      prev === "municipality" ? "canton" : "municipality",
-                    )
-                  }
-                  title={
-                    treeMapView === "municipality"
-                      ? "Switch to Cantons"
-                      : "Switch to Municipalities"
-                  }
+              <div className="flex flex-wrap items-center gap-x-1.5 px-2 pt-2 pb-3 sm:px-4 sm:pt-4 sm:pb-0 z-10 w-full relative text-lg font-medium tracking-tight text-gray-950 dark:text-white">
+                <span className="pointer-events-none">Accidents by</span>
+                <Select
+                  value={treeMapView}
+                  onValueChange={(v) => setTreeMapView(v as PlaceView)}
                 >
-                  {treeMapView === "municipality" ? (
-                    <Building2 className="h-4 w-4 text-gray-500" />
-                  ) : (
-                    <House className="h-4 w-4 text-gray-500" />
-                  )}
-                </Button>
+                  <SelectTrigger
+                    aria-label="Group accidents by"
+                    className="-ml-1 -mr-3 gap-0.5 border-0 px-1 py-0 text-lg font-medium shadow-none focus-visible:ring-2 hover:bg-accent data-[size=default]:h-7 dark:bg-transparent"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent position="popper">
+                    <SelectItem value="municipality">municipality</SelectItem>
+                    <SelectItem value="region">
+                      {onlySwitzerland(filters.countries)
+                        ? "cantons"
+                        : "regions / cantons"}
+                    </SelectItem>
+                    <SelectItem value="country">country</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div className="relative w-full grow flex items-center justify-center p-2">
                 <TreeMapChart viewType={treeMapView} data={chartData} />
