@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
-import { queryDatabricks } from "@/lib/databricks";
+import { queryMart } from "@/lib/mart";
 
-// Query Databricks at request time, never during `next build`.
+// Query the mart at request time, never during `next build`.
 export const dynamic = "force-dynamic";
 
 const ONE_DAY = 86400;
@@ -30,7 +30,7 @@ where a.is_fatal
 
 const loadWeather = unstable_cache(
   async () => {
-    const rows = await queryDatabricks(SQL);
+    const rows = await queryMart(SQL);
     return rows.map((r) =>
       Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v ?? ""])),
     );
@@ -50,7 +50,7 @@ export async function GET() {
   } catch (err) {
     console.error("[api/accident-weather]", err);
     return Response.json(
-      { error: "Failed to load accident weather from Databricks" },
+      { error: "Failed to load accident weather" },
       { status: 502 },
     );
   }

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { queryDatabricks } from "@/lib/databricks";
+import { queryMart } from "@/lib/mart";
 
 // Downloads and queries at request time, never during `next build`.
 export const dynamic = "force-dynamic";
@@ -196,7 +196,7 @@ order by 1, 2
 
 const loadSlf = unstable_cache(
   async () => {
-    const rows = await queryDatabricks(SLF_SQL);
+    const rows = await queryMart(SLF_SQL);
     return rows.map((r) => ({
       winter: Number(r.winter),
       band: r.band as "high" | "low",
