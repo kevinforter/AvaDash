@@ -32,285 +32,15 @@ import {
 import { cn } from "@/lib/utils";
 import { useDayPicker, type DropdownOption } from "react-day-picker";
 import { isoDate } from "@/lib/liveConditions";
+import {
+  onlySwitzerland,
+  placeOptions,
+  regionLabel,
+  regionOptions,
+  type OptionGroup,
+} from "@/lib/regions";
 
-// ─── Static data derived from the CSV ─────────────────────────────────────────
-
-/** All cantons that appear in the dataset */
-export const ALL_CANTONS = [
-  "AG",
-  "AI",
-  "AR",
-  "BE",
-  "BL",
-  "BS",
-  "FR",
-  "GE",
-  "GL",
-  "GR",
-  "JU",
-  "LU",
-  "NE",
-  "NW",
-  "OW",
-  "SG",
-  "SH",
-  "SO",
-  "SZ",
-  "TG",
-  "TI",
-  "UR",
-  "VD",
-  "VS",
-  "ZG",
-  "ZH",
-] as const;
-
-/** Municipalities grouped by canton — subset of common ones from the CSV */
-export const MUNICIPALITIES_BY_CANTON: Record<string, string[]> = {
-  BE: [
-    "Adelboden",
-    "Brienz",
-    "Diemtigen",
-    "Frutigen",
-    "Gadmen",
-    "Grindelwald",
-    "Gsteig",
-    "Guttannen",
-    "Hasliberg",
-    "Kandersteg",
-    "Kandergrund",
-    "Lenk",
-    "Lauterbrunnen",
-    "Meiringen",
-    "Reichenbach im Kandertal",
-    "Rüschegg",
-    "Saanen",
-    "Schattenhalb",
-    "St. Stephan",
-    "Zweisimmen",
-  ],
-  GR: [
-    "Arosa",
-    "Avers",
-    "Bergün/Bravuogn",
-    "Bever",
-    "Bivio",
-    "Celerina/Schlarigna",
-    "Churwalden",
-    "Davos",
-    "Disentis/Mustér",
-    "Felsberg",
-    "Flims",
-    "Furna",
-    "Guarda",
-    "Klosters",
-    "Klosters-Serneus",
-    "Laax",
-    "Langwies",
-    "Luzein",
-    "Medel (Lucmagn)",
-    "Molinis",
-    "Mulegns",
-    "Nufenen",
-    "Pontresina",
-    "Poschiavo",
-    "Ramosch",
-    "Riom",
-    "Safien",
-    "Samedan",
-    "Samnaun",
-    "S-chanf",
-    "Scuol",
-    "Silvaplana",
-    "Sils im Engadin/Segl",
-    "Splügen",
-    "St. Antönien",
-    "St. Moritz",
-    "Stampa",
-    "Sufers",
-    "Sur",
-    "Susch",
-    "Tavetsch/Tujetsch",
-    "Trun",
-    "Tschiertschen",
-    "Vals",
-    "Vaz/Obervaz",
-    "Zernez",
-    "Zuoz",
-  ],
-  VS: [
-    "Albinen",
-    "Anniviers",
-    "Ayent",
-    "Ayer",
-    "Bagnes",
-    "Binn",
-    "Blatten",
-    "Blitzingen",
-    "Bourg-Saint-Pierre",
-    "Chandolin",
-    "Conthey",
-    "Embd",
-    "Evolène",
-    "Ferden",
-    "Fiesch",
-    "Fieschertal",
-    "Fully",
-    "Goppisberg",
-    "Grengiols",
-    "Grimentz",
-    "Hérémence",
-    "Inden / Leukerbad",
-    "Isérables",
-    "Kippel",
-    "Leytron",
-    "Liddes",
-    "Martigny-Combe",
-    "Monthey",
-    "Münster",
-    "Naters",
-    "Nax",
-    "Nendaz",
-    "Oberems",
-    "Oberwald",
-    "Orsières",
-    "Randa",
-    "Randogne",
-    "Reckingen",
-    "Ried bei Brig",
-    "Riddes",
-    "Saas-Almagell",
-    "Saas-Balen",
-    "Saas-Fee",
-    "Saas-Grund",
-    "Saint-Jean",
-    "Saint-Luc",
-    "Saillon",
-    "Salvan",
-    "Simplon",
-    "St. Niklaus",
-    "Täsch",
-    "Termen",
-    "Törbel",
-    "Trient",
-    "Ulrichen",
-    "Unterbäch",
-    "Val d'Illiez",
-    "Visperterminen",
-    "Zermatt",
-    "Zwischbergen",
-  ],
-  UR: [
-    "Airolo",
-    "Andermatt",
-    "Bürglen",
-    "Erstfeld",
-    "Göschenen",
-    "Gurtnellen",
-    "Hospental",
-    "Isenthal",
-    "Realp",
-    "Schattdorf",
-    "Silenen",
-    "Sisikon",
-    "Spiringen",
-    "Unterschächen",
-    "Wassen",
-  ],
-  TI: [
-    "Airolo",
-    "Anzonico",
-    "Aquila",
-    "Bedretto",
-    "Brissago",
-    "Capriasca",
-    "Centovalli",
-    "Cevio",
-    "Faido",
-    "Frasco",
-    "Leontica",
-    "Loco",
-    "Olivone",
-    "Prugiasco",
-    "Quinto",
-    "Vergeletto",
-  ],
-  SG: [
-    "Alt St. Johann",
-    "Amden",
-    "Bad Ragaz",
-    "Flums",
-    "Gams",
-    "Grabs",
-    "Hundwil",
-    "Mels",
-    "Pfäfers",
-    "Quarten",
-    "Schwende",
-    "Walenstadt",
-    "Wildhaus",
-  ],
-  VD: [
-    "Bex",
-    "Château-d'Œx",
-    "Gingins",
-    "Lavey-Morcles",
-    "Leysin",
-    "Montreux",
-    "Ollon",
-    "Ormont-Dessous",
-    "Ormont-Dessus",
-    "Rougemont",
-    "Vallorbe",
-    "Veytaux",
-  ],
-  NW: ["Beckenried", "Engelberg", "Isenthal", "Oberdorf", "Wolfenschiessen"],
-  OW: ["Alpnach", "Engelberg", "Giswil", "Kerns", "Lungern", "Sachseln"],
-  GL: [
-    "Braunwald",
-    "Elm",
-    "Ennenda",
-    "Glarus Nord",
-    "Glarus Süd",
-    "Haslen",
-    "Linthal",
-    "Matt",
-    "Schwanden",
-    "Schwände",
-  ],
-  SZ: [
-    "Arth",
-    "Ingenbohl",
-    "Innerthal",
-    "Morschach",
-    "Muotathal",
-    "Oberiberg",
-    "Riemenstalden",
-    "Schwyz",
-  ],
-  FR: [
-    "Charmey",
-    "Estavannens",
-    "Grandvillard",
-    "Gruyères",
-    "Jaun",
-    "Plaffeien",
-  ],
-  LU: ["Flühli", "Marbach", "Schwarzenberg"],
-  AI: ["Schwende"],
-  AR: ["Hundwil", "Urnäsch"],
-  ZH: [],
-  AG: [],
-  BL: [],
-  BS: [],
-  GE: [],
-  JU: [],
-  NE: [],
-  SH: [],
-  SO: [],
-  TG: [],
-  ZG: [],
-};
+// ─── Static options ───────────────────────────────────────────────────────────
 
 export const ALL_ACTIVITIES = [
   "tour",
@@ -331,6 +61,7 @@ export const ALL_COUNTRIES = [
 export interface MapFilters {
   /** ISO country codes; empty = all */
   countries: string[];
+  /** Region codes as in lib/regions.ts: "VS", "AT-07", "FR-73" */
   cantons: string[];
   municipalities: string[];
   activities: string[];
@@ -357,6 +88,15 @@ interface MapFilterPanelProps {
   className?: string;
   /** Days (YYYY-MM-DD) with accidents; the single-day picker greys out the rest */
   accidentDays?: Set<string>;
+  /** All loaded accidents (unfiltered), source of the region and place lists */
+  rows?: Record<string, string>[];
+}
+
+const NO_ROWS: Record<string, string>[] = [];
+
+/** Heading of a group: country or region name */
+function groupLabel(value: string) {
+  return ALL_COUNTRIES.find((c) => c.code === value)?.label ?? regionLabel(value);
 }
 
 export function MapFilterPanel({
@@ -364,6 +104,7 @@ export function MapFilterPanel({
   onChange,
   className,
   accidentDays,
+  rows = NO_ROWS,
 }: MapFilterPanelProps) {
   const [portalContainer, setPortalContainer] =
     React.useState<HTMLElement | null>(null);
@@ -378,19 +119,19 @@ export function MapFilterPanel({
     filters.dateFrom.toDateString() === filters.dateTo.toDateString();
   const [singleDay, setSingleDay] = React.useState(sameDay);
 
-  /** Build municipality groups filtered to selected cantons (or all if none) */
-  const municipalityGroups = React.useMemo(() => {
-    const cantonsToShow =
-      filters.cantons.length > 0
-        ? filters.cantons
-        : Object.keys(MUNICIPALITIES_BY_CANTON);
-    return cantonsToShow
-      .filter((c) => MUNICIPALITIES_BY_CANTON[c]?.length)
-      .map((canton) => ({
-        value: canton,
-        items: MUNICIPALITIES_BY_CANTON[canton] ?? [],
-      }));
-  }, [filters.cantons]);
+  // Cantons only exist in Switzerland: name the field after the selection
+  const swiss = onlySwitzerland(filters.countries);
+  const regionsLabel = swiss ? "Cantons" : "Regions / Cantons";
+
+  const regionGroups = React.useMemo(
+    () => regionOptions(rows, filters.countries),
+    [rows, filters.countries],
+  );
+  /** Places of the selected regions (or of all if none), grouped by region */
+  const municipalityGroups = React.useMemo(
+    () => placeOptions(rows, filters.countries, filters.cantons),
+    [rows, filters.countries, filters.cantons],
+  );
 
   const muniAnchor = useComboboxAnchor();
 
@@ -415,12 +156,20 @@ export function MapFilterPanel({
                   const next = checked
                     ? [...filters.countries, code]
                     : filters.countries.filter((c) => c !== code);
-                  // Cantons and municipalities only exist in Switzerland
-                  const ch = next.length === 0 || next.includes("CH");
+                  // Drop regions and places of countries no longer shown
+                  const kept = (groups: OptionGroup[], selected: string[]) => {
+                    const items = new Set(groups.flatMap((g) => g.items));
+                    return selected.filter((v) => items.has(v));
+                  };
+                  const cantons = kept(regionOptions(rows, next), filters.cantons);
                   onChange({
                     ...filters,
                     countries: next,
-                    ...(ch ? {} : { cantons: [], municipalities: [] }),
+                    cantons,
+                    municipalities: kept(
+                      placeOptions(rows, next, cantons),
+                      filters.municipalities,
+                    ),
                   });
                 }}
               />
@@ -430,13 +179,14 @@ export function MapFilterPanel({
         </div>
       </div>
 
-      {/* ── Cantons ── */}
+      {/* ── Regions / cantons (grouped by country) ── */}
       <div className="grid gap-2">
-        <Label className="text-sm font-medium">Canton</Label>
+        <Label className="text-sm font-medium">{regionsLabel}</Label>
         <Combobox
           multiple
           autoHighlight
-          items={[...ALL_CANTONS]}
+          items={regionGroups}
+          itemToStringLabel={regionLabel}
           value={filters.cantons}
           onValueChange={(v) =>
             onChange({ ...filters, cantons: v as string[], municipalities: [] })
@@ -447,11 +197,13 @@ export function MapFilterPanel({
               {(values) => (
                 <React.Fragment>
                   {(values as string[]).map((v) => (
-                    <ComboboxChip key={v}>{v}</ComboboxChip>
+                    <ComboboxChip key={v}>{regionLabel(v)}</ComboboxChip>
                   ))}
                   <ComboboxChipsInput
                     placeholder={
-                      filters.cantons.length === 0 ? "All cantons…" : ""
+                      filters.cantons.length === 0
+                        ? `All ${regionsLabel.toLowerCase()}…`
+                        : ""
                     }
                   />
                 </React.Fragment>
@@ -459,21 +211,33 @@ export function MapFilterPanel({
             </ComboboxValue>
           </ComboboxChips>
           <ComboboxContent anchor={cantonAnchor} container={portalContainer}>
-            <ComboboxEmpty>No cantons found.</ComboboxEmpty>
+            <ComboboxEmpty>No {regionsLabel.toLowerCase()} found.</ComboboxEmpty>
             <ComboboxList>
-              {(item: string) => (
-                <ComboboxItem key={item} value={item}>
-                  {item}
-                </ComboboxItem>
+              {(group: OptionGroup) => (
+                <ComboboxGroup key={group.value} items={group.items}>
+                  {!swiss && (
+                    <ComboboxLabel>{groupLabel(group.value)}</ComboboxLabel>
+                  )}
+                  <ComboboxCollection>
+                    {(item: string) => (
+                      <ComboboxItem key={item} value={item}>
+                        {regionLabel(item)}
+                      </ComboboxItem>
+                    )}
+                  </ComboboxCollection>
+                </ComboboxGroup>
               )}
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
       </div>
 
-      {/* ── Municipality (grouped by canton) ── */}
+      {/* ── Municipality (grouped by region) ── */}
       <div className="grid gap-2">
-        <Label className="text-sm font-medium">Municipality</Label>
+        <Label className="text-sm font-medium">
+          {/* Austria reports peaks and place names instead of municipalities */}
+          {swiss ? "Municipality" : "Municipality / Place"}
+        </Label>
         <Combobox
           multiple
           autoHighlight
@@ -504,9 +268,9 @@ export function MapFilterPanel({
           <ComboboxContent anchor={muniAnchor} container={portalContainer}>
             <ComboboxEmpty>No municipalities found.</ComboboxEmpty>
             <ComboboxList>
-              {(group: { value: string; items: string[] }) => (
+              {(group: OptionGroup) => (
                 <ComboboxGroup key={group.value} items={group.items}>
-                  <ComboboxLabel>{group.value}</ComboboxLabel>
+                  <ComboboxLabel>{groupLabel(group.value)}</ComboboxLabel>
                   <ComboboxCollection>
                     {(item: string) => (
                       <ComboboxItem key={item} value={item}>

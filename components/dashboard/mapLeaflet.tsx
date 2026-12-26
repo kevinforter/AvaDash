@@ -49,6 +49,7 @@ import {
   type WeatherKind,
   type WeatherPoint,
 } from "@/lib/liveConditions";
+import { rowPoint, selectionBounds } from "@/lib/regionBounds";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -84,9 +85,9 @@ const DANGER_COLORS = [
 function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
   const out: GeoJSON.Feature[] = [];
   for (const r of rawData) {
-    const lat = parseFloat(r["start.zone.coordinates.latitude"] || "");
-    const lng = parseFloat(r["start.zone.coordinates.longitude"] || "");
-    if (isNaN(lat) || isNaN(lng) || lng === 0 || lat === 0) continue;
+    const point = rowPoint(r);
+    if (!point) continue;
+    const { lat, lng } = point;
     out.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: [lng, lat] },
@@ -102,10 +103,28 @@ function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
         newSnowD0: r["weather.snowfall.d0.cm"] || "",
         warming: r["weather.warming.c"] || "",
         gust: r["weather.wind.gust.max.kmh"] || "",
+        approximate: r["location.approximate"] === "true",
       },
     });
   }
   return out;
+}
+
+/** Steps of ~250 m between accidents that share one approximate position. */
+const SPREAD_KM = 0.25;
+
+/**
+ * Accidents known only by municipality all sit on its centre. Fan them out in
+ * a spiral (100 accidents: 2.5 km) so each one can be seen and hovered; the
+ * true place is typically further from the centre than that.
+ */
+function spreadPoint(lat: number, lng: number, index: number): L.LatLngTuple {
+  const km = SPREAD_KM * Math.sqrt(index);
+  const angle = index * 2.39996; // golden angle: even spacing
+  return [
+    lat + (km * Math.sin(angle)) / 111.2,
+    lng + (km * Math.cos(angle)) / (111.2 * Math.cos((lat * Math.PI) / 180)),
+  ];
 }
 
 function buildPopupHtml(props: {
@@ -118,6 +137,7 @@ function buildPopupHtml(props: {
   newSnowD0?: string;
   warming?: string;
   gust?: string;
+  approximate?: boolean;
 }): string {
   const dangerLevel =
     typeof props.dangerLevel === "number"
@@ -136,6 +156,11 @@ function buildPopupHtml(props: {
       <span class="text-gray-400">Location:</span>
       <strong class="text-gray-100">${props.municipality}${props.canton ? `, ${props.canton}` : ""}</strong>
     </div>
+    ${
+      props.approximate
+        ? `<div class="mb-1 text-right text-[10px] italic text-gray-400">approximate location (municipality centre)</div>`
+        : ""
+    }
     ${
       props.activity && props.activity !== "Unknown"
         ? `
@@ -195,6 +220,8 @@ const INITIAL_ZOOM = 7.5;
 /** Closest zoom when flying to a selected canton or municipality. */
 const PLACE_MAX_ZOOM = 11;
 const FLY_DURATION = 1.2;
+/** Zoom key of the initial view: only Switzerland selected */
+const HOME_ZOOM_KEY = "country:CH";
 
 // ─── Live conditions ──────────────────────────────────────────────────────────
 
@@ -423,6 +450,37 @@ const DOT_STYLE = { radius: 5, fillColor: "#355872", fillOpacity: 0.75 };
 const RECENT_STYLE = { radius: 6, fillColor: "#e11d48", fillOpacity: 0.9 };
 const PAST_STYLE = { radius: 4, fillColor: "#355872", fillOpacity: 0.35 };
 
+/** Approximate locations: dashed ring instead of a filled dot. */
+function dotStyle(base: typeof DOT_STYLE, approximate: boolean): L.CircleMarkerOptions {
+  return approximate
+    ? { ...base, fillOpacity: base.fillOpacity * 0.2, color: base.fillColor, weight: 1.5, opacity: base.fillOpacity, dashArray: "3 2" }
+    : { ...base, color: "#ffffff", weight: 0.5, opacity: 1 };
+}
+
+/** Explains the dashed rings, and says how many accidents are not on the map. */
+function LocationNote({ approximate, missing }: { approximate: number; missing: number }) {
+  if (approximate === 0 && missing === 0) return null;
+  return (
+    <div className="absolute bottom-3 left-3 z-[1001] max-w-[250px] rounded-md border border-black/10 bg-white/90 px-3 py-2 text-[10px] leading-tight text-gray-600 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90 dark:text-gray-300">
+      {approximate > 0 && (
+        <div className="flex items-start gap-2">
+          <span className="mt-px size-2.5 shrink-0 rounded-full border-[1.5px] border-dashed border-[#355872] bg-[#355872]/15 dark:border-sky-300" />
+          <span>
+            Approximate location ({approximate.toLocaleString("en-GB")}): placed around the
+            municipality centre
+          </span>
+        </div>
+      )}
+      {missing > 0 && (
+        <div className={approximate > 0 ? "mt-1.5" : ""}>
+          {missing.toLocaleString("en-GB")} {missing === 1 ? "accident" : "accidents"} without
+          location, not on the map
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Start of each year or month from the one containing `fromTime` up to the one containing `toTime`. */
 function buildSteps(fromTime: number, toTime: number, unit: StepUnit): number[] {
   const start = new Date(fromTime);
@@ -580,10 +638,12 @@ function FilterTrigger({
   filters,
   onFiltersChange,
   accidentDays,
+  rows,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   accidentDays?: Set<string>;
+  rows?: Record<string, string>[];
 }) {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -618,6 +678,7 @@ function FilterTrigger({
       filters={filters}
       onChange={onFiltersChange}
       accidentDays={accidentDays}
+      rows={rows}
       className="px-1"
     />
   );
@@ -670,12 +731,15 @@ export default function Map({
   filters,
   onFiltersChange,
   data: rawData = [],
+  allData,
   onTimelineEndChange,
   extraControls,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   data?: any[];
+  /** All loaded accidents, unfiltered: source of the filter's options */
+  allData?: any[];
   /** Extra buttons shown in the toolbar before the Filter button */
   extraControls?: React.ReactNode;
   /** End of the visible timeline window (ms, exclusive), or null when the timeline is off */
@@ -689,6 +753,8 @@ export default function Map({
   const dotLayerRef = useRef<L.LayerGroup | null>(null);
   const tooltipElRef = useRef<HTMLDivElement | null>(null);
 
+  /** Selection the map last zoomed to; a new map starts at the initial view */
+  const prevZoomKeyRef = useRef(HOME_ZOOM_KEY);
   const markersRef = useRef<{ marker: L.CircleMarker; time: number }[]>([]);
   const liveLayerRef = useRef<L.LayerGroup | null>(null);
 
@@ -797,6 +863,17 @@ export default function Map({
   useEffect(() => {
     onTimelineEndChange?.(timelineEnd);
   }, [timelineEnd, onTimelineEndChange]);
+
+  // Accidents drawn at an approximate place, and those that cannot be drawn
+  const locationCounts = useMemo(() => {
+    const shown = (time: number) => !timeWindow || time < timeWindow.end;
+    const located = features.filter((f) => shown(f.properties!.time));
+    const total = rawData.filter((r) => shown(r.date ? Date.parse(r.date) : NaN)).length;
+    return {
+      approximate: located.filter((f) => f.properties!.approximate).length,
+      missing: total - located.length,
+    };
+  }, [features, rawData, timeWindow]);
 
   const shownCount = useMemo(() => {
     if (!timeWindow) return features.length;
@@ -934,6 +1011,7 @@ export default function Map({
       mounted = false;
       lmap.remove();
       leafletMapRef.current = null;
+      prevZoomKeyRef.current = HOME_ZOOM_KEY;
       mtLayerRef.current = null;
       sdkMapRef.current = null;
       dotLayerRef.current = null;
@@ -1146,9 +1224,10 @@ export default function Map({
 
     if (viewMode !== "dots" || !dotLayer || !lmap) return;
 
+    const perPlace: Record<string, number> = {};
     features.forEach((f) => {
       if (f.geometry.type !== "Point") return;
-      const [lng, lat] = f.geometry.coordinates as [number, number];
+      let [lng, lat] = f.geometry.coordinates as [number, number];
       const p = f.properties as {
         time: number;
         dangerLevel: number;
@@ -1160,13 +1239,17 @@ export default function Map({
         newSnowD0: string;
         warming: string;
         gust: string;
+        approximate: boolean;
       };
+      if (p.approximate) {
+        const place = `${lat},${lng}`;
+        const index = perPlace[place] ?? 0;
+        perPlace[place] = index + 1;
+        [lat, lng] = spreadPoint(lat, lng, index);
+      }
 
       const marker = L.circleMarker([lat, lng], {
-        ...DOT_STYLE,
-        color: "#ffffff",
-        weight: 0.5,
-        opacity: 1,
+        ...dotStyle(DOT_STYLE, p.approximate),
       });
 
       marker.on("mouseover", () => showTooltip(buildPopupHtml(p), lat, lng));
@@ -1181,18 +1264,22 @@ export default function Map({
     const dotLayer = dotLayerRef.current;
 
     if (dotLayer) {
-      for (const { marker, time } of markersRef.current) {
+      // One marker per feature, in the same order
+      for (const [i, { marker, time }] of markersRef.current.entries()) {
         const visible = !timeWindow || time < timeWindow.end;
         if (!visible) {
           if (dotLayer.hasLayer(marker)) dotLayer.removeLayer(marker);
           continue;
         }
         marker.setStyle(
-          !timeWindow
-            ? DOT_STYLE
-            : time >= timeWindow.recentStart
-              ? RECENT_STYLE
-              : PAST_STYLE,
+          dotStyle(
+            !timeWindow
+              ? DOT_STYLE
+              : time >= timeWindow.recentStart
+                ? RECENT_STYLE
+                : PAST_STYLE,
+            features[i].properties!.approximate,
+          ),
         );
         if (!dotLayer.hasLayer(marker)) dotLayer.addLayer(marker);
       }
@@ -1210,37 +1297,45 @@ export default function Map({
     }
   }, [features, viewMode, sdkReady, timeWindow]);
 
-  // Zoom to the selected cantons/municipalities, and back out when cleared.
-  // Several places: fit all their accidents, so the view centres between them.
-  const placeKey = [...filters.cantons, ...filters.municipalities]
-    .sort()
-    .join("|");
-  const prevPlaceKeyRef = useRef("");
+  // Zoom to the selected places, else regions, else countries, and back out
+  // when cleared. Several of them: fit all, so the view centres between them.
+  // No country selected means all countries in the data.
+  const { cantons, municipalities } = filters;
+  const countries = useMemo(
+    () =>
+      filters.countries.length
+        ? filters.countries
+        : [...new Set((allData ?? []).map((r) => r.country as string))],
+    [filters.countries, allData],
+  );
+  const selected = municipalities.length
+    ? municipalities
+    : cantons.length
+      ? cantons
+      : countries;
+  const level = municipalities.length ? "place" : cantons.length ? "region" : "country";
+  const zoomKey = `${level}:${[...selected].sort().join("|")}`;
   useEffect(() => {
     const lmap = leafletMapRef.current;
-    if (!lmap || placeKey === prevPlaceKeyRef.current) return;
-    prevPlaceKeyRef.current = placeKey;
+    if (!lmap || zoomKey === prevZoomKeyRef.current) return;
+    prevZoomKeyRef.current = zoomKey;
 
-    if (!placeKey) {
+    if (zoomKey === HOME_ZOOM_KEY) {
       lmap.flyTo(INITIAL_CENTER, INITIAL_ZOOM, { duration: FLY_DURATION });
       return;
     }
 
-    const points: L.LatLngTuple[] = [];
-    for (const f of features) {
-      if (f.geometry.type !== "Point") continue;
-      const [lng, lat] = f.geometry.coordinates as [number, number];
-      points.push([lat, lng]);
-    }
-    if (points.length === 0) return;
+    const box = selectionBounds({ countries, cantons, municipalities }, rawData);
+    if (!box) return;
+    const [south, west, north, east] = box;
 
-    lmap.flyToBounds(L.latLngBounds(points), {
+    lmap.flyToBounds([[south, west], [north, east]], {
       paddingTopLeft: [40, 70], // keep clear of the buttons at the top
       paddingBottomRight: [40, 40],
       maxZoom: PLACE_MAX_ZOOM,
       duration: FLY_DURATION,
     });
-  }, [placeKey, features]);
+  }, [zoomKey, countries, cantons, municipalities, rawData]);
 
   // Toggle heatmap layer visibility
   useEffect(() => {
@@ -1345,8 +1440,10 @@ export default function Map({
           filters={filters}
           onFiltersChange={handleFiltersChange}
           accidentDays={accidentDays}
+          rows={allData}
         />
       </div>
+      {!liveOn && <LocationNote {...locationCounts} />}
       {liveOn && (
         <LiveLegend
           snowOn={snowOn}

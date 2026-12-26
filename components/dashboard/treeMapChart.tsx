@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { showNoData } from "@/lib/chartEmpty";
+import { regionCodes, regionLabel } from "@/lib/regions";
 import * as d3 from "d3";
 
 interface DataNode {
@@ -13,14 +14,32 @@ interface DataNode {
 // Matte flat blue tonal scale — no gradients
 const PALETTE = ["#2e6189", "#3a7aad", "#4a8fb5", "#6aa8c8", "#8ec4db"];
 
-// How many top municipalities to show (keeps tiles legible)
+export type PlaceView = "municipality" | "region" | "country";
+
+const COUNTRY_NAMES: Record<string, string> = {
+  CH: "Switzerland",
+  AT: "Austria",
+  FR: "France",
+  IT: "Italy",
+};
+
+/** Names a row is counted under: several for "OW / LU", none if unknown. */
+function placesOf(row: Record<string, string>, view: PlaceView): string[] {
+  if (view === "region") return regionCodes(row).map(regionLabel);
+  const value = (view === "country" ? row.country : row.municipality) ?? "";
+  const name = value.trim();
+  if (!name) return [];
+  return [view === "country" ? (COUNTRY_NAMES[name] ?? name) : name];
+}
+
+// How many top places to show (keeps tiles legible)
 const TOP_N = 5;
 
 const TreeMapChart = ({
   viewType = "municipality",
   data = [],
 }: {
-  viewType?: "municipality" | "canton";
+  viewType?: PlaceView;
   data?: any[];
 }) => {
   const chartRef = useRef<HTMLDivElement>(null);
@@ -39,11 +58,13 @@ const TreeMapChart = ({
       // Count accidents
       const counts = new Map<string, number>();
       for (const row of data) {
-        const key =
-          (viewType === "canton" ? row["canton"] : row["municipality"]) ?? "";
-        const formattedKey = key.trim();
-        if (!formattedKey) continue;
-        counts.set(formattedKey, (counts.get(formattedKey) ?? 0) + 1);
+        for (const name of placesOf(row, viewType)) {
+          counts.set(name, (counts.get(name) ?? 0) + 1);
+        }
+      }
+      if (counts.size === 0) {
+        showNoData(chartRef.current);
+        return;
       }
 
       // Sort descending, take top N
@@ -139,7 +160,7 @@ const TreeMapChart = ({
         const h = node.y1 - node.y0;
 
         const MIN_W_HORIZ = 52;
-        const MIN_H_HORIZ = 32;
+        const MIN_H_HORIZ = 26;
         const MIN_W_ROTATED = 20;
         const MIN_H_ROTATED = 52;
 
