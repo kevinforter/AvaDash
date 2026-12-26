@@ -49,6 +49,7 @@ import {
   type WeatherKind,
   type WeatherPoint,
 } from "@/lib/liveConditions";
+import { rowPoint, selectionBounds } from "@/lib/regionBounds";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -84,9 +85,9 @@ const DANGER_COLORS = [
 function buildFeatures(rawData: any[]): GeoJSON.Feature[] {
   const out: GeoJSON.Feature[] = [];
   for (const r of rawData) {
-    const lat = parseFloat(r["start.zone.coordinates.latitude"] || "");
-    const lng = parseFloat(r["start.zone.coordinates.longitude"] || "");
-    if (isNaN(lat) || isNaN(lng) || lng === 0 || lat === 0) continue;
+    const point = rowPoint(r);
+    if (!point) continue;
+    const { lat, lng } = point;
     out.push({
       type: "Feature",
       geometry: { type: "Point", coordinates: [lng, lat] },
@@ -195,6 +196,8 @@ const INITIAL_ZOOM = 7.5;
 /** Closest zoom when flying to a selected canton or municipality. */
 const PLACE_MAX_ZOOM = 11;
 const FLY_DURATION = 1.2;
+/** Zoom key of the initial view: only Switzerland selected */
+const HOME_ZOOM_KEY = "country:CH";
 
 // ─── Live conditions ──────────────────────────────────────────────────────────
 
@@ -580,10 +583,12 @@ function FilterTrigger({
   filters,
   onFiltersChange,
   accidentDays,
+  rows,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   accidentDays?: Set<string>;
+  rows?: Record<string, string>[];
 }) {
   const [open, setOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 768px)");
@@ -618,6 +623,7 @@ function FilterTrigger({
       filters={filters}
       onChange={onFiltersChange}
       accidentDays={accidentDays}
+      rows={rows}
       className="px-1"
     />
   );
@@ -670,12 +676,15 @@ export default function Map({
   filters,
   onFiltersChange,
   data: rawData = [],
+  allData,
   onTimelineEndChange,
   extraControls,
 }: {
   filters: MapFilters;
   onFiltersChange: (f: MapFilters) => void;
   data?: any[];
+  /** All loaded accidents, unfiltered: source of the filter's options */
+  allData?: any[];
   /** Extra buttons shown in the toolbar before the Filter button */
   extraControls?: React.ReactNode;
   /** End of the visible timeline window (ms, exclusive), or null when the timeline is off */
@@ -689,6 +698,8 @@ export default function Map({
   const dotLayerRef = useRef<L.LayerGroup | null>(null);
   const tooltipElRef = useRef<HTMLDivElement | null>(null);
 
+  /** Selection the map last zoomed to; a new map starts at the initial view */
+  const prevZoomKeyRef = useRef(HOME_ZOOM_KEY);
   const markersRef = useRef<{ marker: L.CircleMarker; time: number }[]>([]);
   const liveLayerRef = useRef<L.LayerGroup | null>(null);
 
@@ -934,6 +945,7 @@ export default function Map({
       mounted = false;
       lmap.remove();
       leafletMapRef.current = null;
+      prevZoomKeyRef.current = HOME_ZOOM_KEY;
       mtLayerRef.current = null;
       sdkMapRef.current = null;
       dotLayerRef.current = null;
@@ -1210,37 +1222,45 @@ export default function Map({
     }
   }, [features, viewMode, sdkReady, timeWindow]);
 
-  // Zoom to the selected cantons/municipalities, and back out when cleared.
-  // Several places: fit all their accidents, so the view centres between them.
-  const placeKey = [...filters.cantons, ...filters.municipalities]
-    .sort()
-    .join("|");
-  const prevPlaceKeyRef = useRef("");
+  // Zoom to the selected places, else regions, else countries, and back out
+  // when cleared. Several of them: fit all, so the view centres between them.
+  // No country selected means all countries in the data.
+  const { cantons, municipalities } = filters;
+  const countries = useMemo(
+    () =>
+      filters.countries.length
+        ? filters.countries
+        : [...new Set((allData ?? []).map((r) => r.country as string))],
+    [filters.countries, allData],
+  );
+  const selected = municipalities.length
+    ? municipalities
+    : cantons.length
+      ? cantons
+      : countries;
+  const level = municipalities.length ? "place" : cantons.length ? "region" : "country";
+  const zoomKey = `${level}:${[...selected].sort().join("|")}`;
   useEffect(() => {
     const lmap = leafletMapRef.current;
-    if (!lmap || placeKey === prevPlaceKeyRef.current) return;
-    prevPlaceKeyRef.current = placeKey;
+    if (!lmap || zoomKey === prevZoomKeyRef.current) return;
+    prevZoomKeyRef.current = zoomKey;
 
-    if (!placeKey) {
+    if (zoomKey === HOME_ZOOM_KEY) {
       lmap.flyTo(INITIAL_CENTER, INITIAL_ZOOM, { duration: FLY_DURATION });
       return;
     }
 
-    const points: L.LatLngTuple[] = [];
-    for (const f of features) {
-      if (f.geometry.type !== "Point") continue;
-      const [lng, lat] = f.geometry.coordinates as [number, number];
-      points.push([lat, lng]);
-    }
-    if (points.length === 0) return;
+    const box = selectionBounds({ countries, cantons, municipalities }, rawData);
+    if (!box) return;
+    const [south, west, north, east] = box;
 
-    lmap.flyToBounds(L.latLngBounds(points), {
+    lmap.flyToBounds([[south, west], [north, east]], {
       paddingTopLeft: [40, 70], // keep clear of the buttons at the top
       paddingBottomRight: [40, 40],
       maxZoom: PLACE_MAX_ZOOM,
       duration: FLY_DURATION,
     });
-  }, [placeKey, features]);
+  }, [zoomKey, countries, cantons, municipalities, rawData]);
 
   // Toggle heatmap layer visibility
   useEffect(() => {
@@ -1345,6 +1365,7 @@ export default function Map({
           filters={filters}
           onFiltersChange={handleFiltersChange}
           accidentDays={accidentDays}
+          rows={allData}
         />
       </div>
       {liveOn && (
