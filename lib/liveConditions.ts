@@ -3,9 +3,10 @@
  *
  * - Snow: SLF IMIS stations (measurement-api.slf.ch), latest half-hourly snow
  *   depth and air temperature, new snow of the last day.
- * - Weather: MeteoSwiss ICON-CH1 model via Open-Meteo, current conditions at a
- *   fixed set of places across Switzerland. For a past day (date filter) the
- *   daily weather of that day comes from the Open-Meteo archive (ERA5).
+ * - Weather: current conditions via Open-Meteo at a fixed set of places in
+ *   Switzerland (MeteoSwiss ICON-CH1 model), Austria and France (best model
+ *   for each place). For a past day (date filter) the daily weather of that
+ *   day comes from the Open-Meteo archive (ERA5).
  */
 
 export type SnowStation = {
@@ -32,11 +33,15 @@ export type WeatherPoint = {
   temperature: number;
   precipitation: number;
   snowfall: number;
+  /** Snowfall in cm: last 24 hours, or the day sum for a past day */
+  newSnow: number;
   windSpeed: number;
   isDay: boolean;
   time: string;
   /** true for a past day: precipitation and snowfall are day sums, wind the day maximum */
   daily: boolean;
+  /** true if the values come from the MeteoSwiss model */
+  swissModel: boolean;
 };
 
 export type LiveConditions = {

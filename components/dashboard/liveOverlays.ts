@@ -9,10 +9,10 @@
  * Both are drawn in Web Mercator so they line up with the Leaflet map.
  */
 
-/** Area covered by the overlays (Switzerland plus a margin). */
+/** Area covered by the clouds (France, Switzerland and Austria plus a margin). */
 export const LIVE_BOUNDS: [[number, number], [number, number]] = [
-  [45.7, 5.8],
-  [47.95, 10.6],
+  [40.4, -6.8],
+  [52, 18.8],
 ];
 
 const R = 6378137;
@@ -162,7 +162,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/** Opaque in the middle, transparent at the borders (12% fade on each side). */
+/** Opaque in the middle, transparent at the borders (6% fade on each side). */
 function edgeMask(w: number, h: number): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = w;
@@ -170,8 +170,8 @@ function edgeMask(w: number, h: number): HTMLCanvasElement {
   const ctx = c.getContext("2d")!;
   const fade = (g: CanvasGradient) => {
     g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(0.12, "rgba(0,0,0,1)");
-    g.addColorStop(0.88, "rgba(0,0,0,1)");
+    g.addColorStop(0.06, "rgba(0,0,0,1)");
+    g.addColorStop(0.94, "rgba(0,0,0,1)");
     g.addColorStop(1, "rgba(0,0,0,0)");
     return g;
   };
@@ -224,10 +224,10 @@ function toClouds(img: HTMLImageElement): string | null {
   out.height = h;
   const octx = out.getContext("2d");
   if (!octx) return null;
-  octx.filter = "blur(5px)";
+  octx.filter = "blur(3px)";
   octx.globalAlpha = 0.45;
-  octx.drawImage(shadow, 1, 2);
-  octx.filter = "blur(2.5px)";
+  octx.drawImage(shadow, 0.5, 1);
+  octx.filter = "blur(1.5px)";
   octx.globalAlpha = 1;
   octx.drawImage(src, 0, 0);
 
@@ -239,7 +239,7 @@ function toClouds(img: HTMLImageElement): string | null {
 }
 
 /** Cloud frames of the last `count` quarter hours, oldest first. Missing frames are skipped. */
-export async function loadCloudFrames(count = 12, width = 480): Promise<CloudFrame[]> {
+export async function loadCloudFrames(count = 12, width = 960): Promise<CloudFrame[]> {
   const height = Math.round((width * (Y1 - Y0)) / (X1 - X0));
   const step = CLOUD_STEP_MIN * 60 * 1000;
   const newest = Math.floor((Date.now() - CLOUD_DELAY_MIN * 60 * 1000) / step) * step;

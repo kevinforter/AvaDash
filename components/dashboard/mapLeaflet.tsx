@@ -252,7 +252,73 @@ function iconSvg(icon: LucideIcon, color: string): string {
   return svg;
 }
 
-function weatherDivIcon(w: WeatherPoint): L.DivIcon {
+/** What the weather layer shows at each place. */
+type WeatherView = "weather" | "snowfall" | "temperature";
+
+const WEATHER_VIEW_TITLE: Record<WeatherView, string> = {
+  weather: "Weather",
+  snowfall: "Snowfall",
+  temperature: "Temperature",
+};
+
+type ScaleStep = { start: number; color: string; text: string };
+
+/** Snowfall in cm (24 hours); below the first step there is no new snow. */
+const SNOWFALL_SCALE: ScaleStep[] = [
+  { start: 1, color: "#dbeafe", text: "#0f172a" },
+  { start: 5, color: "#93c5fd", text: "#0f172a" },
+  { start: 10, color: "#3b82f6", text: "#ffffff" },
+  { start: 20, color: "#1d4ed8", text: "#ffffff" },
+  { start: 30, color: "#6d28d9", text: "#ffffff" },
+  { start: 50, color: "#4a044e", text: "#ffffff" },
+];
+
+/** Air temperature in °C; blue below zero, yellow to red above. */
+const TEMPERATURE_SCALE: ScaleStep[] = [
+  { start: -20, color: "#1e3a8a", text: "#ffffff" },
+  { start: -10, color: "#2563eb", text: "#ffffff" },
+  { start: -5, color: "#93c5fd", text: "#0f172a" },
+  { start: 0, color: "#fef9c3", text: "#0f172a" },
+  { start: 5, color: "#fde047", text: "#0f172a" },
+  { start: 10, color: "#fb923c", text: "#0f172a" },
+  { start: 20, color: "#b91c1c", text: "#ffffff" },
+];
+
+/** Last step at or below the value, undefined below the first step. */
+function scaleStep(scale: ScaleStep[], value: number): ScaleStep | undefined {
+  return scale.findLast((s) => value >= s.start);
+}
+
+function valueDivIcon(label: string, step: ScaleStep): L.DivIcon {
+  return L.divIcon({
+    className: "",
+    iconSize: [28, 20],
+    iconAnchor: [14, 10],
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:28px;height:20px;border-radius:9999px;font-size:10px;font-weight:600;line-height:1;cursor:default;color:${step.text};background:${step.color};box-shadow:0 0 0 1px rgba(255,255,255,.9),0 1px 3px rgba(0,0,0,.35)">${label}</div>`,
+  });
+}
+
+/** Small white dot for a place without new snow. */
+function noSnowDivIcon(): L.DivIcon {
+  return L.divIcon({
+    className: "",
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:14px;height:14px;cursor:default"><span style="width:7px;height:7px;border-radius:9999px;background:#ffffff;box-shadow:0 0 0 1.5px #64748b"></span></div>`,
+  });
+}
+
+function weatherDivIcon(w: WeatherPoint, view: WeatherView): L.DivIcon {
+  // Colour and label use the same rounded value
+  if (view === "snowfall") {
+    const cm = Math.round(w.newSnow);
+    const step = scaleStep(SNOWFALL_SCALE, cm);
+    return step ? valueDivIcon(String(cm), step) : noSnowDivIcon();
+  }
+  const degrees = Math.round(w.temperature) || 0; // no "-0"
+  if (view === "temperature") {
+    return valueDivIcon(`${degrees}°`, scaleStep(TEMPERATURE_SCALE, degrees) ?? TEMPERATURE_SCALE[0]);
+  }
   const kind = weatherKind(w.weatherCode);
   const def = WEATHER_ICON[kind];
   const svg = iconSvg(w.isDay ? def.day : def.night, def.color);
@@ -263,8 +329,27 @@ function weatherDivIcon(w: WeatherPoint): L.DivIcon {
     html: `
       <div style="display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:auto;cursor:default">
         <div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:rgba(255,255,255,.92);box-shadow:0 1px 3px rgba(0,0,0,.25)">${svg}</div>
-        <span style="font-size:10px;font-weight:600;line-height:1;color:#111827;background:rgba(255,255,255,.8);border-radius:4px;padding:1px 3px">${Math.round(w.temperature)}°</span>
+        <span style="font-size:10px;font-weight:600;line-height:1;color:#111827;background:rgba(255,255,255,.8);border-radius:4px;padding:1px 3px">${degrees}°</span>
       </div>`,
+  });
+}
+
+/** Places closer than this on screen (px) would cover each other. */
+const MARKER_GAP: Record<WeatherView, [x: number, y: number]> = {
+  weather: [24, 34],
+  snowfall: [28, 20],
+  temperature: [28, 20],
+};
+
+/** Places that fit on the map at its current zoom without overlapping, earlier ones first. */
+function placesThatFit(places: WeatherPoint[], map: L.Map, view: WeatherView): WeatherPoint[] {
+  const [gapX, gapY] = MARKER_GAP[view];
+  const taken: L.Point[] = [];
+  return places.filter((w) => {
+    const p = map.project([w.lat, w.lon]);
+    if (taken.some((t) => Math.abs(t.x - p.x) < gapX && Math.abs(t.y - p.y) < gapY)) return false;
+    taken.push(p);
+    return true;
   });
 }
 
@@ -299,13 +384,13 @@ function buildWeatherPointHtml(w: WeatherPoint): string {
       <span class="text-[10px] font-medium text-gray-400">${WEATHER_LABEL[kind]}</span>
     </div>
     ${weatherRow(w.daily ? "Mean temperature:" : "Temperature:", `${w.temperature.toFixed(1)} °C`)}
-    ${w.snowfall > 0 ? weatherRow("Snowfall:", `${w.snowfall.toFixed(1)} ${w.daily ? "cm" : "cm/h"}`) : ""}
+    ${weatherRow(w.daily ? "Snowfall:" : "Snowfall (24 h):", `${w.newSnow.toFixed(1)} cm`)}
     ${w.precipitation > 0 ? weatherRow("Precipitation:", `${w.precipitation.toFixed(1)} ${w.daily ? "mm" : "mm/h"}`) : ""}
     ${weatherRow(w.daily ? "Max wind:" : "Wind:", `${Math.round(w.windSpeed)} km/h`)}
     <div class="mt-1 text-[10px] text-gray-500">${
       w.daily
         ? `Open-Meteo (ERA5) · ${formatDay(w.time)}`
-        : `MeteoSwiss ICON-CH1 via Open-Meteo · ${w.time.slice(11, 16)}`
+        : `${w.swissModel ? "MeteoSwiss ICON-CH1 via Open-Meteo" : "Open-Meteo"} · ${w.time.slice(11, 16)}`
     }</div>`;
 }
 
@@ -314,9 +399,64 @@ const SNOW_MAP_TITLE: Record<SnowMapKind, string> = {
   relative: "Relative to normal",
 };
 
+/** Row of buttons to pick one of several views. */
+function ViewSwitch<T extends string>({
+  options,
+  titles,
+  value,
+  onChange,
+}: {
+  options: readonly T[];
+  titles: Record<T, string>;
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="mb-1.5 flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
+      {options.map((o) => (
+        <button
+          key={o}
+          type="button"
+          onClick={() => onChange(o)}
+          aria-pressed={value === o}
+          className={`flex-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium transition-colors ${
+            value === o
+              ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50"
+              : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"
+          }`}
+        >
+          {titles[o]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ScaleBar({ steps, unit }: { steps: { start: number; color: string }[]; unit: string }) {
+  return (
+    <>
+      <div className="flex h-2 w-full overflow-hidden rounded-full">
+        {steps.map((st) => (
+          <span key={st.start} className="flex-1" style={{ background: st.color }} />
+        ))}
+      </div>
+      <div className="mt-0.5 flex tabular-nums">
+        {steps.map((st) => (
+          <span key={st.start} className="flex-1">
+            {st.start}
+          </span>
+        ))}
+        <span>{unit}</span>
+      </div>
+    </>
+  );
+}
+
 function LiveLegend({
   snowOn,
   weatherOn,
+  weatherView,
+  onWeatherView,
   live,
   error,
   cloudTime,
@@ -328,6 +468,8 @@ function LiveLegend({
 }: {
   snowOn: boolean;
   weatherOn: boolean;
+  weatherView: WeatherView;
+  onWeatherView: (v: WeatherView) => void;
   live: LiveConditions | null;
   error: boolean;
   cloudTime: Date | null;
@@ -344,7 +486,7 @@ function LiveLegend({
     d.toLocaleString("de-CH", { day: "2-digit", month: "2-digit", year: date ? "numeric" : undefined, hour: date ? undefined : "2-digit", minute: date ? undefined : "2-digit", timeZone: "Europe/Zurich" });
   const sources = [
     snowOn && "Snow: SLF",
-    weatherOn && (date ? "Weather: Open-Meteo (ERA5)" : "Weather: MeteoSwiss via Open-Meteo · Clouds: © EUMETSAT"),
+    weatherOn && (date ? "Weather: Open-Meteo (ERA5)" : `Weather: Open-Meteo, MeteoSwiss${weatherView === "weather" ? " · Clouds: © EUMETSAT" : ""}`),
   ].filter(Boolean);
   return (
     <div className="absolute bottom-3 left-3 z-[1001] w-[250px] rounded-md border border-black/10 bg-white/90 px-3 py-2 text-[10px] text-gray-600 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90 dark:text-gray-300">
@@ -355,50 +497,37 @@ function LiveLegend({
       )}
       {snowOn && (
         <>
-          <div className="mb-1.5 flex rounded-md bg-black/5 p-0.5 dark:bg-white/10">
-            {(["depth", "relative"] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => onSnowKind(k)}
-                aria-pressed={snowKind === k}
-                className={`flex-1 whitespace-nowrap rounded px-1.5 py-0.5 font-medium transition-colors ${
-                  snowKind === k
-                    ? "bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-gray-50"
-                    : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-50"
-                }`}
-              >
-                {SNOW_MAP_TITLE[k]}
-              </button>
-            ))}
-          </div>
+          <ViewSwitch
+            options={["depth", "relative"]}
+            titles={SNOW_MAP_TITLE}
+            value={snowKind}
+            onChange={onSnowKind}
+          />
           {snowMapMissing ? (
             <div className="leading-tight text-gray-900 dark:text-gray-50">
               No SLF {snowKind === "depth" ? "snow depth" : "relative snow depth"} map for this day.
               {snowKind === "depth" ? " The archive starts in 2024." : " Only the last 12 months are available."}
             </div>
           ) : steps.length > 0 ? (
-            <>
-              <div className="flex h-2 w-full overflow-hidden rounded-full">
-                {steps.map((st) => (
-                  <span key={st.start} className="flex-1" style={{ background: st.color }} />
-                ))}
-              </div>
-              <div className="mt-0.5 flex tabular-nums">
-                {steps.map((st) => (
-                  <span key={st.start} className="flex-1">
-                    {st.start}
-                  </span>
-                ))}
-                <span>{current?.scale.unit}</span>
-              </div>
-            </>
+            <ScaleBar steps={steps} unit={current?.scale.unit ?? ""} />
           ) : (
             <div className="h-[22px]">Loading snow map…</div>
           )}
         </>
       )}
-      <div className={`leading-tight ${snowOn ? "mt-1.5" : ""}`}>
+      {weatherOn && (
+        <div className={snowOn ? "mt-2" : ""}>
+          <ViewSwitch
+            options={["weather", "snowfall", "temperature"]}
+            titles={WEATHER_VIEW_TITLE}
+            value={weatherView}
+            onChange={onWeatherView}
+          />
+          {weatherView === "snowfall" && <ScaleBar steps={SNOWFALL_SCALE} unit="cm" />}
+          {weatherView === "temperature" && <ScaleBar steps={TEMPERATURE_SCALE} unit="°C" />}
+        </div>
+      )}
+      <div className="mt-1.5 leading-tight">
         {snowOn && current?.validAt && !snowMapMissing && (
           <>
             Snow map {clock(current.validAt)}
@@ -412,6 +541,10 @@ function LiveLegend({
               ? "Weather unavailable."
               : !live
                 ? "Loading weather…"
+                : weatherView === "snowfall"
+                  ? `${date ? "Snowfall of the day" : "Snowfall in the last 24 hours"}, white dot: none`
+                : weatherView === "temperature"
+                  ? date ? "Mean temperature of the day" : "Temperature now"
                 : date
                   ? "Weather: daily values of the day"
                   : cloudTime
@@ -548,7 +681,7 @@ function TimelineBar({
   };
 
   return (
-    <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-black/10 bg-white/90 pl-1 pr-1 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90">
+    <div className="absolute left-3 right-3 top-[52px] z-[1001] flex h-8 items-center gap-2 rounded-md border border-black/10 bg-white/90 pl-1 pr-1 shadow-md backdrop-blur-sm dark:border-white/10 dark:bg-gray-800/90">
       <Button
         size="icon-xs"
         variant="ghost"
@@ -758,10 +891,11 @@ export default function Map({
   const markersRef = useRef<{ marker: L.CircleMarker; time: number }[]>([]);
   const liveLayerRef = useRef<L.LayerGroup | null>(null);
 
-  // Live snow depth (SLF) and current weather (MeteoSwiss model)
+  // Live snow depth (SLF) and current weather (Open-Meteo)
   // Snow map (SLF) and weather (icons + clouds) are separate layers
   const [snowOn, setSnowOn] = useState(false);
   const [weatherOn, setWeatherOn] = useState(false);
+  const [weatherView, setWeatherView] = useState<WeatherView>("weather");
   const liveOn = snowOn || weatherOn;
 
   // With a date filter, show the snow and weather of that day (the end of the
@@ -1085,8 +1219,9 @@ export default function Map({
   }, [liveOn, historyDate]);
 
   // Moving clouds of the last 3 hours, only for live weather
+  const cloudsOn = weatherOn && weatherView === "weather" && !historyDate;
   useEffect(() => {
-    if (!weatherOn || historyDate) return;
+    if (!cloudsOn) return;
     let cancelled = false;
     const loadClouds = () =>
       loadCloudFrames()
@@ -1102,7 +1237,7 @@ export default function Map({
       cancelled = true;
       window.clearInterval(id);
     };
-  }, [weatherOn, historyDate]);
+  }, [cloudsOn]);
 
   // SLF snow map (absolute or relative), reloaded every 30 minutes
   useEffect(() => {
@@ -1149,7 +1284,7 @@ export default function Map({
   useEffect(() => {
     const lmap = leafletMapRef.current;
     if (!lmap) return;
-    const overlays = weatherOn && !historyDate
+    const overlays = cloudsOn
       ? cloudFrames.map((f) =>
           L.imageOverlay(f.url, LIVE_BOUNDS, {
             pane: "liveClouds",
@@ -1163,27 +1298,28 @@ export default function Map({
       overlays.forEach((o) => o.remove());
       cloudOverlaysRef.current = [];
     };
-  }, [weatherOn, historyDate, cloudFrames]);
+  }, [cloudsOn, cloudFrames]);
 
   // Step through the frames; the newest one stays a little longer
   useEffect(() => {
-    if (!weatherOn || cloudFrames.length < 2) return;
+    if (!cloudsOn || cloudFrames.length < 2) return;
     const last = cloudFrames.length - 1;
     const id = window.setTimeout(
       () => setCloudIndex((i) => (i >= last ? 0 : i + 1)),
       cloudIndex === last ? 2000 : 450,
     );
     return () => window.clearTimeout(id);
-  }, [weatherOn, cloudFrames, cloudIndex]);
+  }, [cloudsOn, cloudFrames, cloudIndex]);
 
   useEffect(() => {
     cloudOverlaysRef.current.forEach((o, i) => o.setOpacity(i === cloudIndex ? 1 : 0));
-  }, [cloudIndex, cloudFrames, weatherOn]);
+  }, [cloudIndex, cloudFrames, cloudsOn]);
 
   // Draw snow stations and weather icons
   useEffect(() => {
     const layer = liveLayerRef.current;
-    if (!layer) return;
+    const lmap = leafletMapRef.current;
+    if (!layer || !lmap) return;
     layer.clearLayers();
     if (!liveOn || !liveData) return;
 
@@ -1201,18 +1337,32 @@ export default function Map({
       layer.addLayer(m);
     }
 
-    for (const w of weatherOn ? liveData.weather : []) {
-      const m = L.marker([w.lat, w.lon], {
-        pane: "liveWeather",
-        icon: weatherDivIcon(w),
-        keyboard: false,
-      });
-      m.on("mouseover", () => showTooltip(buildWeatherPointHtml(w), w.lat, w.lon));
-      m.on("mouseout", hideTooltip);
-      layer.addLayer(m);
-    }
+    if (!weatherOn) return;
+    // Most snow first, so it is never the snowy place that has to give way
+    const places =
+      weatherView === "snowfall"
+        ? [...liveData.weather].sort((a, b) => b.newSnow - a.newSnow)
+        : liveData.weather;
+    const markers = L.layerGroup().addTo(layer);
+    const draw = () => {
+      markers.clearLayers();
+      hideTooltip();
+      for (const w of placesThatFit(places, lmap, weatherView)) {
+        const m = L.marker([w.lat, w.lon], {
+          pane: "liveWeather",
+          icon: weatherDivIcon(w, weatherView),
+          keyboard: false,
+        });
+        m.on("mouseover", () => showTooltip(buildWeatherPointHtml(w), w.lat, w.lon));
+        m.on("mouseout", hideTooltip);
+        markers.addLayer(m);
+      }
+    };
+    draw();
+    lmap.on("zoomend", draw);
+    return () => void lmap.off("zoomend", draw);
     // showTooltip/hideTooltip only read refs
-  }, [liveOn, snowOn, weatherOn, liveData]);
+  }, [liveOn, snowOn, weatherOn, weatherView, liveData]);
 
   // Build one marker per accident when data or viewMode changes
   useEffect(() => {
@@ -1330,12 +1480,12 @@ export default function Map({
     const [south, west, north, east] = box;
 
     lmap.flyToBounds([[south, west], [north, east]], {
-      paddingTopLeft: [40, 70], // keep clear of the buttons at the top
+      paddingTopLeft: [40, timelineOn ? 110 : 70], // keep clear of the buttons and timeline
       paddingBottomRight: [40, 40],
       maxZoom: PLACE_MAX_ZOOM,
       duration: FLY_DURATION,
     });
-  }, [zoomKey, countries, cantons, municipalities, rawData]);
+  }, [zoomKey, countries, cantons, municipalities, rawData, timelineOn]);
 
   // Toggle heatmap layer visibility
   useEffect(() => {
@@ -1354,23 +1504,6 @@ export default function Map({
         className="absolute inset-0 w-full h-full rounded-[calc(var(--radius-lg)+1px)]"
       />
       <div className="absolute top-3 right-3 left-14 z-[1001] flex items-center justify-end gap-2 pointer-events-none [&>*]:pointer-events-auto">
-        {timelineOn && months.length > 0 && (
-          <TimelineBar
-            months={months}
-            unit={stepUnit}
-            cursor={Math.min(cursor, months.length - 1)}
-            onCursorChange={setCursor}
-            playing={playing}
-            onPlayingChange={setPlaying}
-            speed={speed}
-            onSpeedChange={setSpeed}
-            shownCount={shownCount}
-            onClose={() => {
-              setTimelineOn(false);
-              setPlaying(false);
-            }}
-          />
-        )}
         <Button
           size="sm"
           variant={weatherOn ? "default" : "secondary"}
@@ -1443,11 +1576,30 @@ export default function Map({
           rows={allData}
         />
       </div>
+      {timelineOn && months.length > 0 && (
+        <TimelineBar
+          months={months}
+          unit={stepUnit}
+          cursor={Math.min(cursor, months.length - 1)}
+          onCursorChange={setCursor}
+          playing={playing}
+          onPlayingChange={setPlaying}
+          speed={speed}
+          onSpeedChange={setSpeed}
+          shownCount={shownCount}
+          onClose={() => {
+            setTimelineOn(false);
+            setPlaying(false);
+          }}
+        />
+      )}
       {!liveOn && <LocationNote {...locationCounts} />}
       {liveOn && (
         <LiveLegend
           snowOn={snowOn}
           weatherOn={weatherOn}
+          weatherView={weatherView}
+          onWeatherView={setWeatherView}
           live={liveData}
           error={liveError}
           cloudTime={historyDate ? null : (cloudFrames[cloudIndex]?.time ?? null)}

@@ -38,7 +38,7 @@ On average, 24 people died per winter over these 87 years. What changed is who d
 - Explore accidents on a map, with filters for country, region, municipality, activity, danger level and date.
 - Play the accidents back over time, with all charts moving along.
 - See charts by activity, danger level, place, mortality and new snow before the accident.
-- Add map layers for snow depth, current weather and clouds, or show the conditions on a past day.
+- Add map layers for snow depth in Switzerland, and for weather, snowfall, temperature and clouds in Switzerland, Austria and France, or show the conditions on a past day.
 
 **Report** (`/report`)
 
