@@ -29,6 +29,7 @@ import TreeMapChart, {
 import StackedBarChart from "@/components/dashboard/stackedBarChart";
 import DonutChart from "@/components/dashboard/donutChart";
 import {
+  ALL_COUNTRIES,
   DEFAULT_FILTERS,
   type MapFilters,
 } from "@/components/dashboard/mapFilterPanel";
@@ -118,6 +119,25 @@ function filterData(rows: any[], f: MapFilters) {
   });
 }
 
+/**
+ * First year of each selected country other than Switzerland, for the marks in
+ * the accident timeline. Taken from the loaded rows, as the start differs
+ * between the open and the unlocked data. Uses the unfiltered rows: a filter by
+ * activity or date must not move the start.
+ */
+function countryStartYears(rows: Record<string, string>[], countries: string[]) {
+  return ALL_COUNTRIES.flatMap(({ code, label }) => {
+    if (code === "CH" || (countries.length && !countries.includes(code))) return [];
+    let year = Infinity;
+    for (const r of rows) {
+      if (r.country !== code) continue;
+      const y = parseInt(r.date, 10);
+      if (y < year) year = y;
+    }
+    return year === Infinity ? [] : [{ label, year }];
+  });
+}
+
 export default function Dashboard() {
   const router = useRouter();
 
@@ -173,6 +193,11 @@ export default function Dashboard() {
       return t < timelineEnd;
     });
   }, [filteredData, timelineEnd]);
+
+  const countryStarts = React.useMemo(
+    () => countryStartYears(rawData, filters.countries),
+    [rawData, filters.countries],
+  );
 
   const newSnow = React.useMemo(() => newSnowSeries(chartData), [chartData]);
 
@@ -480,7 +505,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="flex-1 min-h-0 px-4">
-                <BeeswarmChart data={chartData} />
+                <BeeswarmChart data={chartData} countryStarts={countryStarts} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-px rounded-lg shadow-sm outline outline-black/5 dark:outline-white/15" />

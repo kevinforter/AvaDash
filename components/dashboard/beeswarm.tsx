@@ -16,6 +16,14 @@ interface YearData extends d3.SimulationNodeDatum {
   severity: Severity;
 }
 
+/** First year with data of a country that joins the Swiss series later */
+export interface CountryStart {
+  label: string;
+  year: number;
+}
+
+const NO_STARTS: CountryStart[] = [];
+
 // ─── Colour scale ─────────────────────────────────────────────────────────────
 // Color based on Mortality Rate: Low (<50%), Medium (50%-75%), High (>75%)
 const SEVERITIES: Severity[] = ["Low", "Medium", "High"];
@@ -35,7 +43,14 @@ function getSeverity(rate: number): Severity {
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
-export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
+export default function BeeswarmChart({
+  data: raw = [],
+  countryStarts = NO_STARTS,
+}: {
+  data?: any[];
+  /** Marked with a dashed line and label where the year is on the axis */
+  countryStarts?: CountryStart[];
+}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -189,6 +204,45 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
         )
         .style("transition", "opacity 0.15s ease");
 
+      // ── Country starts ──────────────────────────────────────────────────────
+      // Dashed line just before the first year of each country. Drawn before
+      // the bubbles so it stays behind them; the label sits in the free
+      // strip between the bubbles and the year labels.
+      let prevEnd = -Infinity;
+      let prevRow = 0;
+      [...countryStarts]
+        .filter((c) => c.year >= minYear && c.year <= maxYear)
+        .sort((a, b) => a.year - b.year)
+        .forEach(({ label, year }) => {
+          const x = xScale(year - 0.5);
+          const marker = g.append("g").attr("class", "country-start");
+          marker
+            .append("line")
+            .attr("x1", x)
+            .attr("x2", x)
+            .attr("y1", -14)
+            .attr("y2", innerH + 10)
+            .attr("stroke", "currentColor")
+            .attr("stroke-opacity", 0.45)
+            .attr("stroke-dasharray", "4,3");
+          const text = marker
+            .append("text")
+            .attr("fill", "currentColor")
+            .attr("opacity", 0.8)
+            .attr("font-size", 11)
+            .text(`${label} from ${year}`);
+
+          // Label right of the line, left of it at the right edge; one row
+          // higher if it would run into the previous label
+          const width = text.node()!.getComputedTextLength();
+          const flip = x + 5 + width > innerW + MARGIN.right;
+          const start = flip ? x - 5 - width : x + 5;
+          const row = start < prevEnd + 8 && prevRow === 0 ? 1 : 0;
+          text.attr("x", start).attr("y", innerH + 10 - row * 13);
+          prevEnd = start + width;
+          prevRow = row;
+        });
+
       // ── Draw Bubbles (Beeswarm) ────────────────────────────────────────────────
       const node = g
         .append("g")
@@ -259,7 +313,7 @@ export default function BeeswarmChart({ data: raw = [] }: { data?: any[] }) {
         d3.select(containerRef.current).selectAll("[role='tooltip']").remove();
       }
     };
-  }, [raw]);
+  }, [raw, countryStarts]);
 
   return (
     <div
