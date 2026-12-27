@@ -37,6 +37,7 @@ import {
   decadeRows,
   mergeClimateWithAccidents,
 } from "@/components/report/ClimateTrendCharts";
+import AcrossTheBorder from "@/components/report/AcrossTheBorder";
 import { CANTON_NAMES } from "@/lib/cantons";
 import { fetchAccidents } from "@/lib/accidents";
 
@@ -71,6 +72,7 @@ const REPORT_SECTIONS = [
   { id: "section-08", index: "08", label: "Human Factors" },
   { id: "section-09", index: "09", label: "The Archive" },
   { id: "section-10", index: "10", label: "Climate Trend" },
+  { id: "section-11", index: "11", label: "Austria & France" },
 ] as const;
 
 export default function ReportPage() {
@@ -1034,6 +1036,9 @@ export default function ReportPage() {
               own 1961&ndash;1990 mean before averaging.
             </p>
           </div>
+
+          {/* Section 11 — Austria & France */}
+          <AcrossTheBorder fadeUp={fadeUp} />
         </div>
       </main>
 

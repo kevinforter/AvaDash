@@ -50,7 +50,7 @@ const DEATHS = "#2b2b2b";
 const MUTED = "#9aa5ad";
 
 /** Centered moving average over ±half winters, needing at least half+1 values. */
-function smooth<T>(rows: T[], get: (r: T) => number | null, half = 5): (number | null)[] {
+export function smooth<T>(rows: T[], get: (r: T) => number | null, half = 5): (number | null)[] {
   return rows.map((_, i) => {
     const vals: number[] = [];
     for (let j = Math.max(0, i - half); j <= Math.min(rows.length - 1, i + half); j++) {
@@ -63,7 +63,7 @@ function smooth<T>(rows: T[], get: (r: T) => number | null, half = 5): (number |
 }
 
 /** "2023/24" -> 2024; falls back to the accident date (Oct–Dec count to the next winter). */
-function winterOf(row: Record<string, string>): number | null {
+export function winterOf(row: Record<string, string>): number | null {
   const hy = row["hydrological.year"];
   if (hy && /^\d{4}\/\d{2}$/.test(hy)) return +hy.slice(0, 4) + 1;
   const d = row["date"];
@@ -76,7 +76,7 @@ function winterOf(row: Record<string, string>): number | null {
 const isRecreational = (activity: string | undefined) =>
   !!activity && /tour|offpiste/.test(activity);
 
-function median(values: number[]) {
+export function median(values: number[]) {
   if (values.length === 0) return null;
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
@@ -91,7 +91,7 @@ interface TooltipRow {
   digits?: number;
 }
 
-function ClimateTooltip({
+export function ClimateTooltip({
   active,
   payload,
   label,
@@ -134,19 +134,19 @@ function ClimateTooltip({
   );
 }
 
-const axisProps = {
+export const axisProps = {
   tickLine: false,
   axisLine: false,
   tick: { fontSize: 10 },
 } as const;
 
-function useMountWhenVisible() {
+export function useMountWhenVisible() {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   return { ref, inView };
 }
 
-function Placeholder({ text }: { text: string }) {
+export function Placeholder({ text }: { text: string }) {
   return (
     <div className="flex h-full w-full items-center justify-center rounded-xl bg-muted/10">
       <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
