@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-label="Stacked column chart of avalanche deaths per decade by activity, 1940s to 2010s" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="0.0" y="20.0" fill="#f0f6fc" font-size="18" text-anchor="start" font-weight="600">From villages and roads to the backcountry</text>
+<text x="0.0" y="42.0" fill="#9198a1" font-size="13" text-anchor="start" font-weight="400">Avalanche deaths in Switzerland per decade, by what the victims were doing or where they were</text>
+<path d="M44 348.0H864" stroke="#30363d"/>
+<text x="36.0" y="352.0" fill="#9198a1" font-size="12" text-anchor="end" font-weight="400">0</text>
+<path d="M44 260.0H864" stroke="#30363d"/>
+<text x="36.0" y="264.0" fill="#9198a1" font-size="12" text-anchor="end" font-weight="400">100</text>
+<path d="M44 172.0H864" stroke="#30363d"/>
+<text x="36.0" y="176.0" fill="#9198a1" font-size="12" text-anchor="end" font-weight="400">200</text>
+<path d="M44 84.0H864" stroke="#30363d"/>
+<text x="36.0" y="88.0" fill="#9198a1" font-size="12" text-anchor="end" font-weight="400">300</text>
+<rect x="0" y="57" width="10" height="10" rx="2" fill="#338ced"/>
+<text x="15.0" y="66.0" fill="#f0f6fc" font-size="12" text-anchor="start" font-weight="400">Touring</text>
+<rect x="80" y="57" width="10" height="10" rx="2" fill="#e76624"/>
+<text x="95.0" y="66.0" fill="#f0f6fc" font-size="12" text-anchor="start" font-weight="400">Off-piste</text>
+<rect x="168" y="57" width="10" height="10" rx="2" fill="#00a888"/>
+<text x="183.0" y="66.0" fill="#f0f6fc" font-size="12" text-anchor="start" font-weight="400">Roads and buildings</text>
+<rect x="322" y="57" width="10" height="10" rx="2" fill="#6e7681"/>
+<text x="337.0" y="66.0" fill="#f0f6fc" font-size="12" text-anchor="start" font-weight="400">Mixed or unknown</text>
+<path d="M77.25 348.00V255.60Q77.25 255.60 77.25 255.60H113.25Q113.25 255.60 113.25 255.60V348.00Z" fill="#338ced"/>
+<text x="95.2" y="305.8" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">105</text>
+<path d="M77.25 253.60V248.56Q77.25 248.56 77.25 248.56H113.25Q113.25 248.56 113.25 248.56V253.60Z" fill="#e76624"/>
+<path d="M77.25 246.56V161.44Q77.25 161.44 77.25 161.44H113.25Q113.25 161.44 113.25 161.44V246.56Z" fill="#00a888"/>
+<text x="95.2" y="208.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">99</text>
+<path d="M77.25 159.44V159.44Q77.25 158.44 78.25 158.44H112.25Q113.25 158.44 113.25 159.44V159.44Z" fill="#6e7681"/>
+<text x="95.2" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1940s</text>
+<path d="M179.75 348.00V279.36Q179.75 279.36 179.75 279.36H215.75Q215.75 279.36 215.75 279.36V348.00Z" fill="#338ced"/>
+<text x="197.8" y="317.7" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">78</text>
+<path d="M179.75 277.36V271.44Q179.75 271.44 179.75 271.44H215.75Q215.75 271.44 215.75 271.44V277.36Z" fill="#e76624"/>
+<path d="M179.75 269.44V139.44Q179.75 139.44 179.75 139.44H215.75Q215.75 139.44 215.75 139.44V269.44Z" fill="#00a888"/>
+<text x="197.8" y="208.4" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">150</text>
+<path d="M179.75 137.44V135.52Q179.75 131.52 183.75 131.52H211.75Q215.75 131.52 215.75 135.52V137.44Z" fill="#6e7681"/>
+<text x="197.8" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1950s</text>
+<path d="M282.25 348.00V238.88Q282.25 238.88 282.25 238.88H318.25Q318.25 238.88 318.25 238.88V348.00Z" fill="#338ced"/>
+<text x="300.2" y="297.4" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">124</text>
+<path d="M282.25 236.88V207.20Q282.25 207.20 282.25 207.20H318.25Q318.25 207.20 318.25 207.20V236.88Z" fill="#e76624"/>
+<text x="300.2" y="226.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">36</text>
+<path d="M282.25 205.20V100.32Q282.25 96.32 286.25 96.32H314.25Q318.25 96.32 318.25 100.32V205.20Z" fill="#00a888"/>
+<text x="300.2" y="154.8" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">126</text>
+<text x="300.2" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1960s</text>
+<path d="M384.75 348.00V194.88Q384.75 194.88 384.75 194.88H420.75Q420.75 194.88 420.75 194.88V348.00Z" fill="#338ced"/>
+<text x="402.8" y="275.4" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">174</text>
+<path d="M384.75 192.88V142.08Q384.75 142.08 384.75 142.08H420.75Q420.75 142.08 420.75 142.08V192.88Z" fill="#e76624"/>
+<text x="402.8" y="171.5" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">60</text>
+<path d="M384.75 140.08V98.08Q384.75 98.08 384.75 98.08H420.75Q420.75 98.08 420.75 98.08V140.08Z" fill="#00a888"/>
+<text x="402.8" y="123.1" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">50</text>
+<path d="M384.75 96.08V96.08Q384.75 95.08 385.75 95.08H419.75Q420.75 95.08 420.75 96.08V96.08Z" fill="#6e7681"/>
+<text x="402.8" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1970s</text>
+<path d="M487.25 348.00V190.48Q487.25 190.48 487.25 190.48H523.25Q523.25 190.48 523.25 190.48V348.00Z" fill="#338ced"/>
+<text x="505.2" y="273.2" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">179</text>
+<path d="M487.25 188.48V131.52Q487.25 131.52 487.25 131.52H523.25Q523.25 131.52 523.25 131.52V188.48Z" fill="#e76624"/>
+<text x="505.2" y="164.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">67</text>
+<path d="M487.25 129.52V96.32Q487.25 96.32 487.25 96.32H523.25Q523.25 96.32 523.25 96.32V129.52Z" fill="#00a888"/>
+<text x="505.2" y="116.9" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">40</text>
+<path d="M487.25 94.32V94.32Q487.25 93.32 488.25 93.32H522.25Q523.25 93.32 523.25 94.32V94.32Z" fill="#6e7681"/>
+<text x="505.2" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1980s</text>
+<path d="M589.75 348.00V222.16Q589.75 222.16 589.75 222.16H625.75Q625.75 222.16 625.75 222.16V348.00Z" fill="#338ced"/>
+<text x="607.8" y="289.1" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">143</text>
+<path d="M589.75 220.16V173.76Q589.75 173.76 589.75 173.76H625.75Q625.75 173.76 625.75 173.76V220.16Z" fill="#e76624"/>
+<text x="607.8" y="201.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">55</text>
+<path d="M589.75 171.76V147.36Q589.75 147.36 589.75 147.36H625.75Q625.75 147.36 625.75 147.36V171.76Z" fill="#00a888"/>
+<text x="607.8" y="163.6" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">30</text>
+<path d="M589.75 145.36V145.36Q589.75 144.36 590.75 144.36H624.75Q625.75 144.36 625.75 145.36V145.36Z" fill="#6e7681"/>
+<text x="607.8" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">1990s</text>
+<path d="M692.25 348.00V224.80Q692.25 224.80 692.25 224.80H728.25Q728.25 224.80 728.25 224.80V348.00Z" fill="#338ced"/>
+<text x="710.2" y="290.4" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">140</text>
+<path d="M692.25 222.80V152.64Q692.25 152.64 692.25 152.64H728.25Q728.25 152.64 728.25 152.64V222.80Z" fill="#e76624"/>
+<text x="710.2" y="191.7" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">82</text>
+<path d="M692.25 150.64V149.64Q692.25 149.64 692.25 149.64H728.25Q728.25 149.64 728.25 149.64V150.64Z" fill="#00a888"/>
+<path d="M692.25 148.00V148.00Q692.25 147.00 693.25 147.00H727.25Q728.25 147.00 728.25 148.00V148.00Z" fill="#6e7681"/>
+<text x="710.2" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">2000s</text>
+<path d="M794.75 348.00V209.84Q794.75 209.84 794.75 209.84H830.75Q830.75 209.84 830.75 209.84V348.00Z" fill="#338ced"/>
+<text x="812.8" y="282.9" fill="#ffffff" font-size="12" text-anchor="middle" font-weight="600">157</text>
+<path d="M794.75 207.84V170.24Q794.75 170.24 794.75 170.24H830.75Q830.75 170.24 830.75 170.24V207.84Z" fill="#e76624"/>
+<text x="812.8" y="193.0" fill="#191919" font-size="12" text-anchor="middle" font-weight="600">45</text>
+<path d="M794.75 168.24V168.24Q794.75 165.84 797.15 165.84H828.35Q830.75 165.84 830.75 168.24V168.24Z" fill="#00a888"/>
+<text x="812.8" y="366.0" fill="#9198a1" font-size="12" text-anchor="middle" font-weight="400">2010s</text>
+<text x="0.0" y="394.0" fill="#9198a1" font-size="11" text-anchor="start" font-weight="400">Data: WSL Institute for Snow and Avalanche Research SLF, doi:10.16904/envidat.412. Decades by start of winter: 1940s = 1940/41 to 1949/50.</text>
+</svg>

@@ -1,36 +1,119 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/logo-dark.svg">
+    <img src="docs/readme/logo-light.svg" alt="AVA Dash logo" width="96">
+  </picture>
+</p>
 
-## Getting Started
+<h1 align="center">AVA Dash</h1>
 
-First, run the development server:
+<p align="center">
+  An interactive dashboard and data story about fatal avalanche accidents in Switzerland since 1936.
+</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## About
+
+Switzerland has recorded its fatal avalanche accidents since the winter of 1936/37. The records are public, but they usually come as a long table or a map full of dots. AVA Dash makes them explorable: where and when accidents happen, at which danger level, and what people were doing at the time.
+
+It started as a data visualization (DAVI) project by Fabrice von Jüchen and Kevin Forter.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/deaths-per-winter-dark.svg">
+  <img src="docs/readme/deaths-per-winter-light.svg" alt="Column chart of avalanche deaths per winter in Switzerland, 1936/37 to 2022/23. The peak is 99 deaths in 1950/51.">
+</picture>
+
+On average, 24 people died per winter over these 87 years. What changed is who dies: in the 1950s, most victims were on roads or in buildings. Today, nearly all of them are touring or skiing off-piste.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/deaths-by-activity-dark.svg">
+  <img src="docs/readme/deaths-by-activity-light.svg" alt="Stacked column chart of avalanche deaths per decade by activity. Deaths on roads and in buildings fell from 150 in the 1950s to 5 in the 2010s.">
+</picture>
+
+<sub>Both charts are drawn from the SLF dataset in <a href="public/avalanche_accidents_fatal_switzerland_since_1936.csv">this repository</a>, which ends in June 2023. The live dashboard reads its data from the database described below.</sub>
+
+## What you can do
+
+**Dashboard** (`/dashboard`)
+
+- Explore accidents on a map, with filters for country, region, municipality, activity, danger level and date.
+- Play the accidents back over time, with all charts moving along.
+- See charts by activity, danger level, place, mortality and new snow before the accident.
+- Add map layers for snow depth, current weather and clouds, or show the conditions on a past day.
+
+**Report** (`/report`)
+
+- Scroll through a data story in eleven chapters, from the long-term trend and the avalanche winter of 1951 to human factors, climate and a look at Austria and France.
+
+The remaining pages cover the project itself: research, data source, design choices and references.
+
+## Data
+
+| Source | Used for |
+| --- | --- |
+| [SLF](https://www.slf.ch) | Accidents in Switzerland, snow stations and snow maps |
+| Euregio avalanche service ([avalanche.report](https://avalanche.report)) | Recent accidents outside Switzerland |
+| [Open-Meteo](https://open-meteo.com) | Weather before each accident, current and past weather |
+| [MeteoSwiss](https://www.meteoswiss.admin.ch) | Climate series in the report |
+| [EUMETSAT](https://www.eumetsat.int) | Cloud layer on the map |
+
+The public dashboard shows openly licensed accident records only.
+
+```mermaid
+flowchart LR
+  S[Data sources] --> P[dbt and Dagster<br>on Databricks]
+  P --> M[(MotherDuck)]
+  P -. fallback .-> A
+  M --> A[Next.js API routes]
+  L[Live snow and weather] --> A
+  A --> D[Dashboard and report]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The data pipeline lives in a separate project. It builds the tables in Databricks and copies them to MotherDuck. The app reads from MotherDuck and falls back to Databricks if that fails.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tech stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [Next.js](https://nextjs.org) 16, React 19, TypeScript and Tailwind CSS
+- [D3](https://d3js.org) and Recharts for the charts, Leaflet with MapTiler for the map, Motion and GSAP for animation
+- MotherDuck and Databricks for the data, Better Auth and Redis for sign-in
+- Hosted on Vercel
 
-## Learn More
+## Run it locally
 
-To learn more about Next.js, take a look at the following resources:
+You need Node.js 20.9 or newer and [pnpm](https://pnpm.io).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git clone https://github.com/kevinforter/AvaDash.git
+cd AvaDash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Then open [localhost:3000](http://localhost:3000). Fill in `.env.local` for the parts you need:
 
-## Deploy on Vercel
+| Variables | Needed for |
+| --- | --- |
+| `MOTHERDUCK_TOKEN`, or the three `DATABRICKS_*` values | Accident data in the dashboard and report |
+| `NEXT_PUBLIC_MAPTILE_TOKEN`, `NEXT_PUBLIC_MAPTILE_STYLE` | Base map (MapTiler key and style ID; add these two yourself) |
+| `UNLOCK_*`, `REDIS_URL` and a mail provider | Sign-in for registered users (optional) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+[`.env.example`](.env.example) explains the data and sign-in variables. The data tables themselves are not public, so without access to them the dashboard stays empty.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project structure
+
+```
+app/                   Pages and API routes
+components/dashboard/  Map, filters and dashboard charts
+components/report/     Charts and sections of the report
+components/sections/   Home, About and the other project pages
+lib/                   Data access, regions, sign-in
+public/                Images and static data
+```
+
+## Credits
+
+Made by Fabrice von Jüchen and [Kevin Forter](https://github.com/kevinforter).
+
+Accident data for Switzerland: WSL Institute for Snow and Avalanche Research SLF (2023). *Fatal avalanche accidents in Switzerland since 1936/37.* EnviDat. [doi:10.16904/envidat.412](https://doi.org/10.16904/envidat.412). Please follow the terms of use of the dataset.
+
+AVA Dash looks back at past accidents. It does not replace the current [avalanche bulletin](https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/).
