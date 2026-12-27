@@ -1,8 +1,8 @@
 import { unstable_cache } from "next/cache";
-import { queryDatabricks } from "@/lib/databricks";
+import { queryMart } from "@/lib/mart";
 import { getUnlockedEmail } from "@/lib/unlock";
 
-// Query Databricks at request time, never during `next build`: a build-time
+// Query the mart at request time, never during `next build`: a build-time
 // prerender would bake a failed or stale response into the static output.
 export const dynamic = "force-dynamic";
 
@@ -121,19 +121,19 @@ const clean = (rows: Record<string, string | null>[]) =>
 
 // Errors are thrown, so a failed query is never cached.
 const loadPublic = unstable_cache(
-  async () => clean(await queryDatabricks(PUBLIC_SQL)),
+  async () => clean(await queryMart(PUBLIC_SQL)),
   ["lawinenunfaelle-public-fatal-v1"],
   { revalidate: ONE_DAY, tags: ["accidents"] },
 );
 const loadSlfFallback = unstable_cache(
-  async () => clean(await queryDatabricks(SLF_FALLBACK_SQL)),
+  async () => clean(await queryMart(SLF_FALLBACK_SQL)),
   ["slf-fatal-fallback-v1"],
   // Short: switch to lawinenunfaelle soon after its mart exists
   { revalidate: 600, tags: ["accidents"] },
 );
 // Server-side data cache only (not the CDN); reached only after the cookie check.
 const loadPrivate = unstable_cache(
-  async () => clean(await queryDatabricks(PRIVATE_SQL)),
+  async () => clean(await queryMart(PRIVATE_SQL)),
   ["lawinenunfaelle-private-fatal-v2"],
   { revalidate: ONE_DAY, tags: ["accidents"] },
 );
@@ -175,7 +175,7 @@ export async function GET(req: Request) {
   } catch (err) {
     console.error("[api/accidents]", err);
     return Response.json(
-      { error: "Failed to load accidents from Databricks" },
+      { error: "Failed to load accidents" },
       { status: 502, headers: { "Cache-Control": "no-store" } },
     );
   }
