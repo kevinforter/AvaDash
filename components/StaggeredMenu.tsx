@@ -4,6 +4,7 @@ import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "gsap";
 import { Button } from "@/components/ui/button";
+import { useSectionScroll } from "@/components/sections/SectionScrollContext";
 
 export interface StaggeredMenuItem {
   label: string;
@@ -53,6 +54,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 }: StaggeredMenuProps) => {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
+  const { isGroupMounted, scrollToIndex } = useSectionScroll();
 
   const panelRef = useRef<HTMLDivElement | null>(null);
   const preLayersRef = useRef<HTMLDivElement | null>(null);
@@ -420,6 +422,18 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     }
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
 
+  // While the merged landing sections are on screen, "/" may already be the
+  // current route even though the user scrolled on (see SectionsScroller), so
+  // a navigation would do nothing: scroll to the top instead.
+  const handleLogoClick = (event: React.MouseEvent) => {
+    closeMenu();
+    const newTab =
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!isGroupMounted || newTab) return;
+    event.preventDefault();
+    scrollToIndex(0);
+  };
+
   React.useEffect(() => {
     if (!closeOnClickAway || !open) return;
 
@@ -461,19 +475,21 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
           className="staggered-menu-header absolute top-0 left-0 w-full flex items-center justify-between p-[2em] max-sm:p-[1em] bg-transparent pointer-events-none z-20"
           aria-label="Main navigation header"
         >
-          <div
+          <Link
+            href="/"
             className="sm-logo flex items-center select-none pointer-events-auto"
-            aria-label="Logo"
+            aria-label="Go to home page"
+            onClick={handleLogoClick}
           >
             <img
               src={logoUrl || "/src/assets/logos/reactbits-gh-white.svg"}
-              alt="Logo"
+              alt=""
               className="sm-logo-img block h-8 w-auto object-contain"
               draggable={false}
               width={110}
               height={24}
             />
-          </div>
+          </Link>
 
           <button
             ref={toggleBtnRef}

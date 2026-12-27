@@ -1,0 +1,1 @@
+AVA Dash: bar chart of avalanche deaths per winter in Switzerland from 1936/37 to 2022/23, with a peak of 99 deaths in 1950/51
